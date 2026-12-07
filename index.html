@@ -30,8 +30,8 @@
 <label>최소 거래대금 ($M)<input id="minVolumeM" type="number" min="0" max="1000000" step="1" value="1" inputmode="decimal"></label>
 </div><p class="muted">기본 자금 200 USDC · 명목노출 최대 1배. 최초 전체 탐색은 API 요청 제한 때문에 수분 걸릴 수 있습니다. 이후에는 기기에 저장한 완료봉을 재사용하고 새 봉만 갱신합니다. 탐색 중 이 화면을 유지하세요.</p></details>
 <details><summary>선정 기준·주의할 가격</summary><p>기존 6개 조건을 모두 충족하고 비용·최소수량 검사를 통과한 후보만 비교합니다. 진입가에서 0.25 ATR 이내, 스프레드 10bp 이내인 후보 중 <b>진입가와 가까운 순 → 스프레드가 작은 순 → 거래대금이 큰 순</b>으로 1개를 표시합니다.</p><p>진입가 도달 대기는 지금 바로 진입하라는 뜻이 아닙니다. 가격은 조회 당시 계획이며 30초 후 재탐색을 요청합니다. 1차 익절에서 절반, 2차에서 나머지를 청산하는 계산입니다.</p><p>수수료 편도 0.045%·추가 슬리피지 2bp·불리한 펀딩 8시간을 위험 계산에 반영합니다. 선정 순위는 수익 확률을 추정한 값이 아니며, 이 방식의 수익성은 아직 검증되지 않았습니다.</p><p>기본 무기한 선물만 조회하며 HIP-3 별도 DEX는 포함하지 않습니다. 데이터 오류가 있으면 그 범위를 표시합니다.</p></details>
-<details><summary>신호 기록·상세 검증</summary><p id="historyCount" class="muted">탐색 기록 없음</p><div class="actions"><button id="export" type="button">기록 JSON 저장</button><a href="./v2/">v2 모의 거래 검증 열기</a></div><p class="muted">이 간편 화면은 선택 결과를 기록합니다. 체결·수익률을 만들어 내지 않습니다. 앞서 만든 모의 검증 기능은 v2에 보존했습니다.</p></details>
-<footer class="foot">공개 시세 조회만 사용합니다. 실제 주문·지갑 연결·서명 기능은 없습니다. <a href="./original/">원본 보기</a> · <a href="./v2/">v2 모의 검증</a></footer>
+<details><summary>신호 기록·상세 검증</summary><p id="historyCount" class="muted">탐색 기록 없음</p><div class="actions"><button id="export" type="button">기록 JSON 저장</button><span class="muted">모의 거래 검증은 별도 v2 화면에서 확인합니다.</span></div><p class="muted">이 간편 화면은 선택 결과를 기록합니다. 체결·수익률을 만들어 내지 않습니다. 앞서 만든 모의 검증 기능은 v2에 보존했습니다.</p></details>
+<footer class="foot">공개 시세 조회만 사용합니다. 실제 주문·지갑 연결·서명 기능은 없습니다. 원본과 v2는 보존됩니다.</footer>
 </main><script>
 (function (root, factory) {
   const api = factory();
@@ -39,10 +39,17 @@
   else root.HLCore = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = 'hl-scanner-v2.0.0';
+  const VERSION = 'hl-core-v3.1.1';
   const DEFAULTS = Object.freeze({capital:200,riskPct:0.5,totalRiskPct:2,maxLeverage:1,minVolume:1e6,takerFee:0.00045,slippageBps:2,holdHours:8,ttlMinutes:30});
   const intervals = Object.freeze({'15m':900000,'1h':3600000,'4h':14400000,'1d':86400000});
   const finite = x => Number.isFinite(Number(x));
+
+  function sameCompletedWindow(a,b) {
+    return Number.isFinite(a)&&Number.isFinite(b)&&Object.values(intervals).every(ms=>Math.floor(a/ms)===Math.floor(b/ms));
+  }
+  function signalIsCurrent(signal,now) {
+    return Boolean(signal?.closedTimes&&Number.isFinite(now)&&Object.entries(intervals).every(([iv,ms])=>signal.closedTimes[iv]===Math.floor(now/ms)*ms-1));
+  }
 
   function closedCandles(rows, interval, asOf, minBars = 150) {
     const ms = intervals[interval];
@@ -157,6 +164,7 @@
     if(!freshBook(book,now)) reasons.push('호가가 오래되었거나 시계가 맞지 않음');
     if(book.coin!==signal.coin) reasons.push('호가 종목 불일치');
     if(now>=plan.expiresAt || signal.asOf>now+1000) reasons.push('신호 관찰 유효시간 만료/시계 오류');
+    if(signal.closedTimes && !signalIsCurrent(signal,now)) reasons.push('최신 완료봉으로 재검증 필요');
     if(signal.fundingObservedAt!==undefined && (!Number.isFinite(signal.fundingObservedAt) || now-signal.fundingObservedAt>15000 || signal.fundingObservedAt-now>1000)) reasons.push('펀딩 관측값이 오래되었거나 시계가 맞지 않음');
     for(const key of ['capital','riskPct','totalRiskPct','maxLeverage','ttlMinutes']) if(!(finite(settings[key])&&Number(settings[key])>0)) reasons.push(`설정 오류: ${key}`);
     for(const key of ['takerFee','slippageBps','holdHours']) if(!(finite(settings[key])&&Number(settings[key])>=0)) reasons.push(`설정 오류: ${key}`);
@@ -204,7 +212,7 @@
     } catch(error) { reasons.push(error.message); }
     return plan;
   }
-  return {VERSION,DEFAULTS,intervals,closedCandles,emaLast,atr,evaluate,normalizeBook,freshBook,tickSize,roundPrice,floorQty,priceString,buildPlan};
+  return {VERSION,DEFAULTS,intervals,sameCompletedWindow,signalIsCurrent,closedCandles,emaLast,atr,evaluate,normalizeBook,freshBook,tickSize,roundPrice,floorQty,priceString,buildPlan};
 });
 
 </script>
@@ -225,6 +233,7 @@
     if(!p || !s) return {candidate,reasons};
     if(!Number.isFinite(now) || !Number.isFinite(p.expiresAt) || now>=p.expiresAt) reasons.push('신호 만료');
     if(!Number.isFinite(s.asOf) || s.asOf>now+1000) reasons.push('신호 시각 오류');
+    if(s.closedTimes&&!C.signalIsCurrent(s,now)) reasons.push('완료봉이 갱신되어 재탐색 필요');
     if(s.fundingObservedAt!==undefined && (!Number.isFinite(s.fundingObservedAt) || now-s.fundingObservedAt>POLICY.maxFundingAgeMs || s.fundingObservedAt>now+1000)) reasons.push('펀딩 관측값 만료');
     const b=p.book;
     if(!C.freshBook(b,now,POLICY.maxBookAgeMs)) reasons.push('최신 호가 확인 필요');
@@ -260,7 +269,7 @@
     ranked.sort((a,b)=>a.selection.distanceAtr-b.selection.distanceAtr || a.selection.spreadBps-b.selection.spreadBps || b.selection.volume24h-a.selection.volume24h || (a.plan.coin<b.plan.coin?-1:a.plan.coin>b.plan.coin?1:0));
     return {selected:ranked[0] || null,ranked,excluded,policy:POLICY};
   }
-  return {POLICY,rankCandidates};
+  return {POLICY,rankCandidates,inspect};
 });
 
 </script>
@@ -403,10 +412,11 @@
 (() => {
   'use strict';
   const C=window.HLCore,S=window.HLSelection,Cache=window.HLCandleCache,$=id=>document.getElementById(id);
-  const VERSION='hl-mobile-v3.1.0',STORE='hl_mobile_v3_history',DEMO=new URLSearchParams(location.search).get('demo');
+  const VERSION='hl-mobile-v3.1.1',STORE='hl_mobile_v3_history',DEMO=new URLSearchParams(location.search).get('demo');
   const API='https://api.hyperliquid.xyz/info',ALLOWED=new Set(['metaAndAssetCtxs','candleSnapshot','l2Book']);
   const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const clock=t=>new Date(t).toLocaleTimeString('ko-KR',{hour12:false});
+  const utc=t=>new Date(t).toISOString().replace('T',' ').replace('.000Z',' UTC');
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
   let busy=false,serial=0,controller=null,history=[],recoveryRaw=null,storageFault=false,displayed=null,displaySignature='';
   const budget=[];
@@ -471,80 +481,138 @@
   function renderPick(candidate,record){
     const p=candidate.plan,s=p.signal,d=p.side==='L'?1:-1,f=x=>C.priceString(x,p.szDecimals);
     const readiness=candidate.selection.ready?'진입 구간 도달 · 현재 호가 재확인':'진입가 도달 대기';
+    const dataTimes=s.closedTimes?`<details><summary>데이터 시각</summary><dl class="facts">${['1d','4h','1h','15m'].map(iv=>`<div><dt>${iv} 완료 시각</dt><dd>${esc(utc(s.closedTimes[iv]+1))}</dd></div>`).join('')}<div><dt>펀딩 조회</dt><dd>${esc(utc(s.fundingObservedAt))}</dd></div></dl></details>`:'';
     displayed={candidate,record,shownAt:Date.now()};
-    $('result').innerHTML=`<article class="card" id="pick"><div class="top"><span class="muted">이번 탐색의 1순위</span><span class="tag ${d===1?'long':'short'}">${d===1?'롱':'숏'}</span></div><h2 class="coin">${esc(p.coin)}</h2><p class="state">${readiness}</p><dl class="prices"><div><dt>진입 기준</dt><dd>${f(p.entry)}</dd></div><div class="stop"><dt>손절</dt><dd>${f(p.stop)}</dd></div><div class="profit"><dt>1차 익절 · 절반</dt><dd>${f(p.tp1)}</dd></div></dl><p class="secondary-price">2차 익절 · 나머지 ${f(p.tp2)}</p><p class="reason">완료봉 6개 조건 충족<br>진입가 근처 · 스프레드 ${candidate.selection.spreadBps.toFixed(1)}bp</p><p class="timestamp">호가 ${esc(clock(p.book.time))} · 완료봉 기준 ${esc(clock(s.asOf))}<br>상장 ${record.listedCount??record.scopeCount}개 중 ${record.scopeCount}개 분석 · 최종 적합 ${record.validCount}개${record.errors.length?' · 자료 오류 '+record.errors.length+'개':''}</p><p id="freshness"></p><details><summary>수량·위험 계산</summary><dl class="facts"><div><dt>모의 기준 자금</dt><dd>${p.settings.capital} USDC</dd></div><div><dt>수량 (1차 / 2차)</dt><dd>${p.qty} (${p.half} / ${p.rest})</dd></div><div><dt>비용 포함 예상 손절</dt><dd>−${p.estimatedLoss.toFixed(3)} USDC</dd></div><div><dt>두 익절 완료 시 계산 손익</dt><dd>${p.netAtTargets.toFixed(3)} USDC</dd></div></dl><p class="muted">가격 단위·수수료·슬리피지·예상 펀딩을 반영한 계획입니다. 갭이나 장기 보유 비용으로 실제 손실이 더 커질 수 있습니다.</p></details></article>`;
+    $('result').innerHTML=`<article class="card" id="pick"><div class="top"><span class="muted">이번 탐색의 1순위</span><span class="tag ${d===1?'long':'short'}">${d===1?'롱':'숏'}</span></div><h2 class="coin">${esc(p.coin)}</h2><p class="state" id="pickState">${readiness}</p><dl class="prices"><div><dt>진입 기준</dt><dd>${f(p.entry)}</dd></div><div class="stop"><dt>손절</dt><dd>${f(p.stop)}</dd></div><div class="profit"><dt>1차 익절 · 절반</dt><dd>${f(p.tp1)}</dd></div></dl><p class="secondary-price">2차 익절 · 나머지 ${f(p.tp2)}</p><p class="muted">조회 당시 매수 호가 ${f(p.book.bids[0].px)} / 매도 호가 ${f(p.book.asks[0].px)}</p><p class="reason">완료봉 6개 조건 충족<br>진입가 근처 · 스프레드 ${candidate.selection.spreadBps.toFixed(1)}bp</p><p class="timestamp">호가 ${esc(clock(p.book.time))} · 완료봉 기준 ${esc(clock(s.asOf))}<br>상장 ${record.listedCount??record.scopeCount}개 중 ${record.scopeCount}개 분석 · 최종 적합 ${record.validCount}개${record.errors.length?' · 자료 오류 '+record.errors.length+'개':''}</p><p id="freshness"></p>${dataTimes}<details><summary>수량·위험 계산</summary><dl class="facts"><div><dt>모의 기준 자금</dt><dd>${p.settings.capital} USDC</dd></div><div><dt>수량 (1차 / 2차)</dt><dd>${p.qty} (${p.half} / ${p.rest})</dd></div><div><dt>비용 포함 예상 손절</dt><dd>−${p.estimatedLoss.toFixed(3)} USDC</dd></div><div><dt>두 익절 완료 시 계산 손익</dt><dd>${p.netAtTargets.toFixed(3)} USDC</dd></div></dl><p class="muted">가격 단위·수수료·슬리피지·예상 펀딩을 반영한 계획입니다. 갭이나 장기 보유 비용으로 실제 손실이 더 커질 수 있습니다.</p></details></article>`;
     updateAge();
   }
   function updateAge(){
-    if(!displayed)return;const p=displayed.candidate.plan,age=Math.max(0,Math.floor((Date.now()-p.book.receivedAt)/1000)),expired=age>=30;
-    const signature=age+'|'+expired;if(signature===displaySignature)return;displaySignature=signature;
-    if($('freshness'))$('freshness').textContent=expired?'가격 조회 후 30초가 지났습니다. 다시 탐색하세요.':`조회 당시 계획 · ${age}초 경과 · 가격이 달라지면 재탐색`;
+    if(!displayed)return;
+    const p=displayed.candidate.plan,now=Date.now(),age=Math.max(0,Math.floor((now-p.book.receivedAt)/1000)),newBar=p.signal.closedTimes&&!C.signalIsCurrent(p.signal,now),expired=age>=30||newBar;
+    const signature=age+'|'+expired+'|'+newBar;if(signature===displaySignature)return;displaySignature=signature;
+    if($('freshness'))$('freshness').textContent=newBar?'새 봉이 마감되어 재탐색 필요':expired?'가격 조회 후 30초가 지났습니다. 다시 탐색하세요.':`조회 당시 계획 · ${age}초 경과 · 가격이 달라지면 재탐색`;
+    if($('pickState')&&expired)$('pickState').textContent=newBar?'새 봉이 마감되어 재탐색 필요':'조회 결과 만료 · 다시 탐색하세요';
     if($('pick'))$('pick').className='card'+(expired?' expired':'');
   }
   function enoughDepth(plan){
     const b=plan.book,q=plan.qty;
     return b.bids.reduce((s,l)=>s+l.sz,0)>=q&&b.asks.reduce((s,l)=>s+l.sz,0)>=q;
   }
+  function marketScope(snapshot,config){
+    const [meta,ctx]=snapshot;
+    const listed=meta.universe.map((u,i)=>({...u,funding:+ctx[i]?.funding,volume24h:+ctx[i]?.dayNtlVlm})).filter(u=>!u.isDelisted);
+    let universe=listed.filter(u=>Number.isFinite(u.volume24h)&&u.volume24h>=config.minVolume).sort((a,b)=>b.volume24h-a.volume24h||a.name.localeCompare(b.name));
+    const eligibleCount=universe.length;if(config.universeLimit)universe=universe.slice(0,config.universeLimit);
+    return {listedCount:listed.length,volumeExcludedCount:listed.length-eligibleCount,eligibleCount,scopeCount:universe.length,limitedCount:eligibleCount-universe.length,universe,identity:JSON.stringify(universe.map(u=>u.name).sort())};
+  }
   async function scan(){
     if(busy){serial++;controller.abort();return;}
     let config;try{config=settings();}catch(e){$('error').textContent=e.message;return;}
     if(DEMO){demo(config);return;}
     busy=true;const token=++serial;controller=new AbortController();$('scan').textContent='탐색 중 · 중지';$('error').textContent='';$('progress').style.width='0';empty('롱·숏 후보를 비교하고 있습니다.','완료봉을 확인한 뒤 최신 호가로 1개를 고릅니다.');
-    const cacheBefore={...candleData.stats};
-    const asOf=Date.now(),record={id:VERSION+'|'+asOf+'|'+Math.random().toString(36).slice(2),version:VERSION,policy:S.POLICY,startedAt:asOf,asOf,settings:config,scopeCount:0,rows:[],errors:[],selected:null,finishedAt:null,status:'running'};
-    try{
-      const [meta,ctx]=await post({type:'metaAndAssetCtxs'},token);
-      const listed=meta.universe.map((u,i)=>({...u,funding:+ctx[i]?.funding,volume24h:+ctx[i]?.dayNtlVlm})).filter(u=>!u.isDelisted);
-      let universe=listed.filter(u=>Number.isFinite(u.volume24h)&&u.volume24h>=config.minVolume).sort((a,b)=>b.volume24h-a.volume24h||a.name.localeCompare(b.name));
-      record.listedCount=listed.length;record.volumeExcludedCount=listed.length-universe.length;
-      record.eligibleCount=universe.length;if(config.universeLimit)universe=universe.slice(0,config.universeLimit);record.scopeCount=universe.length;record.limitedCount=record.eligibleCount-record.scopeCount;
-      if(!universe.length){record.status='no_eligible';empty('진입 대기','설정한 범위에 거래대금 기준을 충족한 종목이 없습니다.');return;}
-      const btc=await candles('BTC','1d',asOf,token),btc14=btc.at(-1).c/btc.at(-15).c-1,queue=universe.slice(),screened=[];let done=0;
-      async function worker(){
-        while(queue.length){check(token);const u=queue.shift();
-          try{
-            const frames={'1d':u.name==='BTC'?btc:await candles(u.name,'1d',asOf,token)};
-            const dc=frames['1d'].map(k=>k.c),e20=C.emaLast(dc,20),e50=C.emaLast(dc,50),side=dc.at(-1)>e50&&e20>e50?'L':dc.at(-1)<e50&&e20<e50?'S':null;
-            let stage=!side?'daily_mixed':side==='L'&&dc.at(-1)/dc.at(-15)-1-btc14<=0?'relative_strength':null;
-            if(!stage){
-              frames['1h']=await candles(u.name,'1h',asOf,token);const oc=frames['1h'].map(k=>k.c),o20=C.emaLast(oc,20),o50=C.emaLast(oc,50);
-              if(side==='L'?!(o20>o50&&oc.at(-1)>o50):!(o20<o50&&oc.at(-1)<o50))stage='hourly_mixed';
-            }
-            if(!stage){
-              frames['15m']=await candles(u.name,'15m',asOf,token);
-              const qc=frames['15m'].map(k=>k.c),q20=C.emaLast(qc,20),q50=C.emaLast(qc,50);
-              if(side==='L'?q20<=q50:q20>=q50)record.rows.push({coin:u.name,stage:'quarter_mixed',side,ema20:q20,ema50:q50});
-              else{
-                frames['4h']=await candles(u.name,'4h',asOf,token);
-                const signal=C.evaluate({...u,funding:Number.isFinite(u.funding)?u.funding:0},frames,btc,asOf);record.rows.push({coin:u.name,stage:'evaluated',signal,volume24h:u.volume24h,fundingFinalCheckPending:true});
-                // Funding is checked again after all candle analysis, with current data.
-                if(signal&&signal.criteria.filter(k=>k.name!=='현재 펀딩').every(k=>k.pass))screened.push({signal,volume24h:u.volume24h});
-              }
-            }else record.rows.push({coin:u.name,stage,side});
-          }catch(e){check(token);record.errors.push({coin:u.name,error:e.message});record.rows.push({coin:u.name,stage:'data_error'});}
-          done++;$('progress').style.width=(done/universe.length*85)+'%';$('status').textContent=`상장 ${record.listedCount}개 중 ${done}/${universe.length}개 확인 · 추세 조건 통과 ${screened.length}개`;
-        }
+    const cacheBefore={...candleData.stats},startedAt=Date.now();
+    const record={id:VERSION+'|'+startedAt+'|'+Math.random().toString(36).slice(2),version:VERSION,policy:S.POLICY,startedAt,asOf:startedAt,settings:config,scopeCount:0,rows:[],errors:[],selected:null,finishedAt:null,status:'running',screeningPasses:[]};
+    const maxPasses=3;
+    function rescreen(pass,reason){
+      pass.finishedAt=Date.now();pass.outcome='rescreen';pass.restartReason=reason;
+      record.selected=null;record.candidates=[];record.excluded=[];record.validCount=0;
+      if(pass.number>=maxPasses){
+        record.status='refresh_required';pass.outcome='refresh_required';
+        empty('시세 갱신 대기','탐색 중 완료봉이나 적격 종목이 계속 바뀌어 최신 기준을 확정하지 못했습니다. 다시 탐색하세요.');return false;
       }
-      await Promise.all([worker(),worker()]);check(token);
-      if(!screened.length){record.status=record.errors.length?'partial_no_match':'no_match';empty('진입 대기',record.errors.length?'확인된 자료에서 조건을 만족한 후보가 없습니다. 일부 종목은 데이터 오류로 제외했습니다.':'완료봉 6개 조건을 모두 만족하는 후보가 없습니다.');return;}
-      $('status').textContent='후보의 최신 펀딩·진입 가격을 확인하는 중…';
-      // Reserve the entire final batch first so rate-limit waits cannot age earlier quotes.
-      // All quote requests then get one bounded1.8s window; a slow coin cannot delay all others.
-      await reserve(20+2*screened.length,token);
-      const [freshMeta,freshCtx]=await post({type:'metaAndAssetCtxs'},token,{reserved:true,attempts:1}),fundingAt=Date.now();
-      const candidates=await Promise.all(screened.map(async c=>{
-        try{
-          const i=freshMeta.universe.findIndex(u=>u.name===c.signal.coin);if(i<0||freshMeta.universe[i].isDelisted)throw Error('상장 정보가 변경되었습니다.');
-          const signal=JSON.parse(JSON.stringify(c.signal));signal.funding=+freshCtx[i].funding;signal.fundingObservedAt=fundingAt;
-          const gate=signal.criteria.find(k=>k.name==='현재 펀딩');gate.value=signal.funding;gate.pass=signal.side==='L'?signal.funding<1e-4:signal.funding>-2e-5;signal.score=signal.criteria.filter(k=>k.pass).length;
-          const raw=await post({type:'l2Book',coin:signal.coin},token,{reserved:true,timeoutMs:1800,attempts:1}),now=Date.now(),book=C.normalizeBook(raw,now),plan=C.buildPlan(signal,book,config,now);
-          const candidate={signal,plan,volume24h:+freshCtx[i].dayNtlVlm};if(plan.valid&&!enoughDepth(plan))candidate.error='모의 수량에 비해 호가 깊이가 부족합니다.';return candidate;
-        }catch(e){check(token);record.errors.push({coin:c.signal.coin,error:e.message});return {...c,error:e.message};}
-      }));
-      check(token);const ranked=S.rankCandidates(candidates,Date.now());record.candidates=candidates;record.excluded=ranked.excluded.map(x=>({coin:x.candidate.signal?.coin,reasons:x.reasons}));record.validCount=ranked.ranked.length;
-      if(!ranked.selected){record.status=record.errors.length?'partial_no_entry':'no_entry';empty('진입 대기','조건을 통과한 종목도 현재 진입 거리·스프레드·호가·위험 검사를 만족하지 못했습니다.');return;}
-      record.selected=ranked.selected;record.status=record.errors.length?'partial_selected':'selected';renderPick(ranked.selected,record);
-    }catch(e){record.status=token!==serial||controller.signal.aborted?'cancelled':'failed';record.errors.push({error:e.message});empty(record.status==='cancelled'?'탐색 중지':'시세 확인 실패',record.status==='cancelled'?'원할 때 다시 탐색하세요.':'최신 가격을 확인하지 못했습니다. 다시 탐색하세요.');}
+      $('status').textContent='완료봉·적격 종목이 갱신되어 전체 조건을 다시 확인하는 중…';return true;
+    }
+    try{
+      let snapshot=await post({type:'metaAndAssetCtxs'},token),snapshotAt=Date.now();
+      for(let passNumber=1;passNumber<=maxPasses;passNumber++){
+        check(token);
+        // The cutoff is established after metadata receipt, never before a potentially slow request.
+        const asOf=Date.now(),scope=marketScope(snapshot,config);
+        const pass={number:passNumber,asOf,marketObservedAt:snapshotAt,listedCount:scope.listedCount,volumeExcludedCount:scope.volumeExcludedCount,eligibleCount:scope.eligibleCount,scopeCount:scope.scopeCount,limitedCount:scope.limitedCount,symbols:scope.universe.map(u=>u.name),rows:[],errors:[],candidates:[],excluded:[],outcome:'screening'};
+        record.screeningPasses.push(pass);
+        Object.assign(record,{asOf,listedCount:pass.listedCount,volumeExcludedCount:pass.volumeExcludedCount,eligibleCount:pass.eligibleCount,scopeCount:pass.scopeCount,limitedCount:pass.limitedCount,rows:pass.rows,errors:pass.errors,candidates:pass.candidates,excluded:pass.excluded,selected:null,validCount:0});
+        $('progress').style.width='0';
+        const universe=scope.universe;
+        if(!universe.length){record.status='no_eligible';pass.outcome=record.status;pass.finishedAt=Date.now();empty('진입 대기','설정한 범위에 거래대금 기준을 충족한 종목이 없습니다.');return;}
+        const btc=await candles('BTC','1d',asOf,token),btc14=btc.at(-1).c/btc.at(-15).c-1,queue=universe.slice(),screened=[];let done=0;
+        async function worker(){
+          while(queue.length){check(token);const u=queue.shift();
+            try{
+              const frames={'1d':u.name==='BTC'?btc:await candles(u.name,'1d',asOf,token)};
+              const dc=frames['1d'].map(k=>k.c),e20=C.emaLast(dc,20),e50=C.emaLast(dc,50),side=dc.at(-1)>e50&&e20>e50?'L':dc.at(-1)<e50&&e20<e50?'S':null;
+              let stage=!side?'daily_mixed':side==='L'&&dc.at(-1)/dc.at(-15)-1-btc14<=0?'relative_strength':null;
+              if(!stage){
+                frames['1h']=await candles(u.name,'1h',asOf,token);const oc=frames['1h'].map(k=>k.c),o20=C.emaLast(oc,20),o50=C.emaLast(oc,50);
+                if(side==='L'?!(o20>o50&&oc.at(-1)>o50):!(o20<o50&&oc.at(-1)<o50))stage='hourly_mixed';
+              }
+              if(!stage){
+                frames['15m']=await candles(u.name,'15m',asOf,token);
+                const qc=frames['15m'].map(k=>k.c),q20=C.emaLast(qc,20),q50=C.emaLast(qc,50);
+                if(side==='L'?q20<=q50:q20>=q50)pass.rows.push({coin:u.name,stage:'quarter_mixed',side,ema20:q20,ema50:q50});
+                else{
+                  frames['4h']=await candles(u.name,'4h',asOf,token);
+                  const signal=C.evaluate({...u,funding:Number.isFinite(u.funding)?u.funding:0},frames,btc,asOf);pass.rows.push({coin:u.name,stage:'evaluated',signal,volume24h:u.volume24h,fundingFinalCheckPending:true});
+                  if(signal&&signal.criteria.filter(k=>k.name!=='현재 펀딩').every(k=>k.pass))screened.push({signal,volume24h:u.volume24h});
+                }
+              }else pass.rows.push({coin:u.name,stage,side});
+            }catch(e){check(token);pass.errors.push({coin:u.name,error:e.message});pass.rows.push({coin:u.name,stage:'data_error'});}
+            done++;$('progress').style.width=(done/universe.length*85)+'%';$('status').textContent=`상장 ${pass.listedCount}개 중 ${done}/${universe.length}개 확인 · 추세 조건 통과 ${screened.length}개`;
+          }
+        }
+        await Promise.all([worker(),worker()]);check(token);
+        $('status').textContent='최신 완료봉·종목 범위·펀딩·진입 가격을 확인하는 중…';
+        // Validate even a no-match screen: a new bar or newly eligible coin can change that result.
+        await reserve(20+2*screened.length,token);
+        const freshSnapshot=await post({type:'metaAndAssetCtxs'},token,{reserved:true,attempts:1}),fundingAt=Date.now(),freshScope=marketScope(freshSnapshot,config);
+        pass.validationObservedAt=fundingAt;pass.validationSymbols=freshScope.universe.map(u=>u.name);
+        const validationAt=Date.now();
+        if(!C.sameCompletedWindow(asOf,validationAt)||scope.identity!==freshScope.identity){
+          const reason=!C.sameCompletedWindow(asOf,validationAt)?'completed_window_changed':'eligible_membership_changed';
+          if(!rescreen(pass,reason))return;snapshot=freshSnapshot;snapshotAt=fundingAt;continue;
+        }
+        pass.validationCounts=Object.fromEntries(['listedCount','volumeExcludedCount','eligibleCount','scopeCount','limitedCount'].map(k=>[k,freshScope[k]]));
+        Object.assign(record,pass.validationCounts);
+        if(!screened.length){record.status=pass.errors.length?'partial_no_match':'no_match';pass.outcome=record.status;pass.finishedAt=Date.now();empty('진입 대기',pass.errors.length?'확인된 자료에서 조건을 만족한 후보가 없습니다. 일부 종목은 데이터 오류로 제외했습니다.':'완료봉 6개 조건을 모두 만족하는 후보가 없습니다.');return;}
+        const [freshMeta,freshCtx]=freshSnapshot;
+        const candidates=await Promise.all(screened.map(async c=>{
+          try{
+            const i=freshMeta.universe.findIndex(u=>u.name===c.signal.coin),asset=freshMeta.universe[i],context=freshCtx[i];
+            if(i<0||asset.isDelisted)throw Error('상장 정보가 변경되었습니다.');
+            const volume24h=+context?.dayNtlVlm;
+            if(!Number.isFinite(volume24h)||volume24h<config.minVolume)throw Error('최신 거래대금 조건을 충족하지 않습니다.');
+            const signal=JSON.parse(JSON.stringify(c.signal));signal.funding=+context.funding;signal.fundingObservedAt=fundingAt;
+            signal.szDecimals=Number(asset.szDecimals);signal.maxLeverage=Number(asset.maxLeverage);
+            const gate=signal.criteria.find(k=>k.name==='현재 펀딩');gate.value=signal.funding;gate.pass=signal.side==='L'?signal.funding<1e-4:signal.funding>-2e-5;signal.score=signal.criteria.filter(k=>k.pass).length;
+            const raw=await post({type:'l2Book',coin:signal.coin},token,{reserved:true,timeoutMs:1800,attempts:1}),now=Date.now(),book=C.normalizeBook(raw,now),plan=C.buildPlan(signal,book,config,now);
+            const candidate={signal,plan,volume24h};if(plan.valid&&!enoughDepth(plan))candidate.error='모의 수량에 비해 호가 깊이가 부족합니다.';return candidate;
+          }catch(e){check(token);pass.errors.push({coin:c.signal.coin,error:e.message});return {...c,error:e.message};}
+        }));
+        check(token);pass.candidates=candidates;
+        const decisionAt=Date.now();
+        if(!C.sameCompletedWindow(asOf,decisionAt)){
+          if(!rescreen(pass,'completed_window_changed_during_quotes'))return;
+          snapshot=await post({type:'metaAndAssetCtxs'},token);snapshotAt=Date.now();continue;
+        }
+        const ranked=S.rankCandidates(candidates,decisionAt);pass.excluded=ranked.excluded.map(x=>({coin:x.candidate.signal?.coin,reasons:x.reasons}));
+        record.candidates=pass.candidates;record.excluded=pass.excluded;record.validCount=ranked.ranked.length;
+        const displayAt=Date.now();
+        if(!C.sameCompletedWindow(asOf,displayAt)||(ranked.selected&&!C.signalIsCurrent(ranked.selected.plan.signal,displayAt))){
+          if(!rescreen(pass,'completed_window_changed_before_display'))return;
+          snapshot=await post({type:'metaAndAssetCtxs'},token);snapshotAt=Date.now();continue;
+        }
+        if(ranked.selected){
+          const inspected=S.inspect(ranked.selected,displayAt);
+          pass.displayCheck={at:displayAt,coin:ranked.selected.plan.coin,reasons:inspected.reasons};
+          if(inspected.reasons.length){
+            pass.excluded.push({coin:ranked.selected.plan.coin,reasons:inspected.reasons});
+            record.selected=null;record.validCount=0;record.status='refresh_required';pass.outcome=record.status;pass.finishedAt=Date.now();
+            empty('시세 갱신 대기','최종 표시 전에 시세의 유효성을 확인하지 못했습니다. 다시 탐색하세요.');return;
+          }
+        }
+        if(!ranked.selected){record.status=pass.errors.length?'partial_no_entry':'no_entry';pass.outcome=record.status;pass.finishedAt=Date.now();empty('진입 대기','조건을 통과한 종목도 현재 진입 거리·스프레드·호가·위험 검사를 만족하지 못했습니다.');return;}
+        record.selected=ranked.selected;record.status=pass.errors.length?'partial_selected':'selected';pass.outcome=record.status;pass.finishedAt=Date.now();renderPick(ranked.selected,record);return;
+      }
+    }catch(e){record.status=token!==serial||controller.signal.aborted?'cancelled':'failed';record.errors.push({error:e.message});const pass=record.screeningPasses.at(-1);if(pass&&pass.outcome==='screening'){pass.outcome=record.status;pass.finishedAt=Date.now();}empty(record.status==='cancelled'?'탐색 중지':'시세 확인 실패',record.status==='cancelled'?'원할 때 다시 탐색하세요.':'최신 가격을 확인하지 못했습니다. 다시 탐색하세요.');}
     finally{
       record.cache=Object.fromEntries(Object.entries(candleData.stats).map(([key,value])=>[key,value-(cacheBefore[key]||0)]));
       record.finishedAt=Date.now();await writeHistory(record);busy=false;$('scan').textContent='다시 탐색';$('progress').style.width=record.status==='cancelled'?'0':'100%';
@@ -564,7 +632,7 @@
   try{if(!DEMO){recoveryRaw=localStorage.getItem(STORE);const saved=recoveryRaw?JSON.parse(recoveryRaw):[];if(!Array.isArray(saved))throw Error('기록 형식 오류');history=saved;$('historyCount').textContent=`탐색 ${history.length}회 기록`;}}
   catch(e){storageFault=true;$('error').textContent='이전 기록을 읽을 수 없어 덮어쓰기를 막았습니다. JSON을 저장하세요.';}
   $('scan').addEventListener('click',scan);$('export').addEventListener('click',exportHistory);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden&&busy){serial++;controller.abort();}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&busy){serial++;controller.abort();}else if(!document.hidden)updateAge();});
   setInterval(updateAge,1000);
   if(DEMO){$('demo').classList.remove('hidden');demo(settings());}
 })();
