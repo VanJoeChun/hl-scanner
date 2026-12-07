@@ -1,8 +1,9 @@
 {
-  "version": "hl-mobile-v3.1.1",
-  "previous_commit": "0a974e04ac934035a7533818f847216df7713f26",
+  "version": "hl-mobile-v4.0.0",
+  "previous_commit": "81bcc4237920f0890369fc92d04e5e405949303f",
   "files": {
-    "index.html": "a8d3e4440bfa470859c053037baa10ffd57af75c3b6caf82c42f831e2ce2555d",
+    "index.html": "77ff85f55010ff984fce4b62a48dcfdcd4a86961ba2ea89da8d5a4f9039ca3ed",
+    "v3/index.html": "a8d3e4440bfa470859c053037baa10ffd57af75c3b6caf82c42f831e2ce2555d",
     "original/index.html": "31764809319e1b37a750c7000e4070784966288a566e7136d469716ef8412fb9",
     "v2/index.html": "2435606cb68aab544af9dea4efff7088d4c665d481790ce51e250a6e30411e6a",
     "v2/core.js": "0ce0e210a477beeeda6cc99b8d781a3252893cc2df111456732969d893a84192",
@@ -10,10 +11,29 @@
     "v2/app.js": "8a156a286ee43f57981f0e3d83a02aae7dce7cdc0eb84233901335f3083de6ef"
   },
   "verification": {
-    "mobile_offline_tests": 52,
-    "live_public_scan_checked": false,
-    "orders_enabled": false,
-    "persistent_cache_browser_checked": true
+    "node_test_entries": 93,
+    "paper_engine_cases": 16,
+    "native_indexeddb_reload_checked": true,
+    "local_public_data_paper_fill_checked": true,
+    "paper_export_replayed_offline": true,
+    "public_deployment_checked": false,
+    "orders_enabled": false
   },
-  "change": "freshness: re-validate candidates when a bar closes or volume filter changes mid-scan; final display check; shown prices expire after 30s or new bar (keeps v3.1.0 candle cache)"
+  "policy": "hl-forward-v4-A-001",
+  "sourceSha256": {
+    "core.js": "0fcfa6592433330c1ef5edcac5faf982f286ba53a89e453bc91bdb2407468978",
+    "selection.js": "b41590a97a36883284e5bab4b432648a10de08fdd03400243b84208484be2eb7",
+    "candle_cache.js": "a3144f0bc128d259b71d1f4eeef4c77509ad8c2582da063495531d690ecbe0e6",
+    "paper.js": "bd73672a5903dbe359300c0498f35ced9160ca40da9cb37ae3230eeefca1daf5",
+    "storage.js": "28a45d54d9a4cb98ebdbff40a797204aa06c87b63fa1810f96168ce4f0b03491",
+    "observer.js": "5d7f3144c098b2a9addfa4b920d2210a1fc33fe30616f189b86f9086b793b5cb",
+    "app.js": "ac559280330cd074852d7ff4deef41e3631d63f6c7c29442e9eb8603a9de20e4",
+    "forward_ui.js": "a36fada17a80b5f8f688c15d722519f84dfdd5cb9e15d1e6742ad2b0a9aebeef"
+  },
+  "limits": [
+    "visible browser tab only; sleep/hide gaps marked",
+    "public funding rates with always-estimated settlement oracle amount",
+    "observed hypothetical fills, no profitability claim"
+  ],
+  "change": "200 USDC paper outcome ledger; immutable recommendation, delayed mark/L2 fills, fees/funding quality, durable storage and JSON export"
 }
