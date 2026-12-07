@@ -12,6 +12,7 @@
 
 
 
+
 </head>
 <body><main>
 <header class="intro"><div class="eyebrow">HYPERLIQUID · MOBILE</div><h1>지금 확인할 코인, 1개.</h1><p class="muted">롱·숏을 함께 비교하고<br>진입·손절·익절 가격을 한눈에.</p></header>
@@ -19,6 +20,7 @@
 <button id="scan" class="primary" type="button">탐색</button>
 <div class="track" aria-hidden="true"><i id="progress"></i></div>
 <div id="status" role="status" aria-live="polite">기본 무기한 선물 전체 · 거래대금 조건 확인 후 분석</div>
+<p id="cacheStatus" class="muted" style="font-size:11px">완료봉은 기기에 저장해 재사용하고 가격·펀딩은 새로 확인합니다.</p>
 <p id="error" class="error warn" role="alert"></p>
 <section id="result" aria-live="polite" aria-label="탐색 결과"><div class="card empty"><h2>좋은 자리가 있는지 확인하세요.</h2><p class="muted">기준에 맞는 후보가 있을 때만<br>1개를 보여드립니다.</p></div></section>
 <details><summary>탐색 범위·자금 설정</summary><div class="fields">
@@ -26,10 +28,10 @@
 <label>건별 위험 (%)<input id="riskPct" type="number" min="0.05" max="5" step="0.05" value="0.5" inputmode="decimal"></label>
 <label>탐색 범위<select id="universeLimit"><option value="0" selected>전체 (거래대금 조건 적용)</option><option value="20">상위 20개만</option><option value="50">상위 50개만</option></select></label>
 <label>최소 거래대금 ($M)<input id="minVolumeM" type="number" min="0" max="1000000" step="1" value="1" inputmode="decimal"></label>
-</div><p class="muted">기본 자금 200 USDC · 명목노출 최대 1배. 전체 탐색은 API 요청 제한 때문에 수분 걸릴 수 있습니다. 탐색 중 이 화면을 유지하세요. 같은 완료봉은 이 탭에서 재사용합니다.</p></details>
+</div><p class="muted">기본 자금 200 USDC · 명목노출 최대 1배. 최초 전체 탐색은 API 요청 제한 때문에 수분 걸릴 수 있습니다. 이후에는 기기에 저장한 완료봉을 재사용하고 새 봉만 갱신합니다. 탐색 중 이 화면을 유지하세요.</p></details>
 <details><summary>선정 기준·주의할 가격</summary><p>기존 6개 조건을 모두 충족하고 비용·최소수량 검사를 통과한 후보만 비교합니다. 진입가에서 0.25 ATR 이내, 스프레드 10bp 이내인 후보 중 <b>진입가와 가까운 순 → 스프레드가 작은 순 → 거래대금이 큰 순</b>으로 1개를 표시합니다.</p><p>진입가 도달 대기는 지금 바로 진입하라는 뜻이 아닙니다. 가격은 조회 당시 계획이며 30초 후 재탐색을 요청합니다. 1차 익절에서 절반, 2차에서 나머지를 청산하는 계산입니다.</p><p>수수료 편도 0.045%·추가 슬리피지 2bp·불리한 펀딩 8시간을 위험 계산에 반영합니다. 선정 순위는 수익 확률을 추정한 값이 아니며, 이 방식의 수익성은 아직 검증되지 않았습니다.</p><p>기본 무기한 선물만 조회하며 HIP-3 별도 DEX는 포함하지 않습니다. 데이터 오류가 있으면 그 범위를 표시합니다.</p></details>
-<details><summary>신호 기록·상세 검증</summary><p id="historyCount" class="muted">탐색 기록 없음</p><div class="actions"><button id="export" type="button">기록 JSON 저장</button><span class="muted">모의 거래 검증은 별도 v2 화면에서 확인합니다.</span></div><p class="muted">이 간편 화면은 선택 결과를 기록합니다. 체결·수익률을 만들어 내지 않습니다. 앞서 만든 모의 검증 기능은 v2에 보존했습니다.</p></details>
-<footer class="foot">공개 시세 조회만 사용합니다. 실제 주문·지갑 연결·서명 기능은 없습니다. 원본과 v2는 보존됩니다.</footer>
+<details><summary>신호 기록·상세 검증</summary><p id="historyCount" class="muted">탐색 기록 없음</p><div class="actions"><button id="export" type="button">기록 JSON 저장</button><a href="./v2/">v2 모의 거래 검증 열기</a></div><p class="muted">이 간편 화면은 선택 결과를 기록합니다. 체결·수익률을 만들어 내지 않습니다. 앞서 만든 모의 검증 기능은 v2에 보존했습니다.</p></details>
+<footer class="foot">공개 시세 조회만 사용합니다. 실제 주문·지갑 연결·서명 기능은 없습니다. <a href="./original/">원본 보기</a> · <a href="./v2/">v2 모의 검증</a></footer>
 </main><script>
 (function (root, factory) {
   const api = factory();
@@ -263,17 +265,154 @@
 
 </script>
 <script>
+/* Completed-candle cache only. Live quotes and funding never enter this store. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./core.js'));
+  else root.HLCandleCache = factory(root.HLCore);
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (C) {
+  'use strict';
+  const SCHEMA = 1, LOOKBACK = 220, MIN_BARS = 150, MAX_DELTA_BARS = 48, FULL_REFRESH_MS = 6*3600000;
+  const copy = rows => rows.map(k => ({...k}));
+
+  function create({fetchRows, store, now = () => Date.now(), onStats} = {}) {
+    if (typeof fetchRows !== 'function') throw Error('fetchRows is required');
+    const memory = new Map();
+    let diskEnabled = Boolean(store);
+    const stats = {memoryHits:0,diskHits:0,coldFetches:0,deltaFetches:0,storageErrors:0};
+    function count(key) {
+      stats[key]++;
+      try { if (onStats) onStats({...stats}); } catch (_) { /* Diagnostics cannot stop a scan. */ }
+    }
+    function validate(entry, coin, interval, ms) {
+      if (!entry || entry.schema !== SCHEMA || entry.coin !== coin || entry.interval !== interval || !Array.isArray(entry.rows) || entry.rows.length < MIN_BARS || entry.rows.length > LOOKBACK) return null;
+      const rows = entry.rows;
+      // A stored snapshot is canonical; duplicates or reordering indicate damaged/old schema data.
+      if (rows.some((k,i) => !Number.isSafeInteger(k?.t) || (i && k.t !== rows[i-1].t + ms))) return null;
+      try {
+        const end = rows.at(-1).t + ms;
+        const fullFetchedAt = Number.isFinite(entry.fullFetchedAt) ? entry.fullFetchedAt : entry.savedAt;
+        return {schema:SCHEMA,coin,interval,rows:C.closedCandles(rows,interval,end,MIN_BARS),end,savedAt:entry.savedAt,fullFetchedAt};
+      } catch (_) { return null; }
+    }
+    async function read(key) {
+      if (!diskEnabled) return null;
+      try { return await store.get(key); }
+      catch (_) { diskEnabled = false; count('storageErrors'); return null; }
+    }
+    async function save(key, entry) {
+      const current = memory.get(key);
+      if (current && current.end > entry.end) return; // An older concurrent scan cannot replace newer memory.
+      memory.set(key,entry);
+      if (!diskEnabled) return;
+      try { await store.set(key,{schema:SCHEMA,coin:entry.coin,interval:entry.interval,rows:copy(entry.rows),savedAt:entry.savedAt,fullFetchedAt:entry.fullFetchedAt}); }
+      catch (_) { diskEnabled = false; count('storageErrors'); }
+    }
+    async function get(coin, interval, asOf, context) {
+      const ms = C.intervals[interval];
+      if (typeof coin !== 'string' || !coin || !Number.isFinite(ms) || ms <= 0 || !Number.isFinite(asOf)) throw Error('Invalid candle cache request');
+      const key = coin + '|' + interval, expectedEnd = Math.floor(asOf/ms)*ms;
+      let source = 'memory', entry = validate(memory.get(key),coin,interval,ms);
+      if (!entry) { source = 'disk'; entry = validate(await read(key),coin,interval,ms); }
+      const clock = now(), fullAge = entry ? clock-entry.fullFetchedAt : Infinity;
+      const withinFullRefresh = Boolean(entry && Number.isFinite(fullAge) && fullAge>=-1000 && fullAge<FULL_REFRESH_MS);
+      if (withinFullRefresh && entry.end === expectedEnd) {
+        // Run the same completed/latest/continuity checks against this scan's own cutoff.
+        const result = C.closedCandles(entry.rows,interval,asOf,MIN_BARS);
+        memory.set(key,entry); count(source === 'memory' ? 'memoryHits' : 'diskHits');
+        return result;
+      }
+      const deltaBars = entry ? (expectedEnd-entry.end)/ms : Infinity;
+      let result;
+      let fullFetchedAt;
+      if (withinFullRefresh && Number.isInteger(deltaBars) && deltaBars > 0 && deltaBars <= MAX_DELTA_BARS) {
+        count('deltaFetches');
+        const start = entry.rows[Math.max(0,entry.rows.length-2)].t;
+        const raw = await fetchRows(coin,interval,start,asOf,context);
+        // Validate the delta independently so conflicting duplicates are not silently overwritten.
+        const fresh = C.closedCandles(raw,interval,asOf,1);
+        const merged = new Map(entry.rows.map(k => [k.t,k]));
+        for (const k of fresh) merged.set(k.t,k); // Refresh overlapping closed bars from the exchange.
+        const rows = Array.from(merged.values()).filter(k => k.t >= expectedEnd-LOOKBACK*ms).sort((a,b) => a.t-b.t);
+        result = C.closedCandles(rows,interval,asOf,MIN_BARS);
+        fullFetchedAt = entry.fullFetchedAt;
+      } else {
+        // Missing, damaged, future, or old snapshots use the original full request window.
+        count('coldFetches');
+        const raw = await fetchRows(coin,interval,asOf-LOOKBACK*ms,asOf,context);
+        result = C.closedCandles(raw,interval,asOf,MIN_BARS).slice(-LOOKBACK);
+        fullFetchedAt = now();
+      }
+      // Only a successful, complete snapshot becomes reusable. Never return stale data on failure.
+      const saved = {schema:SCHEMA,coin,interval,rows:copy(result),end:expectedEnd,savedAt:now(),fullFetchedAt};
+      await save(key,saved);
+      return result;
+    }
+    return {get,stats};
+  }
+
+  function createIndexedDBStore(indexedDB) {
+    const DB = 'hl_mobile_candle_cache_v1', TABLE = 'candles', TIMEOUT_MS = 1500;
+    let opening = null;
+    function open() {
+      if (!opening) opening = new Promise((resolve,reject) => {
+        if (!indexedDB || typeof indexedDB.open !== 'function') { reject(Error('IndexedDB unavailable')); return; }
+        let settled = false;
+        const timer = setTimeout(() => { settled = true; reject(Error('IndexedDB open timeout')); },TIMEOUT_MS);
+        let request;
+        try { request = indexedDB.open(DB,1); }
+        catch (e) { clearTimeout(timer); reject(e); return; }
+        request.onupgradeneeded = () => {
+          if (!request.result.objectStoreNames.contains(TABLE)) request.result.createObjectStore(TABLE);
+        };
+        request.onsuccess = () => {
+          clearTimeout(timer);
+          const db = request.result;
+          if (settled) { db.close(); return; }
+          settled = true;
+          db.onversionchange = () => { db.close(); opening = null; };
+          resolve(db);
+        };
+        request.onerror = () => { clearTimeout(timer); settled = true; reject(request.error || Error('IndexedDB open failed')); };
+        request.onblocked = () => { clearTimeout(timer); settled = true; reject(Error('IndexedDB blocked')); };
+      });
+      return opening;
+    }
+    async function operation(mode, key, value) {
+      const db = await open();
+      return new Promise((resolve,reject) => {
+        let tx, result;
+        const timer = setTimeout(() => { try { tx?.abort(); } catch (_) {} reject(Error('IndexedDB operation timeout')); },TIMEOUT_MS);
+        try {
+          tx = db.transaction(TABLE,mode);
+          const table = tx.objectStore(TABLE), request = mode === 'readonly' ? table.get(key) : table.put(value,key);
+          request.onsuccess = () => { result = request.result; };
+          request.onerror = () => { clearTimeout(timer); reject(request.error || Error('IndexedDB request failed')); };
+          tx.oncomplete = () => { clearTimeout(timer); resolve(mode === 'readonly' ? result ?? null : undefined); };
+          tx.onabort = tx.onerror = () => { clearTimeout(timer); reject(tx.error || Error('IndexedDB transaction failed')); };
+        } catch (e) { clearTimeout(timer); reject(e); }
+      });
+    }
+    return {get:key => operation('readonly',key),set:(key,value) => operation('readwrite',key,value)};
+  }
+  return {create,createIndexedDBStore,SCHEMA,LOOKBACK,MAX_DELTA_BARS,FULL_REFRESH_MS};
+});
+
+</script>
+<script>
 /* Mobile screening snapshots. Public info API only; no trading, signing or wallet code. */
 (() => {
   'use strict';
-  const C=window.HLCore,S=window.HLSelection,$=id=>document.getElementById(id);
-  const VERSION='hl-mobile-v3.0.1',STORE='hl_mobile_v3_history',DEMO=new URLSearchParams(location.search).get('demo');
+  const C=window.HLCore,S=window.HLSelection,Cache=window.HLCandleCache,$=id=>document.getElementById(id);
+  const VERSION='hl-mobile-v3.1.0',STORE='hl_mobile_v3_history',DEMO=new URLSearchParams(location.search).get('demo');
   const API='https://api.hyperliquid.xyz/info',ALLOWED=new Set(['metaAndAssetCtxs','candleSnapshot','l2Book']);
   const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const clock=t=>new Date(t).toLocaleTimeString('ko-KR',{hour12:false});
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
   let busy=false,serial=0,controller=null,history=[],recoveryRaw=null,storageFault=false,displayed=null,displaySignature='';
-  const candleCache=new Map(),budget=[];
+  const budget=[];
+  let persistentStore;
+  try{if(window.indexedDB)persistentStore=Cache.createIndexedDBStore(window.indexedDB);}catch(e){}
+  const candleData=Cache.create({store:persistentStore,now:()=>Date.now(),fetchRows:(coin,interval,startTime,endTime,token)=>post({type:'candleSnapshot',req:{coin,interval,startTime,endTime}},token)});
   let slot=Promise.resolve();
   function settings(){
     const s={...C.DEFAULTS,capital:+$('capital').value,riskPct:+$('riskPct').value,minVolume:+$('minVolumeM').value*1e6,universeLimit:+$('universeLimit').value};
@@ -296,7 +435,12 @@
     if(!ALLOWED.has(body.type))throw Error('허용하지 않은 API');
     let last;
     for(let i=0;i<attempts;i++){
-      if(!reserved)await reserve(body.type==='l2Book'?2:body.type==='candleSnapshot'?24:20,token);check(token);
+      let weight=body.type==='l2Book'?2:20;
+      if(body.type==='candleSnapshot'){
+        const ms=C.intervals[body.req.interval],expected=Math.min(5000,Math.ceil((body.req.endTime-body.req.startTime)/ms)+2);
+        weight+=Math.max(1,Math.ceil(expected/60));
+      }
+      if(!reserved)await reserve(weight,token);check(token);
       const timeout=new AbortController(),abort=()=>timeout.abort(),timer=setTimeout(abort,timeoutMs),parent=controller;
       parent.signal.addEventListener('abort',abort,{once:true});
       try{
@@ -308,12 +452,7 @@
     throw last;
   }
   async function candles(coin,iv,asOf,token){
-    const ms=C.intervals[iv],end=Math.floor(asOf/ms)*ms,key=coin+'|'+iv+'|'+end;
-    if(candleCache.has(key))return C.closedCandles(candleCache.get(key),iv,asOf,150);
-    const raw=await post({type:'candleSnapshot',req:{coin,interval:iv,startTime:asOf-220*ms,endTime:asOf}},token);
-    const closed=C.closedCandles(raw,iv,asOf,150);
-    for(const old of candleCache.keys())if(old.startsWith(coin+'|'+iv+'|'))candleCache.delete(old);
-    candleCache.set(key,closed);return closed;
+    check(token);const rows=await candleData.get(coin,iv,asOf,token);check(token);return rows;
   }
   async function writeHistory(record){
     history.push(record);$('historyCount').textContent=`탐색 ${history.length}회 기록 · 마지막 ${clock(record.finishedAt)}`;
@@ -351,6 +490,7 @@
     let config;try{config=settings();}catch(e){$('error').textContent=e.message;return;}
     if(DEMO){demo(config);return;}
     busy=true;const token=++serial;controller=new AbortController();$('scan').textContent='탐색 중 · 중지';$('error').textContent='';$('progress').style.width='0';empty('롱·숏 후보를 비교하고 있습니다.','완료봉을 확인한 뒤 최신 호가로 1개를 고릅니다.');
+    const cacheBefore={...candleData.stats};
     const asOf=Date.now(),record={id:VERSION+'|'+asOf+'|'+Math.random().toString(36).slice(2),version:VERSION,policy:S.POLICY,startedAt:asOf,asOf,settings:config,scopeCount:0,rows:[],errors:[],selected:null,finishedAt:null,status:'running'};
     try{
       const [meta,ctx]=await post({type:'metaAndAssetCtxs'},token);
@@ -371,11 +511,15 @@
               if(side==='L'?!(o20>o50&&oc.at(-1)>o50):!(o20<o50&&oc.at(-1)<o50))stage='hourly_mixed';
             }
             if(!stage){
-              frames['15m']=await candles(u.name,'15m',asOf,token);frames['4h']=await candles(u.name,'4h',asOf,token);
-              const signal=C.evaluate({...u,funding:Number.isFinite(u.funding)?u.funding:0},frames,btc,asOf);record.rows.push({coin:u.name,stage:'evaluated',signal,volume24h:u.volume24h,fundingFinalCheckPending:true});
-              // The initial funding snapshot may be old after candle collection. Recheck it later
-              // for every candidate passing the other five conditions, including initial failures.
-              if(signal&&signal.criteria.filter(k=>k.name!=='현재 펀딩').every(k=>k.pass))screened.push({signal,volume24h:u.volume24h});
+              frames['15m']=await candles(u.name,'15m',asOf,token);
+              const qc=frames['15m'].map(k=>k.c),q20=C.emaLast(qc,20),q50=C.emaLast(qc,50);
+              if(side==='L'?q20<=q50:q20>=q50)record.rows.push({coin:u.name,stage:'quarter_mixed',side,ema20:q20,ema50:q50});
+              else{
+                frames['4h']=await candles(u.name,'4h',asOf,token);
+                const signal=C.evaluate({...u,funding:Number.isFinite(u.funding)?u.funding:0},frames,btc,asOf);record.rows.push({coin:u.name,stage:'evaluated',signal,volume24h:u.volume24h,fundingFinalCheckPending:true});
+                // Funding is checked again after all candle analysis, with current data.
+                if(signal&&signal.criteria.filter(k=>k.name!=='현재 펀딩').every(k=>k.pass))screened.push({signal,volume24h:u.volume24h});
+              }
             }else record.rows.push({coin:u.name,stage,side});
           }catch(e){check(token);record.errors.push({coin:u.name,error:e.message});record.rows.push({coin:u.name,stage:'data_error'});}
           done++;$('progress').style.width=(done/universe.length*85)+'%';$('status').textContent=`상장 ${record.listedCount}개 중 ${done}/${universe.length}개 확인 · 추세 조건 통과 ${screened.length}개`;
@@ -402,8 +546,10 @@
       record.selected=ranked.selected;record.status=record.errors.length?'partial_selected':'selected';renderPick(ranked.selected,record);
     }catch(e){record.status=token!==serial||controller.signal.aborted?'cancelled':'failed';record.errors.push({error:e.message});empty(record.status==='cancelled'?'탐색 중지':'시세 확인 실패',record.status==='cancelled'?'원할 때 다시 탐색하세요.':'최신 가격을 확인하지 못했습니다. 다시 탐색하세요.');}
     finally{
+      record.cache=Object.fromEntries(Object.entries(candleData.stats).map(([key,value])=>[key,value-(cacheBefore[key]||0)]));
       record.finishedAt=Date.now();await writeHistory(record);busy=false;$('scan').textContent='다시 탐색';$('progress').style.width=record.status==='cancelled'?'0':'100%';
       $('status').textContent=`${clock(record.finishedAt)} 조회 · 상장 ${record.listedCount??0}개 중 ${record.scopeCount}개 분석 · 거래대금 조건 제외 ${record.volumeExcludedCount??0}개${record.limitedCount?' · 선택 범위 제외 '+record.limitedCount+'개':''} · ${record.errors.length?'자료 오류 '+record.errors.length+'건':'완료봉 기준 고정'}`;
+      $('cacheStatus').textContent=`소요 ${((record.finishedAt-record.startedAt)/1000).toFixed(1)}초 · 완료봉 재사용 ${(record.cache.memoryHits||0)+(record.cache.diskHits||0)}건 · 증분 갱신 ${record.cache.deltaFetches||0}건 · 전체 갱신 ${record.cache.coldFetches||0}건${record.cache.storageErrors?' · 기기 저장 제한으로 이 탭에서만 재사용':''}`;
     }
   }
   function demo(config){
