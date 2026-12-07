@@ -1,0 +1,17 @@
+{
+  "version": "hl-mobile-v3.0.0",
+  "previous_commit": "36c3b650349aed6de86e3cad1a57eb00a8dd3a52",
+  "files": {
+    "index.html": "d8960d93f02d96f43084a0099734c1125b3b153e49288013d02a24ef3743f89f",
+    "original/index.html": "31764809319e1b37a750c7000e4070784966288a566e7136d469716ef8412fb9",
+    "v2/index.html": "2435606cb68aab544af9dea4efff7088d4c665d481790ce51e250a6e30411e6a",
+    "v2/core.js": "0ce0e210a477beeeda6cc99b8d781a3252893cc2df111456732969d893a84192",
+    "v2/paper.js": "59ca41c2f1383326b279280f57da9999077eba1e8fabf7c9095106cd7f1176db",
+    "v2/app.js": "8a156a286ee43f57981f0e3d83a02aae7dce7cdc0eb84233901335f3083de6ef"
+  },
+  "verification": {
+    "mobile_offline_tests": 17,
+    "live_public_scan_checked": true,
+    "orders_enabled": false
+  }
+}
