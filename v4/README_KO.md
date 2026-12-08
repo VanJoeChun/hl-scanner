@@ -8,7 +8,7 @@
 - BTC 하락 중 롱, 상승 중 숏에는 경고를 붙입니다. 여섯 진입 조건·롱/숏 허용·최종 순위는 유지합니다. 50일 급락장 결과를 현재 추천의 기대수익이나 승률로 표시하지 않습니다.
 - **같은 추천 비교** 표는 현행 `stopAtr=0.75, holdHours=8`과 후보 `stopAtr=1.5, holdHours=24`의 손절·익절·수량·실현 순손익·순R·수수료·펀딩·상태를 나란히 보여줍니다. 진입 기준·원본 신호·관측 호가는 같습니다. 손절은 기존 EMA20 기준점·0.1% 여유·가격 반올림도 적용하므로 실제 폭이 정확히 0.75/1.5 ATR이라는 뜻은 아닙니다.
 - 비교는 **추천마다 각각 독립된 200 USDC 그림자 실험**입니다. 기존 A 계좌의 자금 점유 때문에 한쪽만 다음 추천을 건너뛰는 일을 막습니다. 겹친 실험의 손익을 합산해 실행 가능한 한 계좌의 수익률로 해석하지 않습니다. 수량·최소금액·호가 깊이 때문에 양쪽의 체결 여부는 다를 수 있고 이를 그대로 기록합니다.
-- 새 비교 정책은 `PROTOCOL_PAIRED_001.json`, JSON 내보내기의 `forward.comparison`에 저장됩니다. 재시작·펀딩 누락·공백은 양쪽 원장에 남습니다. 분석기도 두 원장을 다시 재생하고 양쪽 모두 종료한 비교 건수를 별도로 집계합니다.
+- 새 비교 정책은 `PROTOCOL_PAIRED_001.json`, JSON 내보내기의 `forward.comparison`에 저장됩니다. 재시작·펀딩 누락·공백은 양쪽 원장에 남습니다. 분석기도 두 원장을 다시 재생하고 양쪽 모두 종료한 비교 건수를 별도로 집계합니다. 순R은 각 계획의 비용 포함 예상 손절 손실을 분모로 하므로 Claude 보고서의 R과 정의가 다를 수 있습니다.
 - BTC 롱의 상대강도 0 문제는 아래 제안을 참고하세요. 이번 업데이트에서 상대강도 조건을 완화하지 않았습니다.
 
 ### BTC 롱 제외 문제의 처리 제안
@@ -19,7 +19,7 @@
 
 ### 화면 없이 수집하기 · GitHub Actions
 
-의존 패키지 없이 실행하는 Node 수집기와 워크플로는 [`codex_scratch/v4_scheduled/`](../../codex_scratch/v4_scheduled/README_KO.md)에 있습니다. 배포 대상은 이 작업 폴더의 `coin-scanner`가 아닌 **`VanJoeChun/hl-scanner`**입니다. 정기 수집은 `8,23,38,53`분(UTC)에 실행하고, 별도 `hl-v4-candle-data-001` 브랜치에 체크포인트·최신 결과·압축 공개 응답을 커밋합니다. 다음 실행은 이 브랜치에서 복원합니다. 거래소 인증·지갑·주문·Telegram 비밀정보는 사용하지 않습니다.
+의존 패키지 없이 실행하는 Node 수집기와 워크플로는 [`codex_scratch/v4_scheduled/`](../codex_scratch/v4_scheduled/README_KO.md)에 있습니다. 배포 대상은 이 작업 폴더의 `coin-scanner`가 아닌 **`VanJoeChun/hl-scanner`**입니다. 정기 수집은 `8,23,38,53`분(UTC)에 실행하고, 별도 `hl-v4-candle-data-001` 브랜치에 체크포인트·최신 결과·압축 공개 응답을 커밋합니다. 다음 실행은 이 브랜치에서 복원합니다. 거래소 인증·지갑·주문·Telegram 비밀정보는 사용하지 않습니다.
 
 **Actions 기록은 별도의 완료 15분봉 모형**입니다. 실행 사이 호가와 실제 체결은 알 수 없어 화면의 5초 L2 관찰과 합치지 않습니다. 과거 추천을 재생성하지 않고 실제 수집한 추천의 이후 완료봉만 사용합니다. 실제 펀딩 지급률에 가격 대용치를 곱한 금액 추정과 봉 내부 순서 가정을 표시하며, 모든 봉 모형 결과는 잠정입니다. 정책·소스 해시·범위가 달라지면 같은 체크포인트를 계속 쓰지 않고 중단합니다.
 
@@ -27,7 +27,7 @@ GitHub 예약은 정확한 15분 타이머를 보장하지 않으며 지연·누
 
 예약 결과: [데이터 브랜치](https://github.com/VanJoeChun/hl-scanner/tree/hl-v4-candle-data-001) · [실행 목록](https://github.com/VanJoeChun/hl-scanner/actions/workflows/hl-v4-observe.yml). 로컬 변경과 실제 배포·최초 실행 성공 여부는 아래 갱신 보고서에서 구분합니다.
 
-상세 변경·검증: [`v4_Claude50반영_2026-12-07.md`](../../codex_scratch/reports/v4_Claude50반영_2026-12-07.md).
+상세 변경·검증: [`v4_Claude50반영_2026-12-07.md`](../codex_scratch/reports/v4_Claude50반영_2026-12-07.md).
 
 기존 v1·v2·v3 파일은 보존하고, v3.1.1의 여섯 조건과 근접도→스프레드→거래대금 순위를 그대로 복사했습니다. **기준 정책 A의 자료를 쌓는 단계**이며 새 진입 필터·승률 모델은 적용하지 않았습니다. 실제 주문·지갑·서명·거래소 인증 기능은 없습니다.
 
@@ -103,3 +103,9 @@ node hl_scanner/v4/analyze_forward.cjs /절대경로/내보낸기록.json --out 
 분석기는 내보낸 시각의 원장을 재생하고 계좌 손익·비용·방향·BTC 상태별 사건을 JSON/Markdown으로 저장합니다. 기존 출력 파일이 있으면 중단합니다. 합성 검사는 시장 수익 실적이 아닙니다. 자료가 쌓이지 않은 상태에서 승률·Sharpe나 통과 여부를 만들어 내지 않습니다.
 
 공식 규격: [Info](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint), [무기한계약 문맥](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint/perpetuals), [펀딩](https://hyperliquid.gitbook.io/hyperliquid-docs/trading/funding), [수수료](https://hyperliquid.gitbook.io/hyperliquid-docs/trading/fees), [TP/SL](https://hyperliquid.gitbook.io/hyperliquid-docs/trading/take-profit-and-stop-loss-orders-tp-sl).
+
+### 이번 업데이트의 실제 확인
+
+요청량 계산 수정까지 반영한 커밋은 `d4ad37dd1eacd0a3e0079f1f919185a388846542`입니다. [Pages](https://github.com/VanJoeChun/hl-scanner/actions/runs/47979279225), [첫 수집](https://github.com/VanJoeChun/hl-scanner/actions/runs/47979288273), [체크포인트 복원](https://github.com/VanJoeChun/hl-scanner/actions/runs/47980182780)이 성공했습니다. 복원 시 revision 1→2, 완료봉 캐시 146세트 재사용, 이전 추천 보존과 새 추천 추가를 확인했습니다. 신규 두 종목의 준비봉 부족은 제외 사유로 남습니다. 아직 종료 거래 표본은 없습니다.
+
+최종 Node 검사 137항목(v4 115 + 예약 22)과 기존 엔진의 별도 16개 시나리오가 통과했습니다. 공개 HTML 5개 해시도 확인했습니다. 실제 화면 캡처는 브라우저 연결 호스트가 없어 확인하지 못했습니다. 변경 전 v4는 [보존 주소](https://vanjoechun.github.io/hl-scanner/v4-before-claude50/)에서 볼 수 있습니다.

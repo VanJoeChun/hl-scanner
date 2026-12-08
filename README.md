@@ -11,3 +11,5 @@
 [수집 규칙과 실행](codex_scratch/v4_scheduled/README_KO.md) · [브라우저 원장 설명](v4/README_KO.md) · [변경 검토](review/v4-update-20261207.md).
 
 이 저장소에는 공개 시세 조회와 가상 관찰만 있습니다. 실제 주문·지갑·서명·거래소 인증 기능은 없습니다.
+
+실제 확인: [첫 수집](https://github.com/VanJoeChun/hl-scanner/actions/runs/47979288273)과 [체크포인트 복원](https://github.com/VanJoeChun/hl-scanner/actions/runs/47980182780)이 성공했습니다. revision1→2·캐시146세트 재사용·이전 추천 보존을 확인했습니다. 아직 종료 거래 표본은 없습니다. 검사137항목과 기존 엔진 별도16개 시나리오가 통과했고, 공개 화면과 보존 버전5개 파일 해시가 일치했습니다. 화면 캡처는 브라우저 연결 부재로 확인하지 못했습니다.

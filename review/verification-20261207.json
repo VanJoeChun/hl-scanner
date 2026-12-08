@@ -1,0 +1,59 @@
+{
+  "verifiedUTC": "2026-12-08T03:38:08.798443+00:00",
+  "releaseCommit": "fc5a92b46c84bf48819ea4870eb71d771ace36be",
+  "pagesRun": "https://github.com/VanJoeChun/hl-scanner/actions/runs/47978817211",
+  "pagesConclusion": "success",
+  "nodeTestEntries": 137,
+  "includedV4TestEntries": 115,
+  "includedScheduledTestEntries": 22,
+  "paperEngineAdditionalCases": 16,
+  "publicHtmlSha256Match": true,
+  "publicPreservedOriginalV2V3AndPreviousV4Match": true,
+  "publicRootSha256": "c57c3b3df548a6278081fddf77ce0ab487838b8e887ad17a04cdf53c8ecb1682",
+  "previousActualExportReplayed": {
+    "events": 39,
+    "equity": 199.937067,
+    "comparison": null
+  },
+  "browserVisualCheck": false,
+  "browserVisualLimit": "browser access host unavailable",
+  "ordersPlaced": false,
+  "collectorRuns": [
+    {
+      "id": 47978831301,
+      "status": "cancelled",
+      "reason": "fixed timeframe request-weight overestimate before creating data checkpoint"
+    },
+    {
+      "id": 47979288273,
+      "status": "completed",
+      "conclusion": "success",
+      "revision": 1,
+      "cacheSets": 146,
+      "episodes": 1
+    },
+    {
+      "id": 47980182780,
+      "status": "completed",
+      "conclusion": "success",
+      "revision": 2,
+      "diskHits": 146,
+      "episodes": 2
+    }
+  ],
+  "collectorCodeCommit": "d4ad37dd1eacd0a3e0079f1f919185a388846542",
+  "dataSourceHashesMatch": true,
+  "scheduledWorkflowActive": true,
+  "scheduledUTC": "8,23,38,53 * * * *",
+  "closedLiveModelEpisodes": 0,
+  "dataErrorsExcluded": [
+    {
+      "coin": "PONS",
+      "reason": "99/150 completed bars"
+    },
+    {
+      "coin": "XTEN",
+      "reason": "42/150 completed bars"
+    }
+  ]
+}

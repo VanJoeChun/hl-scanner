@@ -4,7 +4,7 @@
   "files": {
     ".github/workflows/hl-v4-observe.yml": "3bd8547c6ece342f4529a73103a758cbdecae8eae5707e295d00b8df5e7f2a3b",
     ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "README.md": "fd3716aa9c9cbc3c8883bc1a4f35be4d560053f56a7bde01be889cb0c0a69959",
+    "README.md": "1e084fff5bc812191b1e734ea6a41afc5e7ae2e6a9e3484c7fc5c5896396d215",
     "codex_scratch/v4_scheduled/README_KO.md": "f5e7597ff6d431c08296a5fd60248d3fd9a736acdb04b5bdfb63713a8f7b1f38",
     "codex_scratch/v4_scheduled/engine.cjs": "aaf0805bd8085da5bcb7a5ef04eac4fa25ba852470462607c0db6e99ca9adf1e",
     "codex_scratch/v4_scheduled/hl-v4-observe.yml": "3bd8547c6ece342f4529a73103a758cbdecae8eae5707e295d00b8df5e7f2a3b",
@@ -14,7 +14,8 @@
     "index.html": "c57c3b3df548a6278081fddf77ce0ab487838b8e887ad17a04cdf53c8ecb1682",
     "original/.gitkeep": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
     "original/index.html": "31764809319e1b37a750c7000e4070784966288a566e7136d469716ef8412fb9",
-    "review/v4-update-20261207.md": "02e73cf065df2d31bc430480c6f5fd6902ea7e075e071298a7b73b37d9a8cfc2",
+    "review/v4-update-20261207.md": "84c8eb79514b241ff64ca2dd04a44b0308c25ac49f0a5a25b8c65377c5c58e92",
+    "review/verification-20261207.json": "4c38c6167a0a8a4c3fc20c88045673da550e498ea11b580f2d29cb330477fc8f",
     "v2/.gitkeep": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
     "v2/app.js": "8a156a286ee43f57981f0e3d83a02aae7dce7cdc0eb84233901335f3083de6ef",
     "v2/core.js": "0ce0e210a477beeeda6cc99b8d781a3252893cc2df111456732969d893a84192",
@@ -24,7 +25,7 @@
     "v4/BASELINE_PLAN_FIXTURE.json": "d9dbc3675bc1c2aa39e86b8ab10a3d42498caccd0032898efe33ef4a8ca65f0a",
     "v4/PROTOCOL_A_001.json": "948c2e90df860446051e2f15d72b5b0e607217d6fa25d3fdb0483027b338b71b",
     "v4/PROTOCOL_PAIRED_001.json": "df0ffb170d34c6f0e5c4628300a7f7b4266c59d2e0a03457f5f72aac7440abec",
-    "v4/README_KO.md": "a0179f7969ff63c2a196c76ff9e57a17b67889da3417e280207cf43b9f45724f",
+    "v4/README_KO.md": "0eb31efbf7e89ed5ae4c0bca1f6ec7fa1ddff0da452ef6ee32453189c92165df",
     "v4/analyze_forward.cjs": "d2b88e9b04268ce313dce0e865f153ec685b434f21bff72b2804173ba2c2a501",
     "v4/app.js": "9a838a529bc9bd3aa69e83163f6934f9cdacafa9b22ea20bf890261de56f5a7b",
     "v4/build_standalone.cjs": "3e6b784ed5133c5d3d148687baeda262aaf6416f1ae849474b5f8f5c91889ca8",
@@ -89,9 +90,16 @@
     "previous_versions_sha256_preserved": true,
     "browser_visual_checked": false,
     "browser_visual_limit": "CUA browser access host unavailable",
-    "public_deployment_checked": false,
-    "first_collector_run_checked": false,
-    "orders_enabled": false
+    "public_deployment_checked": true,
+    "first_collector_run_checked": true,
+    "orders_enabled": false,
+    "checkpoint_restore_checked": true,
+    "collectorCodeCommit": "d4ad37dd1eacd0a3e0079f1f919185a388846542",
+    "collectorRunIds": [
+      47979288273,
+      47980182780
+    ],
+    "closed_model_episodes_at_verification": 0
   },
   "policy": "hl-forward-v4-A-001",
   "sourceSha256": {
