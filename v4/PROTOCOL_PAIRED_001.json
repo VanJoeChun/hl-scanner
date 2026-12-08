@@ -1,0 +1,23 @@
+{
+  "id": "hl-forward-v4-paired-001",
+  "createdUTC": "2026-12-07",
+  "mode": "paired_shadow",
+  "baseline": {"stopAtr": 0.75, "holdHours": 8},
+  "candidate": {"stopAtr": 1.5, "holdHours": 24},
+  "capitalPerShadow": 200,
+  "riskPct": 0.5,
+  "maxLeverage": 1,
+  "entryWindowMs": 30000,
+  "latencyMs": 1500,
+  "feeRate": 0.00045,
+  "additionalAdverseImpactBps": 2,
+  "stopFormula": "Original o20 EMA anchor plus 0.1% buffer retained. ATR multiplier is minimum raw distance, not exact realized distance.",
+  "source": "Same selected recommendation, fixed signal, source book and registration time. Entry level must match. Quantities, minimum-size validity and fills may differ.",
+  "capitalModel": "Separate fresh 200 USDC research account per leg per recommendation. Overlapping shadows do not represent a funded single portfolio or cumulative account return.",
+  "pairing": "Both outcomes retained including rejected/unfilled legs; no complete-case-only winner claim. Duplicate coin/side/completed-bars keys deduplicated.",
+  "funding": "Same public funding history and observed near-boundary oracle evidence; amount estimated, missing evidence unresolved.",
+  "gaps": "Same observation feed to both legs; gaps remain marked. Paused recommendations never entered retroactively.",
+  "storage": "New comparison namespace inside durable v4 payload/export; original A account and append-only events preserved.",
+  "researchContext": "Claude supplied 50-day 15m backtest selected candidate on a falling market. Candidate is exploratory, not an untouched holdout result.",
+  "ordersEnabled": false
+}

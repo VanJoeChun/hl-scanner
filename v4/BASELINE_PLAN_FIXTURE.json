@@ -1,0 +1,150 @@
+{
+  "L": {
+    "valid": true,
+    "reasons": [],
+    "coin": "TEST",
+    "side": "L",
+    "szDecimals": 2,
+    "settings": {
+      "capital": 200,
+      "riskPct": 0.5,
+      "totalRiskPct": 2,
+      "maxLeverage": 1,
+      "minVolume": 1000000,
+      "takerFee": 0.00045,
+      "slippageBps": 2,
+      "holdHours": 8,
+      "ttlMinutes": 30
+    },
+    "signal": {
+      "coin": "TEST",
+      "side": "L",
+      "score": 6,
+      "q20": 100,
+      "o20": 99.8,
+      "atr1h": 0.5,
+      "szDecimals": 2,
+      "maxLeverage": 10,
+      "funding": 0,
+      "asOf": 1796644860000
+    },
+    "book": {
+      "coin": "TEST",
+      "time": 1796644860000,
+      "receivedAt": 1796644860000,
+      "bids": [
+        {
+          "px": 99.99,
+          "sz": 100
+        }
+      ],
+      "asks": [
+        {
+          "px": 100.01,
+          "sz": 100
+        }
+      ]
+    },
+    "feeRate": 0.00045,
+    "slippageBps": 2,
+    "expiresAt": 1796646660000,
+    "entry": 100,
+    "stop": 99.525,
+    "tp1": 100.47,
+    "tp2": 101.42,
+    "R": 0.4749999999999943,
+    "qty": 1.65,
+    "half": 0.82,
+    "rest": 0.83,
+    "notional": 165.033,
+    "riskBudget": 1,
+    "estimatedLoss": 0.9977406330374746,
+    "fundingReserve": 0,
+    "fundingPerUnit": 0,
+    "perUnitLoss": 0.6046912927499847,
+    "entryExecution": 100.02,
+    "stopExecution": 99.50509500000001,
+    "leverage": 0.8251649999999999,
+    "leverageHeadroomPerUnit": 0.1399935009000022,
+    "projectedEquity": 199.769010723515,
+    "breakEvenStop": 100.14,
+    "netAtStop": -0.9977406330374746,
+    "netAtTargets": 1.3484835407600038,
+    "netAtTp1ThenBE": 0.28677400514400886,
+    "netRR": 1.351537159166049
+  },
+  "S": {
+    "valid": true,
+    "reasons": [],
+    "coin": "TEST",
+    "side": "S",
+    "szDecimals": 2,
+    "settings": {
+      "capital": 200,
+      "riskPct": 0.5,
+      "totalRiskPct": 2,
+      "maxLeverage": 1,
+      "minVolume": 1000000,
+      "takerFee": 0.00045,
+      "slippageBps": 2,
+      "holdHours": 8,
+      "ttlMinutes": 30
+    },
+    "signal": {
+      "coin": "TEST",
+      "side": "S",
+      "score": 6,
+      "q20": 100,
+      "o20": 100.2,
+      "atr1h": 0.5,
+      "szDecimals": 2,
+      "maxLeverage": 10,
+      "funding": 0,
+      "asOf": 1796644860000
+    },
+    "book": {
+      "coin": "TEST",
+      "time": 1796644860000,
+      "receivedAt": 1796644860000,
+      "bids": [
+        {
+          "px": 99.99,
+          "sz": 100
+        }
+      ],
+      "asks": [
+        {
+          "px": 100.01,
+          "sz": 100
+        }
+      ]
+    },
+    "feeRate": 0.00045,
+    "slippageBps": 2,
+    "expiresAt": 1796646660000,
+    "entry": 100,
+    "stop": 100.48,
+    "tp1": 99.52,
+    "tp2": 98.56,
+    "R": 0.480000000000004,
+    "qty": 1.63,
+    "half": 0.81,
+    "rest": 0.82,
+    "notional": 162.9674,
+    "riskBudget": 1,
+    "estimatedLoss": 0.9948086304159921,
+    "fundingReserve": 0,
+    "fundingPerUnit": 0,
+    "perUnitLoss": 0.6103120431999952,
+    "entryExecution": 99.98,
+    "stopExecution": 100.500096,
+    "leverage": 0.814837,
+    "leverageHeadroomPerUnit": 0.14000650089999211,
+    "projectedEquity": 199.771789403533,
+    "breakEvenStop": 99.87,
+    "netAtStop": -0.9948086304159921,
+    "netAtTargets": 1.3587203812640118,
+    "netAtTp1ThenBE": 0.2838220545860046,
+    "netRR": 1.3658108099603492
+  }
+}

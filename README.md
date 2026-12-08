@@ -1,13 +1,13 @@
-# Hyperliquid mobile scanner v4
+# v4 BTC 추세와 동일 추천 비교 관찰
 
-[현재 화면](https://vanjoechun.github.io/hl-scanner/) · [보존 v3](https://vanjoechun.github.io/hl-scanner/v3/) · [v2](https://vanjoechun.github.io/hl-scanner/v2/) · [원본](https://vanjoechun.github.io/hl-scanner/original/)
+[사이트](https://vanjoechun.github.io/hl-scanner/) · [변경 전 v4](https://vanjoechun.github.io/hl-scanner/v4-before-claude50/) · [v3](https://vanjoechun.github.io/hl-scanner/v3/) · [v2](https://vanjoechun.github.io/hl-scanner/v2/) · [원본](https://vanjoechun.github.io/hl-scanner/original/)
 
-기존 여섯 조건·진입거리/스프레드/거래대금 순위를 유지하고, 200 USDC 모의 계좌에 이후의 최종 추천을 연결합니다. 초기 위험 0.5%, 최대 명목노출1배, 활성 진입 대기/포지션1개입니다. 실제 주문·서명·지갑·거래소 인증은 없습니다.
+완료 UTC BTC 일봉 종가와 EMA50을 비교해 상단에 표시하고 반대 방향 추천에 경고합니다. 기존 여섯 조건·롱/숏 허용·순위는 유지합니다. BTC 롱은 기존 상대강도 조건으로 계속 제외되며, BTC만 별도 면제하는 규칙은 아직 적용하지 않았습니다.
 
-**모의 관찰 시작 → 탐색** 순서로 사용합니다. 가격·수량·수수료·시간별 펀딩 추정·분할 청산·미체결·중복·관찰 공백을 기록합니다. 전체 기록 JSON을 같은 기기에 저장할 수 있습니다. 기록은 이 브라우저에만 보관되며 서버나 GitHub에 업로드하지 않습니다.
+화면 관찰 시작 후 같은 추천마다 현행 0.75 ATR/8h와 후보 1.5 ATR/24h의 독립 그림자 원장을 쌓습니다. 독립200 USDC 실험이므로 합산 포트폴리오 수익률이 아닙니다. 브라우저는5초 호가 관찰이며 닫으면 공백을 표시합니다.
 
-화면이 보이는 동안만5초 간격으로 관찰합니다. 화면을 닫거나 잠그면 관찰이 중단되고 해당 거래는 공백이 있는 잠정 결과가 됩니다. 정지 중 추천은 소급 진입하지 않습니다. 공개 지급률을 사용하지만 결제 oracle 가격을 근처 관측으로 대체하므로 펀딩 금액은 항상 추정이며, 누락은0으로 확정하지 않습니다. 최대 보유8시간 이후 처음 관측한 호가로 지연 청산을 시도합니다.
+화면 없이 쌓이는15분봉 모형은 [별도 데이터 브랜치](https://github.com/VanJoeChun/hl-scanner/tree/hl-v4-candle-data-001), [Actions 실행](https://github.com/VanJoeChun/hl-scanner/actions/workflows/hl-v4-observe.yml)에서 확인합니다. 08·23·38·53분 UTC 예약은 지연·누락될 수 있습니다. 기존 호가 모의 결과와 합산하지 않습니다. 모든 봉 모형 결과는 잠정입니다.
 
-기본 탐색 범위는24시간 거래대금100만 달러 이상인 기본 무기한 선물 전체입니다. 상위20개·50개도 설정할 수 있습니다. HIP-3 별도 DEX는 포함하지 않습니다. 원본·v2는 변경하지 않았고 이전 공개 루트를/v3/에 그대로 보존했습니다.
+[수집 규칙과 실행](codex_scratch/v4_scheduled/README_KO.md) · [브라우저 원장 설명](v4/README_KO.md) · [변경 검토](review/v4-update-20261207.md).
 
-기록은 가상 체결/비용 회계이며 미래 수익성을 입증하지 않습니다. 파일 해시와 기술 검증 범위는 release-manifest.json에 있습니다.
+이 저장소에는 공개 시세 조회와 가상 관찰만 있습니다. 실제 주문·지갑·서명·거래소 인증 기능은 없습니다.

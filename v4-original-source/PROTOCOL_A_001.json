@@ -1,0 +1,31 @@
+{
+  "id": "hl-forward-v4-A-001",
+  "recordedUTC": "2026-12-07T22:21:35.318786+00:00",
+  "purpose": "prospective baseline outcomes, no new alpha model",
+  "sourceBaseline": "hl-mobile-v3.1.1 / public81bcc4237920f0890369fc92d04e5e405949303f",
+  "capital": 200,
+  "riskPct": 0.5,
+  "maxLeverage": 1,
+  "maxActive": 1,
+  "latencyMs": 1500,
+  "entryWindowMs": 30000,
+  "maxHoldHours": 8,
+  "maxGapMs": 20000,
+  "pollMs": 5000,
+  "feeRate": 0.00045,
+  "additionalAdverseImpactBps": 2,
+  "entry": "fresh opposing L2, each consumed adverse-adjusted level must obey fixed limit; hypothetical all-or-none",
+  "exit": "observed mark trigger then later L2 VWAP; partial TP1 then frozen breakEvenStop and TP2",
+  "funding": "historical rate, settlement oracle amount always estimated using observed boundary proxy; unknown never zero",
+  "quality": "no inferred fill during gaps; estimated and unresolved funding exclude primary continuous-observation outcomes",
+  "registeredExternally": false,
+  "ordersEnabled": false,
+  "sourceSha256": {
+    "core.js": "0fcfa6592433330c1ef5edcac5faf982f286ba53a89e453bc91bdb2407468978",
+    "selection.js": "b41590a97a36883284e5bab4b432648a10de08fdd03400243b84208484be2eb7",
+    "paper.js": "bd73672a5903dbe359300c0498f35ced9160ca40da9cb37ae3230eeefca1daf5",
+    "observer.js": "7436bc0a7f941e817e5d405a3313b6db2246a3b1cca753733fd9f2b6f8590e73",
+    "storage.js": "28a45d54d9a4cb98ebdbff40a797204aa06c87b63fa1810f96168ce4f0b03491",
+    "app.js": "ac559280330cd074852d7ff4deef41e3631d63f6c7c29442e9eb8603a9de20e4"
+  }
+}

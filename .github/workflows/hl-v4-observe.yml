@@ -1,0 +1,72 @@
+# Install at .github/workflows/hl-v4-observe.yml in VanJoeChun/hl-scanner, NOT coin-scanner.
+name: v4 public candle shadow observation
+on:
+  schedule:
+    - cron: '8,23,38,53 * * * *'
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: hl-v4-candle-data-001
+  cancel-in-progress: false
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: source
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Restore durable data branch or create empty data history
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -C source ls-remote --heads origin refs/heads/hl-v4-candle-data-001 > "$RUNNER_TEMP/hl-v4-data-head"
+          if [ -s "$RUNNER_TEMP/hl-v4-data-head" ]; then
+            git -C source fetch --depth=1 origin hl-v4-candle-data-001
+            git -C source worktree add --detach "$GITHUB_WORKSPACE/data" FETCH_HEAD
+          else
+            git -C source worktree add --detach "$GITHUB_WORKSPACE/data" HEAD
+            git -C data checkout --orphan hl-v4-candle-data-001
+            git -C data rm -r --cached .
+          fi
+      - name: Run offline model checks
+        run: node --test source/codex_scratch/v4_scheduled/test_*.cjs
+      - name: Collect public signals and resume candle shadow results
+        id: collect
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          node source/codex_scratch/v4_scheduled/runner.cjs --scanner-dir source/v4 --data-dir data --run-id "${{ github.run_id }}-${{ github.run_attempt }}"
+      - name: Preserve successful checkpoint, including recorded API failures
+        if: always() && steps.collect.outcome != 'skipped'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f data/state.json
+          test -f data/latest.json
+          git -C data config user.name 'hl-v4-observer'
+          git -C data config user.email 'hl-v4-observer@users.noreply.github.com'
+          git -C data add -- state.json latest.json runs
+          if ! git -C data diff --cached --quiet; then
+            git -C data commit -m "v4 public shadow observation ${{ github.run_id }}-${{ github.run_attempt }}"
+            git -C data push origin HEAD:refs/heads/hl-v4-candle-data-001
+          fi
+      - name: Archive checkpoint and immutable public-response records
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hl-v4-candle-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            data/backup.json.gz
+            data/runs/**/${{ github.run_id }}-${{ github.run_attempt }}.json.gz
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Surface collection failure
+        if: steps.collect.outcome == 'failure'
+        run: exit 1
