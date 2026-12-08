@@ -1,3 +1,13 @@
+# v6 · 단기 방향과 추세 재개를 확인하는 한 종목
+
+[메인 화면](https://vanjoechun.github.io/hl-scanner/) · [v6](https://vanjoechun.github.io/hl-scanner/v6/) · [보존한 v4 메인](https://vanjoechun.github.io/hl-scanner/v4-main-before-v6/) · [v6 설명](v6-source/README_KO.md)
+
+사용자 요청으로 메인을 v6로 변경했습니다. 기존 6개 조건에 완료 1분봉 기반 BTC·종목 5분/30분 방향, 15분 추세 재개, 이 기기에서 직접 기록한 같은 방향 손절 후 유보를 추가합니다. 조건 불일치·자료 공백은 관망하며 승률 수치를 임의 추정하지 않습니다. 새 조건은 실험적이며 정확도·수익 개선은 아직 입증되지 않았습니다. 기존 v4/v5와 예약 수집기는 보존했습니다. 예약 수집은 계속 v4이며 v6 기록과 혼합하지 않습니다.
+
+아래는 v4 배포 당시 설명입니다. v4 화면과 기록은 기존 경로에서 확인할 수 있습니다.
+
+---
+
 # v4 BTC 추세와 동일 추천 비교 관찰
 
 [사이트](https://vanjoechun.github.io/hl-scanner/) · [변경 전 v4](https://vanjoechun.github.io/hl-scanner/v4-before-claude50/) · [v3](https://vanjoechun.github.io/hl-scanner/v3/) · [v2](https://vanjoechun.github.io/hl-scanner/v2/) · [원본](https://vanjoechun.github.io/hl-scanner/original/)

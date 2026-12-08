@@ -1,0 +1,32 @@
+{
+  "id": "hl-v6-timing-001",
+  "classification": "Post-hoc exploratory timing and risk veto; not preregistered evidence of profitability",
+  "ordersEnabled": false,
+  "probability": null,
+  "baseline": "Unmodified v4 six gates, plans, proximity/spread/volume/name ranking",
+  "inputs": "Only completed, current, contiguous candles available at a common asOf timestamp; unfinished OHLC values ignored",
+  "oneMinuteWindow": {
+    "requiredCompletedBars": 31,
+    "returns": "latest completed close / close 5 or 30 completed bars earlier - 1",
+    "long": "BTC and coin 5-minute and 30-minute returns are all strictly positive",
+    "short": "BTC and coin 5-minute and 30-minute returns are all strictly negative",
+    "equalOrMissing": "No selection"
+  },
+  "confirmation": {
+    "requiredCompletedBars": 2,
+    "long": "Last completed 15-minute close strictly above previous completed 15-minute high",
+    "short": "Last completed 15-minute close strictly below previous completed 15-minute low"
+  },
+  "risk": "Current available risk snapshot required; blockedSides or a future until[side] vetoes that side. Frozen risk in a past assessment cannot authorize a new selection.",
+  "freshness": "Assess and selection must share the same current last-completed one-minute cutoff; original selection book/funding/signal freshness checks still apply",
+  "rank": "Eligible only; executable entry-ready first, then original distance, spread, volume and name; original baselineSelected retained separately",
+  "stopAtr": 0.75,
+  "holdHours": 8,
+  "otherExecution": "Original plan, sizing, costs and hypothetical observation rules remain unchanged",
+  "limitations": [
+    "Fixed signs and previous-bar breakout are an unvalidated hypothesis chosen after observed losses, not a fitted probability model",
+    "No open-interest, liquidation, aggressor-flow or causal short-covering inference",
+    "May miss profitable trades, enter later or perform worse after costs",
+    "Current risk availability is a caller-owned local state; this module does not place, track or verify actual exchange orders"
+  ]
+}

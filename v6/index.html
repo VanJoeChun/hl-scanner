@@ -1,0 +1,1555 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#11161e">
+<title>HL v6 · 방향을 확인하고 한 종목</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark;--bg:#11161e;--card:#1a222e;--line:#303c4c;--text:#eef3f9;--muted:#a8b4c4;--blue:#8acfff;--green:#77dfb5;--red:#ff96a5;--amber:#f0cd8d}*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif}main{max-width:520px;margin:auto;padding:26px 18px max(40px,env(safe-area-inset-bottom))}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--blue)}h1{font-size:29px;letter-spacing:-1px;line-height:1.3;margin:8px 0}p{margin:8px 0}.muted,small{color:var(--muted)}.intro{margin-bottom:20px}.primary{display:block;width:100%;min-height:58px;background:var(--blue);color:#102337;font-size:20px;font-weight:750;border:0;border-radius:14px}button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#222d3c;color:var(--text);padding:9px 13px}button:disabled{opacity:.5;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:3px}.track{height:3px;background:var(--line);border-radius:3px;overflow:hidden;margin:12px 0 6px}.track i{height:100%;display:block;width:0;background:var(--blue)}#status{font-size:12px;color:var(--muted);min-height:20px}.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin:18px 0}.empty{text-align:center;padding:30px 18px}.empty h2{font-size:23px;margin:0 0 8px}.coin{font-size:37px;letter-spacing:-1px;line-height:1.15;margin:8px 0 0;overflow-wrap:anywhere}.top{display:flex;align-items:center;justify-content:space-between;gap:10px}.tag{font-size:14px;font-weight:800;padding:4px 12px;border-radius:20px}.long{color:var(--green);background:#193b32}.short{color:var(--red);background:#422b34}.state{font-size:14px;color:var(--blue);margin:14px 0}.prices{margin:0}.prices div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-top:1px solid var(--line);padding:13px 0}.prices dt{color:var(--muted);font-size:14px}.prices dd{font-size:25px;line-height:1.2;font-weight:700;margin:0;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.prices .stop dd{color:var(--red)}.prices .profit dd{color:var(--green)}.secondary-price{font-size:13px;color:var(--muted);text-align:right;margin:0 0 12px}.reason{font-size:13px;border-radius:9px;background:var(--bg);padding:10px 12px}.timestamp{font-size:11px;color:var(--muted);margin-top:12px}#freshness{font-size:12px;color:var(--amber);min-height:20px}.warn{color:var(--amber)}.error:empty{display:none}.error{font-size:13px;white-space:pre-wrap}details{border-top:1px solid var(--line);padding-top:10px;margin-top:18px;font-size:13px}summary{cursor:pointer;min-height:35px;color:var(--muted)}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}label{color:var(--muted);font-size:12px}input,select{width:100%;min-height:43px;display:block;margin-top:4px;font:inherit;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px}.facts{font-size:13px;margin:10px 0}.facts div{display:flex;justify-content:space-between;gap:12px;padding:4px 0}.facts dd{margin:0;font-variant-numeric:tabular-nums}.facts dt{color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap}a{color:var(--blue)}.foot{font-size:11px;color:var(--muted);margin-top:24px}.demo{padding:8px 12px;border:1px solid var(--amber);border-radius:10px;color:var(--amber);font-size:12px;margin-bottom:14px}.hidden{display:none}.expired{opacity:.65}@media(max-width:360px){main{padding:20px 12px}.card{padding:16px}.prices dd{font-size:23px}}
+.observer h2{font-size:20px;margin:0}.observer .top{align-items:flex-start}.observer .tag{white-space:nowrap;font-size:12px}.observer-notice{font-size:13px;color:var(--amber);margin:12px 0}.observer-actions{margin:14px 0}.observer-actions button{flex:1}.observer-actions button:first-child{background:#25465b;color:#d9f1ff}.observer-status{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}.observer-metrics{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:16px 0}.observer-metrics div{background:var(--card);padding:10px 12px}.observer-metrics dt{font-size:11px;color:var(--muted)}.observer-metrics dd{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;margin:3px 0 0;overflow-wrap:anywhere}.observer .facts{font-size:12px}.observer .facts dd{text-align:right;overflow-wrap:anywhere}.observer-quality{font-size:12px;color:var(--amber)}.episode{border-top:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere}.episode:first-child{border-top:0}.episode p{font-size:12px;margin:5px 0}.episode .top{font-size:13px}.episode time{font-size:11px;color:var(--muted)}.version-nav{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}input[readonly]{color:var(--muted);cursor:default}
+.btc-trend{padding:14px 16px;margin:14px 0}.btc-trend h2{font-size:16px;margin:0}.btc-trend p{font-size:11px;overflow-wrap:anywhere}.trend-up{color:var(--green)}.trend-down{color:var(--red)}.trend-warning{font-size:13px;color:var(--amber);border:1px solid #685334;border-radius:10px;padding:10px 12px;background:#2c271f}.paired-table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:11px;margin:10px 0}.paired-table th,.paired-table td{text-align:right;vertical-align:top;padding:6px 4px;border-bottom:1px solid var(--line);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.paired-table th:first-child,.paired-table td:first-child{text-align:left;width:23%;color:var(--muted)}.paired-table thead th{font-size:12px}.paired-note{font-size:12px;color:var(--muted)}
+
+.research-note{font-size:12px;color:var(--amber);margin-top:14px}.manual-risk{padding:16px}.manual-risk h2{font-size:17px;margin:0}.manual-risk p{font-size:12px}.manual-risk .actions{margin:12px 0}.manual-risk button{flex:1}.intraday{font-weight:700;color:var(--blue)}.timing-panel{background:#172d35;border:1px solid #355361;border-radius:12px;padding:12px;margin:14px 0;font-size:13px}.timing-panel p{margin:6px 0}.timing-panel small{font-size:11px}.risk-summary{font-size:13px;color:var(--amber)}
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+</head>
+<body><main>
+<header class="intro"><div class="eyebrow">HYPERLIQUID · MOBILE v6</div><h1>방향을 확인하고,<br>한 종목만.</h1><p class="muted">BTC와 종목의 단기 방향·추세 재개까지 확인해<br>조건이 맞는 롱 또는 숏 한 종목을 고릅니다.</p><p class="research-note">새 선별 조건은 검증 중입니다. 승률이나 수익 확률을 보장하지 않습니다.</p></header>
+<div id="demo" class="demo hidden">합성 화면 예제 · 실제 시세와 성과가 아닙니다.</div>
+<section class="card btc-trend" aria-label="BTC 일봉과 장중 방향"><h2 id="btcTrend" class="muted" aria-live="polite">BTC 일봉 확인 전</h2><p id="btcTrendDetail" class="muted">탐색하면 마지막 완료 일봉을 확인합니다.</p><p id="btcIntraday" class="intraday" aria-live="polite">BTC 장중 · 최근 5분·30분 확인 전</p><p class="muted">일봉은 큰 추세, 장중은 현재 움직임입니다. 추천 방향과 장중 움직임이 맞는지 따로 확인합니다.</p></section>
+<section class="card manual-risk" aria-label="손절 후 같은 방향 재진입 유보"><h2>방금 손절했다면</h2><p class="muted">이 기기에서 직접 기록한 손절을 기준으로, 다음 15분봉이 온전히 마감될 때까지 다른 코인도 같은 방향 추천을 보류합니다.</p><div class="actions"><button id="stopLong" type="button">롱 손절 기록</button><button id="stopShort" type="button">숏 손절 기록</button></div><p id="riskStatus" role="status" aria-live="polite">손절 기록 확인 중…</p><p class="muted">거래소 계정과 연결되지 않습니다. 실제 손절은 직접 기록해주세요.</p></section>
+<section class="card observer" aria-labelledby="forwardTitle">
+<div class="top"><h2 id="forwardTitle">200 USDC 모의 관찰</h2><span id="forwardBadge" class="tag">시작 전</span></div>
+<p class="observer-notice">관찰은 이 화면을 열어둔 동안 진행됩니다. 화면을 닫거나 잠그면 공백으로 기록됩니다.</p>
+<p class="muted" style="font-size:12px">모의 관찰 시작 → 아래 탐색. 이후의 1순위 한 건만 연결하며 실제 주문은 보내지 않습니다.</p>
+<div class="actions observer-actions"><button id="forwardStart" type="button">모의 관찰 시작</button><button id="forwardPause" type="button" disabled>일시정지</button></div>
+<p id="forwardStatus" class="observer-status" role="status" aria-live="polite">관찰을 시작하기 전 탐색은 체결하지 않고 기록만 남깁니다.</p>
+<dl class="observer-metrics"><div><dt>초기 자금 · 고정</dt><dd>200.00 USDC</dd></div><div><dt>현재 평가자산 · 관측/추정</dt><dd id="forwardEquity">미확정</dd></div><div><dt>관측 실현 순손익 · 잠정</dt><dd id="forwardRealized">미확정</dd></div><div><dt>미실현 순손익 · 추정</dt><dd id="forwardUnrealized">미확정</dd></div><div><dt>누적 체결 수수료 · 비용</dt><dd id="forwardFees">미확정</dd></div><div><dt>펀딩 수취−지급 · 추정 포함</dt><dd id="forwardFunding">미확정</dd></div></dl>
+<dl class="facts"><div><dt>연속 관찰 종료</dt><dd id="forwardVerified">미확정</dd></div><div><dt>잠정 종료</dt><dd id="forwardProvisional">미확정</dd></div><div><dt>금액 추정 펀딩</dt><dd id="forwardFundingEstimated">미확정</dd></div><div><dt>미확정 펀딩</dt><dd id="forwardFundingUncertain">미확정</dd></div><div><dt>관찰 공백</dt><dd id="forwardGaps">미확정</dd></div><div><dt>원장 저장</dt><dd id="forwardStorage">준비 중</dd></div></dl>
+<p id="forwardQuality" class="observer-quality">펀딩 추정·미확정 금액과 관찰 공백은 최종 손익의 한계로 따로 표시합니다.</p>
+<details><summary>최근 추천·체결 기록</summary><div id="forwardEpisodes"><p class="muted">아직 연결한 추천이 없습니다.</p></div></details>
+<details open><summary>같은 추천 · 두 조건 비교</summary><p class="paired-note">현행 0.75 ATR·8시간과 후보 1.5 ATR·24시간을 같은 추천·같은 관측 시세로 비교합니다. 추천마다 별도 200 USDC 모의 계산이므로 위 단일 계좌의 누적 수익과 합산하지 않습니다.</p><p id="comparisonStatus" class="paired-note">관찰을 시작한 뒤 새 추천부터 비교합니다. 이전 추천은 소급 체결하지 않습니다.</p><div id="comparisonPairs"><p class="muted">비교할 추천이 아직 없습니다.</p></div></details>
+<details><summary>기존 v4의 정기 관찰 기록</summary><p class="paired-note">별도 예약 수집은 기존 v4 규칙을 계속 기록합니다. v6의 단기 선별 결과는 이 기기의 탐색 기록에 저장되며, 아래 v4 기록과 합산하지 않습니다.</p><p><a href="https://github.com/VanJoeChun/hl-scanner/tree/hl-v4-candle-data-001" target="_blank" rel="noopener noreferrer">v4 정기 관찰 기록</a> · <a href="https://github.com/VanJoeChun/hl-scanner/actions/workflows/hl-v4-observe.yml" target="_blank" rel="noopener noreferrer">v4 실행 상태</a></p></details>
+</section>
+<button id="scan" class="primary" type="button">탐색</button>
+<div class="track" aria-hidden="true"><i id="progress"></i></div>
+<div id="status" role="status" aria-live="polite">기본 무기한 선물 전체 · 거래대금 조건 확인 후 분석</div>
+<p id="cacheStatus" class="muted" style="font-size:11px">완료봉은 기기에 저장해 재사용하고 가격·펀딩은 새로 확인합니다.</p>
+<p id="error" class="error warn" role="alert"></p>
+<section id="result" aria-live="polite" aria-label="탐색 결과"><div class="card empty"><h2>좋은 자리가 있는지 확인하세요.</h2><p class="muted">기준에 맞는 후보가 있을 때만<br>1개를 보여드립니다.</p></div></section>
+<details><summary>탐색 범위·고정 자금</summary><div class="fields">
+<label>초기 자금 (USDC · 고정)<input id="capital" type="number" value="200" readonly aria-readonly="true"></label>
+<label>건별 위험 (% · 고정)<input id="riskPct" type="number" value="0.5" readonly aria-readonly="true"></label>
+<label>탐색 범위<select id="universeLimit"><option value="0" selected>전체 (거래대금 조건 적용)</option><option value="20">상위 20개만</option><option value="50">상위 50개만</option></select></label>
+<label>최소 거래대금 ($M)<input id="minVolumeM" type="number" min="0" max="1000000" step="1" value="1" inputmode="decimal"></label>
+</div><p class="muted">초기 자금 200 USDC · 건별 위험 0.5% · 명목노출 최대 1배. 관찰 중에는 현재 모의 자산과 사용 가능한 자금을 반영해 수량을 줄입니다. 최초 전체 탐색은 API 요청 제한과 모의 관찰용 여유 요청량 때문에 수분 걸릴 수 있습니다. 이후에는 기기에 저장한 완료봉을 재사용하고 새 봉만 갱신합니다. 탐색 중 이 화면을 유지하세요.</p></details>
+<details><summary>선정 기준·주의할 가격</summary><p>기존 6개 조건과 비용·수량·호가 검사를 통과한 후보에서 BTC와 종목의 최근 5분·30분 움직임이 모두 추천 방향과 같아야 합니다. 완료된 15분봉 종가가 이전 봉의 고가를 넘으면 롱, 저가를 밑돌면 숏 재개 확인으로 봅니다. 조건이 충돌하거나 자료가 없으면 관망합니다.</p><p>통과한 후보 중 진입 구간 도달 여부 → 진입가와의 거리 → 스프레드 → 거래대금 순으로 1개를 고릅니다. 이는 조건에 따른 선정 순서이며 승률을 추정한 값이 아닙니다.</p><p>BTC 롱은 기존 상대강도 조건으로 제외됩니다. 큰 추세와 장중 방향을 모두 고려하되 BTC 일봉과 반대인 추천에는 경고를 유지합니다.</p><p>진입가 도달 대기는 즉시 진입하라는 뜻이 아닙니다. 조회 후 30초 또는 새 1분봉 마감 시 가격 표시를 중단합니다. 다시 탐색해 현재 조건을 확인하세요.</p><p>손절 0.75 ATR·8시간의 기본 계획과 수량 계산은 유지합니다. 수수료 편도 0.045%·추가 슬리피지 2bp·예상 펀딩을 반영합니다. 1.5 ATR·24시간은 별도 모의 비교입니다.</p><p>오늘 사례를 확인한 뒤 추가한 실험적 선별 조건입니다. 두 번의 손절로 효과를 입증하지 않았으며 OI·실제 매수/매도 체결 흐름은 이 판정에 사용하지 않습니다.</p></details>
+<details><summary>전체 기록·이전 버전</summary><p id="historyCount" class="muted">탐색 기록 없음</p><div class="actions"><button id="export" type="button">기록 JSON 저장</button></div><p class="muted">v6 탐색 원본과 모의 계좌·체결·수수료·펀딩·공백 원장을 함께 저장합니다. 이전 버전의 기록과 섞지 않습니다. 기기 저장이 제한되면 JSON을 직접 보관하세요.</p><nav class="version-nav" aria-label="이전 버전"><a href="https://vanjoechun.github.io/hl-scanner/v4/">기존 v4</a><a href="https://vanjoechun.github.io/hl-scanner/v5/">v5 관찰 화면</a><a href="https://vanjoechun.github.io/hl-scanner/v3/">v3 선정 화면</a><a href="https://vanjoechun.github.io/hl-scanner/v2/">v2 모의 검증</a><a href="https://vanjoechun.github.io/hl-scanner/original/">원본 스캐너</a></nav></details>
+<footer class="foot">공개 시세 조회만 사용합니다. 실제 주문·지갑 연결·서명 기능은 없습니다. 기존 v1~v5와 정기 수집기는 보존됩니다. 모의 기록은 실제 체결이나 수익성을 입증하지 않습니다.</footer>
+</main><script>
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.HLCore = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+  const VERSION = 'hl-core-v3.1.1';
+  const DEFAULTS = Object.freeze({capital:200,riskPct:0.5,totalRiskPct:2,maxLeverage:1,minVolume:1e6,takerFee:0.00045,slippageBps:2,holdHours:8,ttlMinutes:30,stopAtr:0.75});
+  const intervals = Object.freeze({'1m':60000,'15m':900000,'1h':3600000,'4h':14400000,'1d':86400000});
+  const signalIntervals = ['15m','1h','4h','1d'];
+  const finite = x => Number.isFinite(Number(x));
+
+  function sameCompletedWindow(a,b) {
+    return Number.isFinite(a)&&Number.isFinite(b)&&signalIntervals.every(iv=>Math.floor(a/intervals[iv])===Math.floor(b/intervals[iv]));
+  }
+  function signalIsCurrent(signal,now) {
+    return Boolean(signal?.closedTimes&&Number.isFinite(now)&&signalIntervals.every(iv=>signal.closedTimes[iv]===Math.floor(now/intervals[iv])*intervals[iv]-1));
+  }
+
+  function closedCandles(rows, interval, asOf, minBars = 150) {
+    const ms = intervals[interval];
+    if (!ms || !Number.isFinite(asOf) || !Array.isArray(rows)) throw new Error('캔들 요청 형식 오류');
+    const unique = new Map();
+    for (const row of rows) {
+      const t = Number(row.t);
+      if (!Number.isSafeInteger(t) || t % ms !== 0) throw new Error('캔들 시작 시각 오류');
+      if (t + ms > asOf) continue; // Never use any OHLC value from an unfinished candle.
+      const k = {t,T:t+ms-1,o:Number(row.o),h:Number(row.h),l:Number(row.l),c:Number(row.c),v:Number(row.v)};
+      if (![k.o,k.h,k.l,k.c,k.v].every(Number.isFinite) || Math.min(k.o,k.h,k.l,k.c)<=0 || k.v<0 || k.h<Math.max(k.o,k.c,k.l) || k.l>Math.min(k.o,k.c,k.h)) throw new Error('캔들 OHLCV 오류');
+      if (row.T !== undefined && Number(row.T)!==k.T && Number(row.T)!==t+ms) throw new Error('캔들 종료 시각 오류');
+      const old = unique.get(t);
+      if (old && ['o','h','l','c','v'].some(key=>old[key]!==k[key])) throw new Error('서로 다른 중복 캔들');
+      unique.set(t,k);
+    }
+    const out = Array.from(unique.values()).sort((a,b)=>a.t-b.t);
+    if (out.length<minBars) throw new Error(`완료봉 부족 (${out.length}/${minBars})`);
+    if (!out.length || out[out.length-1].t !== Math.floor(asOf/ms)*ms-ms) throw new Error('최신 완료봉 누락');
+    for (let i=1;i<out.length;i++) if (out[i].t!==out[i-1].t+ms) throw new Error('캔들 중간 누락');
+    return out;
+  }
+
+  function emaLast(values,n) {
+    if (!Number.isInteger(n)||n<1||values.length<n||!values.every(Number.isFinite)) throw new Error('EMA 자료 부족/오류');
+    let value=values.slice(0,n).reduce((a,b)=>a+b,0)/n;
+    const alpha=2/(n+1);
+    for(let i=n;i<values.length;i++) value+=alpha*(values[i]-value);
+    return value;
+  }
+  function atr(candles,n=14) {
+    if (!Number.isInteger(n)||n<1||candles.length<n+1) throw new Error('ATR 자료 부족');
+    const tr=[];
+    for(let i=1;i<candles.length;i++) tr.push(Math.max(candles[i].h-candles[i].l,Math.abs(candles[i].h-candles[i-1].c),Math.abs(candles[i].l-candles[i-1].c)));
+    if (!tr.every(Number.isFinite)) throw new Error('ATR 자료 오류');
+    let value=tr.slice(0,n).reduce((a,b)=>a+b,0)/n;
+    for(let i=n;i<tr.length;i++) value=(value*(n-1)+tr[i])/n;
+    return value;
+  }
+
+  function evaluate(u,frames,btcDaily,asOf) {
+    const D=frames['1d'],H=frames['4h'],O=frames['1h'],Q=frames['15m'];
+    for(const rows of [D,H,O,Q,btcDaily]) if (!Array.isArray(rows)||rows.length<150) throw new Error('지표 준비봉 부족');
+    for(const rows of [D,H,O,Q,btcDaily]) if (rows.at(-1).T>=asOf) throw new Error('미완성 캔들로 신호 계산 불가');
+    if (D.at(-1).t!==btcDaily.at(-1).t) throw new Error('BTC 비교 기준일 불일치');
+    const values=rows=>rows.map(k=>k.c);
+    const dc=values(D),hc=values(H),oc=values(O),qc=values(Q),bc=values(btcDaily);
+    const d20=emaLast(dc,20),d50=emaLast(dc,50),dclose=dc.at(-1);
+    const side=dclose>d50&&d20>d50?'L':dclose<d50&&d20<d50?'S':null;
+    if (!side) return null;
+    const h20=emaLast(hc,20),h50=emaLast(hc,50),o20=emaLast(oc,20),o50=emaLast(oc,50),q20=emaLast(qc,20),q50=emaLast(qc,50);
+    const atr1h=atr(O),atr4h=atr(H);
+    if (!(atr1h>0 && atr4h>0)) throw new Error('ATR 0 / 가격 변동 없음');
+    const ext=(hc.at(-1)-h20)/atr4h;
+    const rs=(dclose/dc.at(-15)-1)-(bc.at(-1)/bc.at(-15)-1);
+    const funding=Number(u.funding??u.f);
+    if(!Number.isFinite(funding)) throw new Error('펀딩 값 누락');
+    const long=side==='L';
+    const criteria=[
+      {name:'일봉 방향',pass:true,value:{close:dclose,ema20:d20,ema50:d50}},
+      long?{name:'BTC 대비 14일',pass:rs>0,value:rs}:{name:'4시간 방향',pass:hc.at(-1)<h50&&h20<h50,value:{close:hc.at(-1),ema20:h20,ema50:h50}},
+      {name:'4시간 과열',pass:long?Math.abs(ext)<=1.5:ext>=-1&&ext<=1.5,value:ext},
+      {name:'현재 펀딩',pass:long?funding<1e-4:funding>-2e-5,value:funding},
+      {name:'1시간 방향',pass:long?o20>o50&&oc.at(-1)>o50:o20<o50&&oc.at(-1)<o50,value:{close:oc.at(-1),ema20:o20,ema50:o50}},
+      {name:'15분 방향',pass:long?q20>q50:q20<q50,value:{ema20:q20,ema50:q50}}
+    ];
+    return {coin:u.coin??u.n??u.name,side,score:criteria.filter(k=>k.pass).length,criteria,asOf,closedAt:Q.at(-1).T,closedTimes:Object.fromEntries(Object.entries(frames).map(([key,v])=>[key,v.at(-1).T])),q20,o20,atr1h,szDecimals:Number(u.szDecimals??u.sz),maxLeverage:Number(u.maxLeverage??u.ml),funding,ext,rs};
+  }
+
+  function normalizeBook(raw,receivedAt=Date.now()) {
+    const normalize=rows=>rows.map(row=>({px:Number(row.px),sz:Number(row.sz)}));
+    const levels=raw.levels??[raw.bids,raw.asks];
+    if (!levels || !Array.isArray(levels[0]) || !Array.isArray(levels[1])) throw new Error('호가 형식 오류');
+    const bids=normalize(levels[0]),asks=normalize(levels[1]);
+    if (!bids.length||!asks.length||![...bids,...asks].every(k=>k.px>0&&k.sz>0&&Number.isFinite(k.px)&&Number.isFinite(k.sz))) throw new Error('유효 호가 없음');
+    if (bids.some((k,i)=>i&&k.px>=bids[i-1].px)||asks.some((k,i)=>i&&k.px<=asks[i-1].px)||bids[0].px>=asks[0].px) throw new Error('호가 순서/스프레드 오류');
+    const time=Number(raw.time);
+    if (!Number.isFinite(time)||!Number.isFinite(receivedAt)) throw new Error('호가 시각 누락');
+    return {coin:raw.coin,time,receivedAt,bids,asks};
+  }
+  function freshBook(book,now,maxAge=2500) {
+    return Boolean(book && Number.isFinite(now) && now-book.time>=-1000 && now-book.time<=maxAge && now-book.receivedAt>=0 && now-book.receivedAt<=maxAge);
+  }
+  function tickSize(price,szDecimals) {
+    if (!(price>0)||!Number.isInteger(szDecimals)||szDecimals<0||szDecimals>6) throw new Error('가격/수량 단위 오류');
+    if(price>=10000) return 1;
+    return Math.max(10**(-Math.max(0,6-szDecimals)),10**(Math.floor(Math.log10(price))-4));
+  }
+  function roundPrice(price,szDecimals,mode='nearest') {
+    if(!['nearest','floor','ceil'].includes(mode)) throw new Error('반올림 방향 오류');
+    const tick=tickSize(price,szDecimals),scaled=price/tick;
+    const units=mode==='floor'?Math.floor(scaled+1e-9):mode==='ceil'?Math.ceil(scaled-1e-9):Math.round(scaled);
+    const decimals=Math.max(0,6-szDecimals);
+    const out=Number((units*tick).toFixed(decimals));
+    if(!(out>0)) throw new Error('가격 최소 단위 미달');
+    return out;
+  }
+  function floorQty(qty,szDecimals) {
+    if (!Number.isFinite(qty)||qty<0||!Number.isInteger(szDecimals)||szDecimals<0||szDecimals>6) throw new Error('수량 단위 오류');
+    const scale=10**szDecimals;
+    return Math.floor(qty*scale+1e-9)/scale;
+  }
+  function priceString(price,szDecimals) {
+    if (!Number.isFinite(price)) return '—';
+    return price.toFixed(Math.max(0,6-szDecimals)).replace(/(\.\d*?[1-9])0+$|\.0+$/,'$1');
+  }
+
+  function buildPlan(signal,book,input={},now=Date.now()) {
+    const settings={...DEFAULTS,...input},reasons=[];
+    const plan={valid:false,reasons,coin:signal.coin,side:signal.side,szDecimals:signal.szDecimals,settings:{...settings},signal:JSON.parse(JSON.stringify(signal)),book:JSON.parse(JSON.stringify(book)),feeRate:settings.takerFee,slippageBps:settings.slippageBps,expiresAt:Math.min(now,Number.isFinite(signal.asOf)?signal.asOf:now)+settings.ttlMinutes*60000};
+    if(signal.timingExpiresAt!==undefined){
+      if(!Number.isSafeInteger(signal.timingExpiresAt)||signal.timingExpiresAt!==(Math.floor(signal.asOf/60000)+1)*60000)reasons.push('단기 방향 유효시간 오류');
+      else plan.expiresAt=Math.min(plan.expiresAt,signal.timingExpiresAt);
+    }
+    if(signal.score!==6) reasons.push('6개 조건을 모두 충족하지 않음');
+    if(!freshBook(book,now)) reasons.push('호가가 오래되었거나 시계가 맞지 않음');
+    if(book.coin!==signal.coin) reasons.push('호가 종목 불일치');
+    if(now>=plan.expiresAt || signal.asOf>now+1000) reasons.push('신호 관찰 유효시간 만료/시계 오류');
+    if(signal.closedTimes && !signalIsCurrent(signal,now)) reasons.push('최신 완료봉으로 재검증 필요');
+    if(signal.fundingObservedAt!==undefined && (!Number.isFinite(signal.fundingObservedAt) || now-signal.fundingObservedAt>15000 || signal.fundingObservedAt-now>1000)) reasons.push('펀딩 관측값이 오래되었거나 시계가 맞지 않음');
+    for(const key of ['capital','riskPct','totalRiskPct','maxLeverage','ttlMinutes']) if(!(finite(settings[key])&&Number(settings[key])>0)) reasons.push(`설정 오류: ${key}`);
+    for(const key of ['takerFee','slippageBps','holdHours']) if(!(finite(settings[key])&&Number(settings[key])>=0)) reasons.push(`설정 오류: ${key}`);
+    if(!(finite(settings.stopAtr)&&Number(settings.stopAtr)>0&&Number(settings.stopAtr)<=10)) reasons.push('설정 오류: stopAtr');
+    if(settings.riskPct>100||settings.totalRiskPct>100||settings.takerFee>=0.1||settings.slippageBps>=1000) reasons.push('비용/위험 설정 범위 오류');
+    if (!['L','S'].includes(signal.side)||!(signal.q20>0)||!(signal.o20>0)||!(signal.atr1h>0)||!(signal.maxLeverage>0)||!Number.isFinite(signal.funding)) reasons.push('신호 가격/단위 오류');
+    if (reasons.length) return plan;
+    const dir=signal.side==='L'?1:-1,sz=signal.szDecimals,slip=settings.slippageBps/10000,fee=settings.takerFee;
+    try {
+      const rawEntry=dir===1?Math.min(book.asks[0].px,signal.q20):Math.max(book.bids[0].px,signal.q20);
+      const entry=roundPrice(rawEntry,sz,dir===1?'floor':'ceil');
+      // The default preserves v3.1.1. Only explicitly labelled shadow policies change this multiplier.
+      // EMA20 anchoring, the 0.1% buffer and exchange rounding still determine the actual stop distance.
+      const rawStop=dir===1?Math.min(signal.o20,entry-settings.stopAtr*signal.atr1h)*.999:Math.max(signal.o20,entry+settings.stopAtr*signal.atr1h)*1.001;
+      const stop=roundPrice(rawStop,sz,dir===1?'floor':'ceil'),R=dir*(entry-stop);
+      const tp1=roundPrice(entry+dir*R,sz,dir===1?'floor':'ceil'),tp2=roundPrice(entry+dir*3*R,sz,dir===1?'floor':'ceil');
+      if(!(R>0&&dir*(tp1-entry)>0&&dir*(tp2-tp1)>0)) throw new Error('반올림 후 진입·손절·익절 가격이 겹침');
+      const entryExecution=entry*(1+dir*slip),stopExecution=stop*(1-dir*slip);
+      const fundingPerUnit=entry*Math.max(0,dir*signal.funding)*settings.holdHours;
+      const perUnitLoss=dir*(entryExecution-stopExecution)+fee*(entryExecution+stopExecution)+fundingPerUnit;
+      if(!(perUnitLoss>0&&Number.isFinite(perUnitLoss))) throw new Error('위험 계산 오류');
+      const riskBudget=settings.capital*settings.riskPct/100;
+      const leverage=Math.min(settings.maxLeverage,signal.maxLeverage);
+      const liquidationPx=(dir===1?book.bids[0].px:book.asks[0].px)*(1-dir*slip);
+      // Leave room for both fees, spread and adverse slip in post-entry equity.
+      // Top-of-book is only a sizing bound; the paper engine rechecks actual depth.
+      const leverageHeadroomPerUnit=entryExecution*fee+Math.max(0,dir*(entryExecution-liquidationPx))+liquidationPx*fee;
+      const leverageDenominator=entryExecution+leverage*leverageHeadroomPerUnit;
+      let qty=floorQty(Math.min(riskBudget/perUnitLoss,settings.capital*leverage/leverageDenominator),sz);
+      // Guard against floating point flooring adding a lot beyond a hard bound.
+      if(qty*perUnitLoss>riskBudget+1e-10||qty*leverageDenominator>settings.capital*leverage+1e-10) qty=floorQty(Math.max(0,qty-10**(-sz)),sz);
+      const half=floorQty(qty/2,sz),rest=Number((qty-half).toFixed(sz));
+      const notional=qty*entryExecution,estimatedLoss=qty*perUnitLoss,fundingReserve=qty*fundingPerUnit;
+      Object.assign(plan,{entry,stop,tp1,tp2,R,qty,half,rest,notional,riskBudget,estimatedLoss,fundingReserve,fundingPerUnit,perUnitLoss,entryExecution,stopExecution,leverage:notional/settings.capital,leverageHeadroomPerUnit,projectedEquity:settings.capital-qty*leverageHeadroomPerUnit});
+      if(!(qty>0&&half>0&&rest>0)) reasons.push('수량 단위 때문에 2회 분할 불가');
+      if(qty*entry<10) reasons.push('전체 명목금액이 10 USDC 미만');
+      if(Math.min(half*entry,half*tp1,rest*entry,rest*tp2,half*stop,rest*stop)<10) reasons.push('분할 청산 금액이 10 USDC 미만 (보수적 최소금액 정책)');
+      const netExit=(qty,price)=>qty*(dir*(price*(1-dir*slip)-entryExecution)-fee*(entryExecution+price*(1-dir*slip))-fundingPerUnit);
+      const beRaw=(dir*entryExecution+fee*entryExecution+fundingPerUnit)/(dir-fee)/(1-dir*slip);
+      plan.breakEvenStop=roundPrice(beRaw,sz,dir===1?'ceil':'floor');
+      plan.netAtStop=-estimatedLoss;
+      plan.netAtTargets=netExit(half,tp1)+netExit(rest,tp2);
+      plan.netAtTp1ThenBE=netExit(half,tp1)+netExit(rest,plan.breakEvenStop);
+      plan.netRR=plan.netAtTargets/estimatedLoss;
+      if (dir*(book.bids[0].px-tp1)>=0 && dir===1 || dir*(book.asks[0].px-tp1)>=0 && dir===-1) reasons.push('진입 전 이미 1차 목표가를 지나감');
+      if(dir*(plan.breakEvenStop-tp1)>=0) reasons.push('비용 포함 잔여 손익분기 가격이 1차 목표가 이상');
+      plan.valid=reasons.length===0;
+    } catch(error) { reasons.push(error.message); }
+    return plan;
+  }
+  return {VERSION,DEFAULTS,intervals,sameCompletedWindow,signalIsCurrent,closedCandles,emaLast,atr,evaluate,normalizeBook,freshBook,tickSize,roundPrice,floorQty,priceString,buildPlan};
+});
+
+</script>
+<script>
+/* A transparent screening order, not an estimated win probability. Public data only. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./core.js'));
+  else root.HLSelection = factory(root.HLCore);
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (C) {
+  'use strict';
+  const POLICY = Object.freeze({version:'entry-proximity-v1',maxSpreadBps:10,maxDistanceAtr:0.25,maxBookAgeMs:2500,maxFundingAgeMs:15000});
+  const finitePositive = n => Number.isFinite(n) && n > 0;
+  function inspect(candidate, now) {
+    const reasons=[],p=candidate && candidate.plan,s=p?.signal || candidate?.signal;
+    if(candidate?.error) reasons.push('자료 조회 오류');
+    if(!p?.valid) reasons.push('가격·수량·위험 계획 부적합');
+    if(!s || s.score!==6 || (Array.isArray(s.criteria) && s.criteria.some(k=>!k.pass))) reasons.push('6개 조건을 모두 충족하지 않음');
+    if(!p || !s) return {candidate,reasons};
+    if(!Number.isFinite(now) || !Number.isFinite(p.expiresAt) || now>=p.expiresAt) reasons.push('신호 만료');
+    if(!Number.isFinite(s.asOf) || s.asOf>now+1000) reasons.push('신호 시각 오류');
+    if(s.closedTimes&&!C.signalIsCurrent(s,now)) reasons.push('완료봉이 갱신되어 재탐색 필요');
+    if(s.fundingObservedAt!==undefined && (!Number.isFinite(s.fundingObservedAt) || now-s.fundingObservedAt>POLICY.maxFundingAgeMs || s.fundingObservedAt>now+1000)) reasons.push('펀딩 관측값 만료');
+    const b=p.book;
+    if(!C.freshBook(b,now,POLICY.maxBookAgeMs)) reasons.push('최신 호가 확인 필요');
+    if(b?.coin!==p.coin || s.coin!==p.coin || s.side!==p.side) reasons.push('종목·방향 불일치');
+    const bid=b?.bids?.[0]?.px,ask=b?.asks?.[0]?.px;
+    if(!finitePositive(bid) || !finitePositive(ask) || bid>=ask) reasons.push('호가·스프레드 오류');
+    const d=p.side==='L'?1:p.side==='S'?-1:0;
+    if(!d || ![p.entry,p.stop,p.tp1,p.tp2,p.qty,p.estimatedLoss,s.atr1h].every(finitePositive) || !(d*(p.entry-p.stop)>0 && d*(p.tp1-p.entry)>0 && d*(p.tp2-p.tp1)>0)) reasons.push('가격 구조 또는 수량 오류');
+    if(reasons.length) return {candidate,reasons};
+    const spreadBps=(ask-bid)/((ask+bid)/2)*10000;
+    const executable=d===1?ask:bid,exitPx=d===1?bid:ask;
+    const distanceAtr=Math.abs(executable-p.entry)/s.atr1h;
+    const ready=d*(executable-p.entry)<=0;
+    if(spreadBps>POLICY.maxSpreadBps+1e-9) reasons.push('스프레드 10bp 초과');
+    if(distanceAtr>POLICY.maxDistanceAtr+1e-9) reasons.push('진입 기준에서 0.25 ATR 초과 이격');
+    if(d*(exitPx-p.stop)<=0) reasons.push('이미 손절 수준에 도달');
+    if(d*(exitPx-p.tp1)>=0) reasons.push('진입 전 1차 익절 수준을 지나감');
+    const volume24h=finitePositive(candidate.volume24h)?candidate.volume24h:0;
+    const selection={policyVersion:POLICY.version,distanceAtr,spreadBps,ready,volume24h,
+      reason:ready?'6개 조건 충족 · 진입 기준 도달':'6개 조건 충족 · 진입 기준 근처에서 대기',
+      order:'진입 기준과의 거리 → 스프레드 → 24시간 거래대금 → 종목명'};
+    // Augment rather than edit: the frozen plan/evidence remains unchanged.
+    return {candidate:{...candidate,selection},reasons};
+  }
+  function rankCandidates(candidates,now=Date.now()) {
+    if(!Array.isArray(candidates)) throw Error('후보 배열이 필요합니다.');
+    const ranked=[],excluded=[];
+    for(const candidate of candidates){
+      const r=inspect(candidate,now);
+      if(r.reasons.length) excluded.push({candidate,reasons:r.reasons});
+      else ranked.push(r.candidate);
+    }
+    ranked.sort((a,b)=>a.selection.distanceAtr-b.selection.distanceAtr || a.selection.spreadBps-b.selection.spreadBps || b.selection.volume24h-a.selection.volume24h || (a.plan.coin<b.plan.coin?-1:a.plan.coin>b.plan.coin?1:0));
+    return {selected:ranked[0] || null,ranked,excluded,policy:POLICY};
+  }
+  return {POLICY,rankCandidates,inspect};
+});
+
+</script>
+<script>
+/* Exploratory timing veto. Public completed candles only; no probability or order API. */
+(function(root,factory){
+  if(typeof module==='object'&&module.exports)module.exports=factory(require('./core.js'),require('./selection.js'));
+  else root.HLTiming=factory(root.HLCore,root.HLSelection);
+})(typeof globalThis!=='undefined'?globalThis:this,function(C,S){
+  'use strict';
+  const MINUTE=60000,QUARTER=15*MINUTE;
+  const stamp=x=>Number.isSafeInteger(x)&&x>=0;
+  const numeric=x=>(typeof x==='number'||typeof x==='string'&&x.trim()!=='')&&Number.isFinite(Number(x))?Number(x):null;
+  function freeze(value){if(value&&typeof value==='object'&&!Object.isFrozen(value)){for(const x of Object.values(value))freeze(x);Object.freeze(value);}return value;}
+  const POLICY=freeze({id:'hl-v6-timing-001',version:'hl-v6-timing-001',purpose:'post_hoc_exploratory_timing_veto_not_profitability_evidence',minuteBars:31,returnLookbacks:[5,30],momentum:'coin_and_BTC_returns_strictly_align_with_recommendation',confirmation:'last_completed_15m_close_breaks_previous_completed_15m_high_or_low',risk:'current_available_risk_snapshot_required; blocked_side_or_future_until_veto',rank:'ready_first_then_original_distance_spread_volume_name',unknown:'no_selection',baseline:'unchanged_v4_six_gates_and_ranking',stopAtr:.75,holdHours:8,probability:null,ordersEnabled:false});
+
+  // Canonicalize inclusive/exclusive exchange close timestamps without consulting
+  // any OHLC value in an unfinished candle. Only the trailing used window matters.
+  function completed(rows,ms,count,asOf,label){
+    const fail=(reason,kept=[])=>({status:'unknown',asOf:stamp(asOf)?asOf:null,closedAt:kept.at(-1)?.T??null,rows:kept,reasons:[label+'：'+reason]});
+    if(!stamp(asOf)||!Array.isArray(rows))return fail('자료 또는 판정 시각 오류');
+    const lastStart=Math.floor(asOf/ms)*ms-ms,firstStart=lastStart-(count-1)*ms,map=new Map();
+    for(const raw of rows){
+      const t=numeric(raw?.t);
+      if(!stamp(t)||t%ms!==0)return fail('캔들 시작 시각 오류');
+      if(t+ms>asOf||t<firstStart)continue;
+      const T=numeric(raw.T);
+      if(T!==t+ms-1&&T!==t+ms)return fail('캔들 종료 시각 오류');
+      const k={t,T:t+ms-1,o:numeric(raw.o),h:numeric(raw.h),l:numeric(raw.l),c:numeric(raw.c)};
+      if(![k.o,k.h,k.l,k.c].every(x=>x!==null&&x>0)||k.h<Math.max(k.o,k.c,k.l)||k.l>Math.min(k.o,k.c,k.h))return fail('캔들 가격 오류');
+      if(raw.v!==undefined){k.v=numeric(raw.v);if(k.v===null||k.v<0)return fail('캔들 거래량 오류');}
+      if(raw.s!==undefined){if(typeof raw.s!=='string'||!raw.s)return fail('캔들 종목 오류');k.s=raw.s;}
+      const old=map.get(t);if(old&&JSON.stringify(old)!==JSON.stringify(k))return fail('서로 다른 중복 캔들');map.set(t,k);
+    }
+    const out=[...map.values()].sort((a,b)=>a.t-b.t);
+    if(out.at(-1)?.t!==lastStart)return fail('최신 완료봉 누락',out);
+    if(out.length!==count)return fail(`완료봉 부족 또는 공백 (${out.length}/${count})`,out);
+    if(out.some((x,i)=>x.t!==firstStart+i*ms))return fail('완료봉 중간 공백',out);
+    return {status:'known',asOf,closedAt:out.at(-1).T,rows:out,reasons:[]};
+  }
+  function momentum(rows,asOf){
+    const x=completed(rows,MINUTE,31,asOf,'1분 시세');
+    return freeze({...x,latestClose:x.status==='known'?x.rows.at(-1).c:null,r5:x.status==='known'?x.rows.at(-1).c/x.rows.at(-6).c-1:null,r30:x.status==='known'?x.rows.at(-1).c/x.rows.at(-31).c-1:null});
+  }
+  function confirmation(rows,side,asOf){
+    const x=completed(rows,QUARTER,2,asOf,'15분 확인봉');
+    if(!['L','S'].includes(side))return freeze({...x,status:'unknown',pass:false,side,reasons:['추천 방향 오류'],latestClose:null,previousHigh:null,previousLow:null});
+    const latest=x.status==='known'?x.rows.at(-1):null,previous=x.status==='known'?x.rows.at(-2):null;
+    const pass=!!latest&&(side==='L'?latest.c>previous.h:latest.c<previous.l);
+    return freeze({...x,side,pass,latestClose:latest?.c??null,previousHigh:previous?.h??null,previousLow:previous?.l??null,reasons:x.status==='unknown'?x.reasons:pass?[]:[side==='L'?'15분 종가의 직전 봉 고가 돌파 미확인':'15분 종가의 직전 봉 저가 이탈 미확인']});
+  }
+  function riskState(risk,side,now){
+    const unknown=reason=>({status:'unknown',blocked:true,reasons:[reason],blockedSides:[],until:{L:null,S:null},checkedAt:stamp(now)?now:null});
+    if(!stamp(now)||!risk||risk.available!==true||!Array.isArray(risk.blockedSides)||!risk.until||typeof risk.until!=='object'||Array.isArray(risk.until))return unknown('현재 위험 기록을 확인하지 못해 진입 보류');
+    if(risk.blockedSides.some(s=>!['L','S'].includes(s)))return unknown('위험 기록의 방향 형식 오류');
+    const until={};for(const key of ['L','S']){const value=risk.until[key];if(value!==undefined&&value!==null&&(!stamp(value)))return unknown('위험 기록의 해제 시각 오류');until[key]=value??null;}
+    const blocked=risk.blockedSides.includes(side)||(until[side]!==null&&until[side]>now);
+    return {status:'known',blocked,checkedAt:now,blockedSides:[...new Set(risk.blockedSides)],until,reasons:blocked?[side==='L'?'현재 위험 정책에 따라 롱 진입 보류':'현재 위험 정책에 따라 숏 진입 보류']:[]};
+  }
+  function assess({coin,side,coinRows,btcRows,quarterRows,asOf,now=asOf,risk}={}){
+    const m=momentum(coinRows,asOf),b=momentum(btcRows,asOf),q=confirmation(quarterRows,side,asOf),r=riskState(risk,side,now),reasons=[];
+    let unknown=false;
+    if(typeof coin!=='string'||!coin||!['L','S'].includes(side)){unknown=true;reasons.push('추천 종목·방향 오류');}
+    if(!stamp(asOf)||!stamp(now)||asOf>now||Math.floor(asOf/MINUTE)!==Math.floor(now/MINUTE)){unknown=true;reasons.push('1분 완료봉이 갱신되었거나 판정 시각 오류 · 재탐색 필요');}
+    for(const [name,x] of [['종목',m],['BTC',b],['확인봉',q]])if(x.status!=='known'){unknown=true;reasons.push(...x.reasons.map(reason=>name+' '+reason));}
+    for(const [name,x,wanted] of [['종목',m,coin],['BTC',b,'BTC'],['확인봉',q,coin]])if(x.rows.some(row=>row.s!==undefined&&row.s!==wanted)){unknown=true;reasons.push(name+' 캔들 종목 불일치');}
+    const sign=side==='L'?1:-1;
+    if(m.status==='known'&&!(sign*m.r5>0&&sign*m.r30>0))reasons.push(side==='L'?'종목의 5분·30분 상승이 함께 확인되지 않음':'종목의 5분·30분 하락이 함께 확인되지 않음');
+    if(b.status==='known'&&!(sign*b.r5>0&&sign*b.r30>0))reasons.push(side==='L'?'BTC의 5분·30분 상승이 함께 확인되지 않음':'BTC의 5분·30분 하락이 함께 확인되지 않음');
+    if(q.status==='known'&&!q.pass)reasons.push(...q.reasons);
+    if(r.status==='unknown')unknown=true;reasons.push(...r.reasons);
+    const status=unknown?'unknown':reasons.length?'blocked':'eligible';
+    return freeze({model:POLICY.id,coin,side,asOf:stamp(asOf)?asOf:null,assessedAt:stamp(now)?now:null,status,reasons:[...new Set(reasons)],probability:null,evidence:{coin:m,btc:b,confirmation:q,risk:r}});
+  }
+  function rank(candidates,now=Date.now(),{risk}={}){
+    if(!Array.isArray(candidates))throw Error('후보 배열이 필요합니다.');
+    const base=S.rankCandidates(candidates,now),ranked=[],excluded=base.excluded.slice();
+    for(const candidate of base.ranked){
+      const inspected=S.inspect(candidate,now),p=candidate.plan,t=candidate.timing;
+      if(inspected.reasons.length){excluded.push({candidate,reasons:inspected.reasons});continue;}
+      if(!t||t.model!==POLICY.id||t.coin!==p.coin||t.side!==p.side||t.asOf!==p.signal.asOf){excluded.push({candidate,reasons:['추천과 연결된 타이밍 원자료 없음 또는 불일치']});continue;}
+      // Never trust an old eligible label or its frozen risk snapshot. Re-evaluate
+      // the archived price evidence at the original cutoff using CURRENT risk.
+      const current=assess({coin:p.coin,side:p.side,coinRows:t.evidence?.coin?.rows,btcRows:t.evidence?.btc?.rows,quarterRows:t.evidence?.confirmation?.rows,asOf:t.asOf,now,risk});
+      const checked={...inspected.candidate,timing:current};
+      if(current.status!=='eligible')excluded.push({candidate:checked,reasons:current.reasons});else ranked.push(checked);
+    }
+    ranked.sort((a,b)=>Number(!a.selection.ready)-Number(!b.selection.ready)||a.selection.distanceAtr-b.selection.distanceAtr||a.selection.spreadBps-b.selection.spreadBps||b.selection.volume24h-a.selection.volume24h||(a.plan.coin<b.plan.coin?-1:a.plan.coin>b.plan.coin?1:0));
+    return {selected:ranked[0]||null,ranked,excluded,baselineSelected:base.selected,policy:POLICY,baselinePolicy:base.policy};
+  }
+  return {POLICY,momentum,confirmation,assess,rank};
+});
+
+</script>
+<script>
+/* Manual stop cooldown only. No market requests, account connection or order execution. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.HLRisk=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
+  'use strict';
+  const BAR=900000,DEFAULT_KEY='hl_mobile_v6_manual_stops',SCHEMA=1;
+  const clone=x=>JSON.parse(JSON.stringify(x));
+  const assert=(ok,why)=>{if(!ok)throw Error(why);};
+  const timestamp=x=>Number.isSafeInteger(x)&&x>=0;
+  const canonical=e=>JSON.stringify({id:e.id,type:e.type,side:e.side,coin:e.coin,at:e.at,until:e.until});
+  function cooldownUntil(at){assert(timestamp(at),'손절 기록 시각 오류');const until=(Math.floor(at/BAR)+2)*BAR;assert(timestamp(until),'손절 기록 시각 범위 오류');return until;}
+  function createStore({storage,now=Date.now,key=DEFAULT_KEY}={}){
+    const prefix=key+'.event.',nonce=Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);
+    let counter=0,fault=null,probed=false;const seen=new Map();
+    function checkStorage(){assert(typeof key==='string'&&key.length>0&&key.length<200,'손절 저장소 이름 오류');assert(storage&&['getItem','setItem','removeItem','key'].every(k=>typeof storage[k]==='function')&&Number.isSafeInteger(storage.length)&&storage.length>=0,'지속 저장소를 사용할 수 없습니다');}
+    function event(value,at){
+      assert(value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).sort().join(',')==='at,coin,id,side,type,until','손절 기록 형식 오류');
+      assert(typeof value.id==='string'&&/^[a-zA-Z0-9_-]{1,180}$/.test(value.id)&&value.type==='manual_stop'&&['L','S'].includes(value.side),'손절 기록 방향·ID 오류');
+      assert(value.coin===null||typeof value.coin==='string'&&/^[a-zA-Z0-9_.:@-]{1,50}$/.test(value.coin),'손절 기록 종목 오류');
+      assert(timestamp(value.at)&&value.at<=at&&value.until===cooldownUntil(value.at),'미래 시각 또는 손상된 손절 기록');
+      return {id:value.id,type:value.type,side:value.side,coin:value.coin,at:value.at,until:value.until};
+    }
+    function read(at){
+      assert(timestamp(at),'현재 시각 오류');checkStorage();const merged=new Map();
+      const add=value=>{const e=event(value,at),old=merged.get(e.id);assert(!old||canonical(old)===canonical(e),'동일 ID의 손절 기록이 변경되었습니다');merged.set(e.id,e);};
+      const raw=storage.getItem(key);
+      if(raw!==null){const index=JSON.parse(raw);assert(index&&typeof index==='object'&&!Array.isArray(index)&&Object.keys(index).sort().join(',')==='events,schema'&&index.schema===SCHEMA&&Array.isArray(index.events),'손절 저장 원장 형식 오류');index.events.forEach(add);}
+      // Each unique journal key is immutable. A racing tab can overwrite the merged index,
+      // but cannot erase another tab's event; the next read unions the entire journal.
+      for(let i=0;i<storage.length;i++){
+        const name=storage.key(i);if(typeof name!=='string'||!name.startsWith(prefix))continue;
+        const rawEvent=storage.getItem(name);assert(rawEvent!==null,'손절 원장 조회 중 기록이 사라졌습니다');const value=JSON.parse(rawEvent);
+        assert(name===prefix+value?.id,'손절 원장 키·ID 불일치');add(value);
+      }
+      for(const [id,old] of seen){const e=merged.get(id);assert(e&&canonical(e)===canonical(old),'이전에 확인한 손절 기록이 삭제·변경되었습니다');}
+      for(const [id,e] of merged)seen.set(id,e);
+      return [...merged.values()].sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id));
+    }
+    function probe(){
+      if(probed)return;const name=key+'.probe.'+nonce;
+      storage.setItem(name,'ok');assert(storage.getItem(name)==='ok','손절 저장소 쓰기 확인 실패');storage.removeItem(name);probed=true;
+    }
+    function unavailable(error){fault=fault||String(error?.message||error||'지속 저장소 확인 실패');return {available:false,blockedSides:['L','S'],until:{L:null,S:null},events:clone([...seen.values()].sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id))),reasons:['손절 기록 저장소 확인 실패 · 롱·숏 추천 보류: '+fault]};}
+    function state(events,at){
+      const until={L:null,S:null};for(const e of events)if(e.until>at)until[e.side]=Math.max(until[e.side]||0,e.until);
+      const blockedSides=['L','S'].filter(s=>until[s]!==null);
+      return {available:true,blockedSides,until,events:clone(events),reasons:blockedSides.map(s=>(s==='L'?'롱':'숏')+' 수동 손절 후 같은 방향 추천 대기')};
+    }
+    function getState(at=now()){
+      if(fault)return unavailable(fault);
+      try{const events=read(at);probe();return state(events,at);}catch(e){return unavailable(e);}
+    }
+    function recordStop({side,coin=null,at=now()}={}){
+      if(fault)return unavailable(fault);
+      try{
+        const clock=now();read(clock);probe();assert(['L','S'].includes(side)&&timestamp(at)&&at<=clock,'수동 손절 방향·시각 오류');
+        const value=event({id:String(at)+'_'+nonce+'_'+(++counter),type:'manual_stop',side,coin,at,until:cooldownUntil(at)},clock),name=prefix+value.id;
+        assert(storage.getItem(name)===null,'수동 손절 ID 충돌');storage.setItem(name,canonical(value));assert(storage.getItem(name)===canonical(value),'수동 손절 저장 확인 실패');
+        // Read again immediately before persisting, preserving other tabs' latest events.
+        const merged=read(clock);storage.setItem(key,JSON.stringify({schema:SCHEMA,events:merged}));
+        return state(read(clock),clock);
+      }catch(e){return unavailable(e);}
+    }
+    return {getState,recordStop,key};
+  }
+  return {BAR,SCHEMA,DEFAULT_KEY,cooldownUntil,createStore};
+});
+
+</script>
+<script>
+/* Browser UI for user-reported stops. Never reads a trading account or sends an order. */
+(function(root,factory){
+  if(typeof module==='object'&&module.exports)module.exports=factory(require('./risk.js'));
+  else {const api=factory(root.HLRisk);root.HLV6RiskController=api.createController(root);}
+})(typeof globalThis!=='undefined'?globalThis:this,function(Risk){
+  'use strict';
+  function createController(env){
+    const doc=env.document,now=env.now||Date.now,$=id=>doc?.getElementById?.(id),demo=Boolean(new URLSearchParams(env.location?.search||'').get('demo'));
+    let store,lastSignature=null,timer;
+    const empty=()=>({available:true,demo:true,blockedSides:[],until:{L:null,S:null},events:[],reasons:['합성 예제 · 수동 손절을 저장하지 않습니다']});
+    if(!demo)try{store=Risk.createStore({storage:env.localStorage,now});}catch(e){store={getState:()=>({available:false,blockedSides:['L','S'],until:{L:null,S:null},events:[],reasons:['손절 기록 저장소 확인 실패 · 롱·숏 추천 보류: '+e.message]})};}
+    const getState=()=>demo?empty():store.getState();
+    function dispatch(state,source){if(typeof env.dispatchEvent==='function'&&typeof env.CustomEvent==='function')env.dispatchEvent(new env.CustomEvent('hl:v6-risk-change',{detail:{state,source}}));}
+    function render(source='timer'){
+      const state=getState(),node=$('riskStatus');
+      if(node){
+        if(demo)node.textContent='합성 예제 · 수동 손절을 기록하지 않습니다. 실제 계좌와 연결되지 않습니다.';
+        else if(!state.available)node.textContent=state.reasons.join(' · ')+' · 새로고침하여 저장소를 다시 확인하세요. 실제 계좌와 연결되지 않습니다.';
+        else if(state.blockedSides.length)node.textContent=state.blockedSides.map(side=>{const until=state.until[side],seconds=Math.max(0,Math.ceil((until-now())/1000)),time=new Date(until).toLocaleTimeString('ko-KR',{hour12:false,timeZoneName:'short'});return (side==='L'?'롱':'숏')+' 추천 보류 · '+time+'까지 · '+Math.floor(seconds/60)+'분 '+String(seconds%60).padStart(2,'0')+'초 남음';}).join(' / ')+' · 모든 종목에 적용 · 종료 후 재탐색 필요. 실제 계좌와 연결되지 않습니다.';
+        else node.textContent='수동 손절 기록 기준: 같은 방향 추천 대기 없음. 실제 계좌를 자동 확인하지 않습니다. 손절했다면 해당 방향을 직접 기록하세요.';
+      }
+      for(const id of ['stopLong','stopShort']){const button=$(id);if(button)button.disabled=demo||!state.available;}
+      const signature=JSON.stringify({available:state.available,blockedSides:state.blockedSides,until:state.until,events:state.events.map(e=>e.id),reasons:state.reasons});
+      if(signature!==lastSignature){const initial=lastSignature===null;lastSignature=signature;if(!initial)dispatch(state,source);}
+      return state;
+    }
+    function recordStop(side){if(demo)return render('demo');const result=store.recordStop?store.recordStop({side,at:now()}):getState();render('manual_stop');return result;}
+    $('stopLong')?.addEventListener('click',()=>recordStop('L'));$('stopShort')?.addEventListener('click',()=>recordStop('S'));
+    env.addEventListener?.('storage',e=>{if(e.key===null||e.key===Risk.DEFAULT_KEY||typeof e.key==='string'&&e.key.startsWith(Risk.DEFAULT_KEY+'.event.'))render('storage');});
+    doc?.addEventListener?.('visibilitychange',()=>{if(!doc.hidden)render('visible');});
+    render('initial');if(typeof env.setInterval==='function')timer=env.setInterval(()=>render('timer'),1000);
+    return {getState,recordStop,render,demo,destroy(){if(timer!==undefined&&typeof env.clearInterval==='function')env.clearInterval(timer);}};
+  }
+  return {createController};
+});
+
+</script>
+<script>
+/* Completed-candle cache only. Live quotes and funding never enter this store. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./core.js'));
+  else root.HLCandleCache = factory(root.HLCore);
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (C) {
+  'use strict';
+  const SCHEMA = 1, LOOKBACK = 220, MIN_BARS = 150, MAX_DELTA_BARS = 48, FULL_REFRESH_MS = 6*3600000;
+  const copy = rows => rows.map(k => ({...k}));
+
+  function create({fetchRows, store, now = () => Date.now(), onStats} = {}) {
+    if (typeof fetchRows !== 'function') throw Error('fetchRows is required');
+    const memory = new Map();
+    let diskEnabled = Boolean(store);
+    const stats = {memoryHits:0,diskHits:0,coldFetches:0,deltaFetches:0,storageErrors:0};
+    function count(key) {
+      stats[key]++;
+      try { if (onStats) onStats({...stats}); } catch (_) { /* Diagnostics cannot stop a scan. */ }
+    }
+    function validate(entry, coin, interval, ms) {
+      if (!entry || entry.schema !== SCHEMA || entry.coin !== coin || entry.interval !== interval || !Array.isArray(entry.rows) || entry.rows.length < MIN_BARS || entry.rows.length > LOOKBACK) return null;
+      const rows = entry.rows;
+      // A stored snapshot is canonical; duplicates or reordering indicate damaged/old schema data.
+      if (rows.some((k,i) => !Number.isSafeInteger(k?.t) || (i && k.t !== rows[i-1].t + ms))) return null;
+      try {
+        const end = rows.at(-1).t + ms;
+        const fullFetchedAt = Number.isFinite(entry.fullFetchedAt) ? entry.fullFetchedAt : entry.savedAt;
+        return {schema:SCHEMA,coin,interval,rows:C.closedCandles(rows,interval,end,MIN_BARS),end,savedAt:entry.savedAt,fullFetchedAt};
+      } catch (_) { return null; }
+    }
+    async function read(key) {
+      if (!diskEnabled) return null;
+      try { return await store.get(key); }
+      catch (_) { diskEnabled = false; count('storageErrors'); return null; }
+    }
+    async function save(key, entry) {
+      const current = memory.get(key);
+      if (current && current.end > entry.end) return; // An older concurrent scan cannot replace newer memory.
+      memory.set(key,entry);
+      if (!diskEnabled) return;
+      try { await store.set(key,{schema:SCHEMA,coin:entry.coin,interval:entry.interval,rows:copy(entry.rows),savedAt:entry.savedAt,fullFetchedAt:entry.fullFetchedAt}); }
+      catch (_) { diskEnabled = false; count('storageErrors'); }
+    }
+    async function get(coin, interval, asOf, context) {
+      const ms = C.intervals[interval];
+      if (typeof coin !== 'string' || !coin || !Number.isFinite(ms) || ms <= 0 || !Number.isFinite(asOf)) throw Error('Invalid candle cache request');
+      const key = coin + '|' + interval, expectedEnd = Math.floor(asOf/ms)*ms;
+      let source = 'memory', entry = validate(memory.get(key),coin,interval,ms);
+      if (!entry) { source = 'disk'; entry = validate(await read(key),coin,interval,ms); }
+      const clock = now(), fullAge = entry ? clock-entry.fullFetchedAt : Infinity;
+      const withinFullRefresh = Boolean(entry && Number.isFinite(fullAge) && fullAge>=-1000 && fullAge<FULL_REFRESH_MS);
+      if (withinFullRefresh && entry.end === expectedEnd) {
+        // Run the same completed/latest/continuity checks against this scan's own cutoff.
+        const result = C.closedCandles(entry.rows,interval,asOf,MIN_BARS);
+        memory.set(key,entry); count(source === 'memory' ? 'memoryHits' : 'diskHits');
+        return result;
+      }
+      const deltaBars = entry ? (expectedEnd-entry.end)/ms : Infinity;
+      let result;
+      let fullFetchedAt;
+      if (withinFullRefresh && Number.isInteger(deltaBars) && deltaBars > 0 && deltaBars <= MAX_DELTA_BARS) {
+        count('deltaFetches');
+        const start = entry.rows[Math.max(0,entry.rows.length-2)].t;
+        const raw = await fetchRows(coin,interval,start,asOf,context);
+        // Validate the delta independently so conflicting duplicates are not silently overwritten.
+        const fresh = C.closedCandles(raw,interval,asOf,1);
+        const merged = new Map(entry.rows.map(k => [k.t,k]));
+        for (const k of fresh) merged.set(k.t,k); // Refresh overlapping closed bars from the exchange.
+        const rows = Array.from(merged.values()).filter(k => k.t >= expectedEnd-LOOKBACK*ms).sort((a,b) => a.t-b.t);
+        result = C.closedCandles(rows,interval,asOf,MIN_BARS);
+        fullFetchedAt = entry.fullFetchedAt;
+      } else {
+        // Missing, damaged, future, or old snapshots use the original full request window.
+        count('coldFetches');
+        const raw = await fetchRows(coin,interval,asOf-LOOKBACK*ms,asOf,context);
+        result = C.closedCandles(raw,interval,asOf,MIN_BARS).slice(-LOOKBACK);
+        fullFetchedAt = now();
+      }
+      // Only a successful, complete snapshot becomes reusable. Never return stale data on failure.
+      const saved = {schema:SCHEMA,coin,interval,rows:copy(result),end:expectedEnd,savedAt:now(),fullFetchedAt};
+      await save(key,saved);
+      return result;
+    }
+    return {get,stats};
+  }
+
+  function createIndexedDBStore(indexedDB) {
+    const DB = 'hl_mobile_v6_candle_cache_v1', TABLE = 'candles', TIMEOUT_MS = 1500;
+    let opening = null;
+    function open() {
+      if (!opening) opening = new Promise((resolve,reject) => {
+        if (!indexedDB || typeof indexedDB.open !== 'function') { reject(Error('IndexedDB unavailable')); return; }
+        let settled = false;
+        const timer = setTimeout(() => { settled = true; reject(Error('IndexedDB open timeout')); },TIMEOUT_MS);
+        let request;
+        try { request = indexedDB.open(DB,1); }
+        catch (e) { clearTimeout(timer); reject(e); return; }
+        request.onupgradeneeded = () => {
+          if (!request.result.objectStoreNames.contains(TABLE)) request.result.createObjectStore(TABLE);
+        };
+        request.onsuccess = () => {
+          clearTimeout(timer);
+          const db = request.result;
+          if (settled) { db.close(); return; }
+          settled = true;
+          db.onversionchange = () => { db.close(); opening = null; };
+          resolve(db);
+        };
+        request.onerror = () => { clearTimeout(timer); settled = true; reject(request.error || Error('IndexedDB open failed')); };
+        request.onblocked = () => { clearTimeout(timer); settled = true; reject(Error('IndexedDB blocked')); };
+      });
+      return opening;
+    }
+    async function operation(mode, key, value) {
+      const db = await open();
+      return new Promise((resolve,reject) => {
+        let tx, result;
+        const timer = setTimeout(() => { try { tx?.abort(); } catch (_) {} reject(Error('IndexedDB operation timeout')); },TIMEOUT_MS);
+        try {
+          tx = db.transaction(TABLE,mode);
+          const table = tx.objectStore(TABLE), request = mode === 'readonly' ? table.get(key) : table.put(value,key);
+          request.onsuccess = () => { result = request.result; };
+          request.onerror = () => { clearTimeout(timer); reject(request.error || Error('IndexedDB request failed')); };
+          tx.oncomplete = () => { clearTimeout(timer); resolve(mode === 'readonly' ? result ?? null : undefined); };
+          tx.onabort = tx.onerror = () => { clearTimeout(timer); reject(tx.error || Error('IndexedDB transaction failed')); };
+        } catch (e) { clearTimeout(timer); reject(e); }
+      });
+    }
+    return {get:key => operation('readonly',key),set:(key,value) => operation('readwrite',key,value)};
+  }
+  return {create,createIndexedDBStore,SCHEMA,LOOKBACK,MAX_DELTA_BARS,FULL_REFRESH_MS};
+});
+
+</script>
+<script>
+/* Public observations -> hypothetical paper ledger. No clock, storage, network, or orders. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./core.js'));
+  else root.HLPaper = factory(root.HLCore);
+})(typeof globalThis !== 'undefined' ? globalThis : this, function paperFactory(C,candidate) {
+  'use strict';
+  const VERSION=candidate?'hl-paper-v6.1-candidate24':'hl-paper-v6.1', HOUR=3600000, EPS=1e-9;
+  const POLICY=Object.freeze({capital:200,riskPct:0.5,totalRiskPct:0.5,maxLeverage:1,takerFee:0.00045,slippageBps:2,latencyMs:1500,entryTtlMs:30000,maxGapMs:20000,holdHours:candidate?24:8,contextMaxAgeMs:2500,oracleWindowMs:5000});
+  const clone=x=>JSON.parse(JSON.stringify(x)), d=s=>s==='L'?1:-1;
+  const positive=x=>typeof x==='number'&&Number.isFinite(x)&&x>0;
+  const finite=x=>typeof x==='number'&&Number.isFinite(x);
+  const stable=x=>x&&typeof x==='object'?(Array.isArray(x)?'['+x.map(stable).join(',')+']':'{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+stable(x[k])).join(',')+'}'):JSON.stringify(x);
+  const assert=(ok,why)=>{if(!ok)throw Error(why);};
+  function freeze(x){if(x&&typeof x==='object'){Object.values(x).forEach(freeze);Object.freeze(x);}return x;}
+  function safe(x,depth=0){
+    assert(depth<35,'Ledger nesting too deep');
+    if(typeof x==='number') assert(Number.isFinite(x),'Non-finite ledger number');
+    if(x&&typeof x==='object'){
+      assert(Array.isArray(x)||Object.getPrototypeOf(x)===Object.prototype,'Invalid ledger object');
+      for(const [k,v] of Object.entries(x)){assert(!/^(?:__proto__|prototype|constructor)$|token|secret|private.?key|password|authorization|credential|signature/i.test(k),'Private/unsafe field in public ledger');safe(v,depth+1);}
+    }else assert(x===null||['string','number','boolean'].includes(typeof x),'JSON data required');
+  }
+  function signalId(input){const p=input.plan||input;return [VERSION,C.VERSION,p.coin,p.side,stable(p.signal?.closedTimes||{})].join('|');}
+  const active=a=>a.positions.filter(p=>p.remaining>EPS);
+  const episode=(a,id)=>{const s=a.signals.find(s=>s.id===id);assert(s,'Unknown recommendation');return s;};
+  const position=(a,id)=>{const p=a.positions.find(p=>p.id===id);assert(p,'Unknown position');return p;};
+  function depth(book,side,qty,slippageBps,limit=null){
+    if(!positive(qty)) return null;
+    const levels=side==='buy'?book.asks:book.bids,sign=side==='buy'?1:-1;
+    let left=qty,rawNotional=0;
+    for(const level of levels||[]){
+      const take=Math.min(left,level.sz),adverse=level.px*(1+sign*slippageBps/10000);
+      // A single level through the limit invalidates the entire hypothetical AON fill.
+      if(take>EPS&&limit!==null&&sign*(adverse-limit)>EPS) return null;
+      rawNotional+=take*level.px;left-=take;if(left<=EPS)break;
+    }
+    if(left>EPS)return null;
+    const raw=rawNotional/qty,price=raw*(1+sign*slippageBps/10000);
+    return {raw,price,slippageCost:Math.abs(price-raw)*qty};
+  }
+  function validatePlan(p){
+    assert(p&&p.valid===true&&typeof p.coin==='string'&&/^[A-Za-z0-9_.:@-]{1,50}$/.test(p.coin)&&['L','S'].includes(p.side),'Invalid paper plan');
+    assert([p.entry,p.stop,p.tp1,p.tp2,p.breakEvenStop,p.qty,p.estimatedLoss,p.riskBudget,p.perUnitLoss,p.entryExecution].every(positive),'Invalid plan levels/risk');
+    assert(Number.isInteger(p.szDecimals)&&p.szDecimals>=0&&p.szDecimals<=6,'Invalid size precision');
+    assert(d(p.side)*(p.entry-p.stop)>0&&d(p.side)*(p.tp1-p.entry)>0&&d(p.side)*(p.tp2-p.tp1)>0&&d(p.side)*(p.tp1-p.breakEvenStop)>0,'Invalid plan ordering');
+    assert(p.feeRate===POLICY.takerFee&&p.slippageBps===POLICY.slippageBps,'Paper fee/slippage policy differs');
+    assert(p.signal&&p.signal.score===6&&(!Array.isArray(p.signal.criteria)||p.signal.criteria.every(c=>c.pass===true))&&p.signal.coin===p.coin&&p.signal.side===p.side&&p.signal.closedTimes&&C.signalIsCurrent(p.signal,p.book.receivedAt),'Plan completed-bar evidence required');
+    assert(['15m','1h','4h','1d'].every(k=>Number.isSafeInteger(p.signal.closedTimes[k])),'Invalid completed-bar evidence');
+  }
+  function resize(p,cash){
+    const q=clone(p),head=positive(p.leverageHeadroomPerUnit)?p.leverageHeadroomPerUnit:0;
+    q.riskBudget=Math.min(p.riskBudget,cash*POLICY.riskPct/100);
+    q.qty=C.floorQty(Math.max(0,Math.min(p.qty,q.riskBudget/p.perUnitLoss,cash/(p.entryExecution+head))),p.szDecimals);
+    q.half=C.floorQty(q.qty/2,p.szDecimals);q.rest=Number((q.qty-q.half).toFixed(p.szDecimals));
+    q.estimatedLoss=q.qty*p.perUnitLoss;q.notional=q.qty*p.entryExecution;
+    q.fundingReserve=q.qty*(p.fundingPerUnit||0);
+    return q;
+  }
+  function proposal(a,p,now){
+    const executionPlan=resize(p,a.cash),expiresAt=Math.min(p.book.receivedAt+POLICY.entryTtlMs,Math.floor(now/900000)*900000+900000,p.expiresAt);
+    let status='pending',reason=null;
+    if(active(a).length||a.signals.some(s=>s.status==='pending')){status='skipped';reason='capital_busy';}
+    else if(Object.keys(a.unresolvedFunding).length){status='skipped';reason='funding_unknown';}
+    else if(now>=expiresAt||!C.freshBook(p.book,now)||!C.signalIsCurrent(p.signal,now)){status='unfilled';reason='entry_expired_or_stale';}
+    else if(!(executionPlan.qty>0&&executionPlan.half>0&&executionPlan.rest>0)||Math.min(executionPlan.half*p.entry,executionPlan.rest*p.entry,executionPlan.half*p.stop,executionPlan.rest*p.stop)<10){status='skipped';reason='insufficient_capital_or_minimum';}
+    return {executionPlan,status,reason,expiresAt};
+  }
+  function ownQty(a,p,hour){return a.fills.filter(f=>f.positionId===p.id&&f.time<hour).reduce((q,f)=>q+(f.type==='entry'?f.qty:-f.qty),0);}
+  function fundingCompleteThrough(a,now){
+    for(const p of a.positions)for(let h=Math.floor(p.openedAt/HOUR)*HOUR+HOUR;h<=Math.min(now,p.closedAt??now);h+=HOUR){const key=p.id+'|'+h;if(ownQty(a,p,h)>EPS)assert(a.fundingRows[key]||a.unresolvedFunding[key],'Missing crossed-hour funding event');}
+  }
+  function blank(){return {version:VERSION,settings:null,initial:0,cash:0,gross:0,fees:0,funding:0,slippageCost:0,signals:[],positions:[],fills:[],events:[],books:{},observations:{},fundingRows:{},unresolvedFunding:{},highWater:200,maxDrawdown:0,lastTime:0};}
+  function updateDrawdown(a,now){
+    let equity=a.cash;
+    for(const p of active(a)){const b=a.books[p.coin];if(!b||now-b.receivedAt>POLICY.maxGapMs)return;const f=depth(b,p.side==='L'?'sell':'buy',p.remaining,POLICY.slippageBps);if(!f)return;equity+=d(p.side)*p.remaining*(f.price-p.entryPx)-p.remaining*f.price*POLICY.takerFee;}
+    a.highWater=Math.max(a.highWater,equity);a.maxDrawdown=Math.min(a.maxDrawdown,equity/a.highWater-1);
+  }
+  function reduce(a,e){
+    const x=e.data;
+    if(e.type==='account_created'){
+      assert(!a.settings&&e.seq===1&&stable(x.settings)===stable(POLICY),'Invalid initial account');
+      a.settings=freeze(clone(x.settings));a.createdAt=e.time;a.initial=a.cash=200;
+    }else{
+      assert(a.settings,'Missing initial account');
+      if(e.type!=='funding_due')fundingCompleteThrough(a,e.time);
+      if(e.type==='recommendation'){
+        validatePlan(x.plan);assert(x.id===signalId(x.plan)&&!a.signals.some(s=>s.id===x.id),'Duplicate/bad episode ID');
+        const expected=proposal(a,x.plan,e.time);assert(x.status===expected.status&&x.reason===expected.reason&&x.expiresAt===expected.expiresAt,'Invalid recommendation status/expiry');
+        assert(stable(x.executionPlan)===stable(expected.executionPlan)&&stable(x.recommendation.plan||x.recommendation)===stable(x.plan),'Recommendation snapshot/sizing does not replay');
+        a.signals.push({...clone(x),createdAt:e.time,recommendation:freeze(clone(x.recommendation)),plan:freeze(clone(x.plan)),executionPlan:freeze(clone(x.executionPlan)),invalidReasons:[]});
+      }else if(e.type==='observation'){
+        const b=x.book;assert(C.freshBook(b,e.time)&&b.coin===x.coin,'Invalid fresh observation');
+        const normalized=C.normalizeBook({coin:b.coin,time:b.time,bids:b.bids,asks:b.asks},b.receivedAt);assert(stable(normalized)===stable(b),'Noncanonical book');
+        assert(['mark','observed_quote_proxy'].includes(x.basis)&&positive(x.markPx)&&positive(x.oraclePx)&&finite(x.contextReceivedAt)&&e.time-x.contextReceivedAt>=0&&e.time-x.contextReceivedAt<=POLICY.contextMaxAgeMs,'Invalid observed mark/oracle');
+        assert(!a.books[x.coin]||b.time>a.books[x.coin].time,'Book did not advance');
+        for(const s of a.signals.filter(s=>s.coin===x.coin&&['pending','open','partial'].includes(s.status))){const last=Math.max(s.createdAt,a.observations[x.coin]?.observedAt??0);if(e.time-last>POLICY.maxGapMs)assert(s.status!=='pending'&&s.invalidReasons.includes('observation_gap'),'Missing observation gap event');}
+        a.books[x.coin]=clone(b);a.observations[x.coin]={...clone(x),observedAt:e.time};
+        if(x.basis==='observed_quote_proxy')for(const s of a.signals.filter(s=>s.coin===x.coin&&['pending','open','partial'].includes(s.status)))if(!s.invalidReasons.includes('observed_quote_proxy'))s.invalidReasons.push('observed_quote_proxy');
+      }else if(e.type==='entry_trigger'){
+        const s=episode(a,x.signalId),o=a.observations[s.coin];assert(s.status==='pending'&&!s.pending&&o&&d(s.side)*((s.side==='L'?o.book.asks[0].px:o.book.bids[0].px)-s.executionPlan.entry)<=EPS,'Invalid entry trigger');
+        s.pending={at:e.time,bookTime:o.book.time,receivedAt:o.book.receivedAt};
+      }else if(e.type==='status'){
+        const s=episode(a,x.signalId);assert(s.status==='pending'&&['unfilled','observation_gap'].includes(x.status),'Invalid terminal pending state');s.status=x.status;s.reason=x.reason;s.pending=null;
+      }else if(e.type==='observation_gap'){
+        const s=episode(a,x.signalId);if(!s.invalidReasons.includes(x.reason))s.invalidReasons.push(x.reason);
+      }else if(e.type==='entry_fill'){
+        const s=episode(a,x.signalId),p=s.executionPlan,o=a.observations[s.coin],b=o?.book;
+        assert(s.status==='pending'&&s.pending&&e.time-s.pending.at>=POLICY.latencyMs&&e.time<s.expiresAt&&b.time>s.pending.bookTime&&b.receivedAt>s.pending.receivedAt&&!active(a).length,'Invalid delayed entry');
+        const f=depth(b,p.side==='L'?'buy':'sell',p.qty,POLICY.slippageBps,p.entry);
+        assert(f&&Math.abs(f.price-x.price)<EPS&&x.qty===p.qty&&x.rawPrice===f.raw,'Entry depth/limit mismatch');
+        const liquidation=depth(b,p.side==='L'?'sell':'buy',p.qty,POLICY.slippageBps),stopExecution=p.stop*(1-d(p.side)*POLICY.slippageBps/10000);
+        const risk=p.qty*(d(p.side)*(f.price-stopExecution)+p.feeRate*(f.price+stopExecution)+(p.fundingPerUnit||0));
+        const after=liquidation&&a.cash-p.qty*f.price*p.feeRate+d(p.side)*p.qty*(liquidation.price-f.price)-p.qty*liquidation.price*p.feeRate;
+        assert(liquidation&&risk<=Math.min(p.riskBudget,a.cash*.005)+EPS&&p.qty*Math.max(f.price,liquidation.price)<=after+EPS,'Entry risk/capital bound exceeded');
+        assert(d(p.side)*(f.price-p.stop)>0&&d(p.side)*(p.tp1-f.price)>0,'Entry through stop/target');
+        const fee=p.qty*f.price*p.feeRate,id='position|'+s.id;
+        const pos={id,signalId:s.id,coin:p.coin,side:p.side,qty:p.qty,remaining:p.qty,entryPx:f.price,entryFee:fee,fees:fee,gross:0,funding:0,openedAt:e.time,stop:p.stop,tp1:p.tp1,tp2:p.tp2,tp1Qty:p.half,tp1Done:false,exitPending:null};
+        a.positions.push(pos);s.positionId=id;s.status='open';s.pending=null;a.cash-=fee;a.fees+=fee;a.slippageCost+=f.slippageCost;
+        a.fills.push({type:'entry',...clone(x),positionId:id,coin:p.coin,side:p.side,time:e.time,fee,slippageCost:f.slippageCost});
+      }else if(e.type==='exit_trigger'){
+        const p=position(a,x.positionId),o=a.observations[p.coin];assert(p.remaining>EPS&&['stop','tp1','tp2','time'].includes(x.reason)&&o,'Invalid exit trigger');
+        if(x.reason==='stop')assert(d(p.side)*(o.markPx-p.stop)<=0,'Unobserved stop');
+        if(x.reason==='tp1')assert(!p.tp1Done&&d(p.side)*(o.markPx-p.tp1)>=0,'Unobserved TP1');
+        if(x.reason==='tp2')assert(p.tp1Done&&d(p.side)*(o.markPx-p.tp2)>=0,'Unobserved TP2');
+        if(x.reason==='time')assert(e.time>=p.openedAt+POLICY.holdHours*HOUR,'Premature time exit');
+        p.exitPending={reason:x.reason,at:e.time,bookTime:o.book.time,receivedAt:o.book.receivedAt};
+      }else if(e.type==='exit_fill'){
+        const p=position(a,x.positionId),s=episode(a,p.signalId),b=a.books[p.coin],intent=p.exitPending;
+        assert(intent&&e.time-intent.at>=POLICY.latencyMs&&b.time>intent.bookTime&&b.receivedAt>intent.receivedAt&&x.reason===intent.reason,'Invalid delayed exit');
+        const qty=intent.reason==='tp1'?Math.min(p.remaining,p.tp1Qty):p.remaining,f=depth(b,p.side==='L'?'sell':'buy',qty,POLICY.slippageBps);
+        assert(f&&x.qty===qty&&Math.abs(x.price-f.price)<EPS&&x.rawPrice===f.raw&&qty*f.price>=10-EPS,'Exit execution mismatch');
+        const fee=qty*f.price*POLICY.takerFee,gross=d(p.side)*qty*(f.price-p.entryPx);
+        p.fees+=fee;p.gross+=gross;p.remaining=Number((p.remaining-qty).toFixed(s.plan.szDecimals));p.exitPending=null;
+        a.cash+=gross-fee;a.gross+=gross;a.fees+=fee;a.slippageCost+=f.slippageCost;
+        a.fills.push({type:'exit',...clone(x),signalId:s.id,coin:p.coin,side:p.side,time:e.time,fee,gross,slippageCost:f.slippageCost});
+        if(p.remaining<=EPS){p.remaining=0;p.closedAt=e.time;s.status='closed';}
+        else{p.tp1Done=true;p.stop=s.plan.breakEvenStop;s.status='partial';}
+      }else if(e.type==='funding_due'){
+        const p=position(a,x.positionId),qty=ownQty(a,p,x.time),key=p.id+'|'+x.time;
+        assert(x.key===key&&Number.isSafeInteger(x.time)&&x.time%HOUR===0&&x.time<=e.time&&qty>EPS&&x.qty===qty&&!a.fundingRows[key]&&!a.unresolvedFunding[key],'Invalid funding boundary');
+        a.unresolvedFunding[key]=clone(x);
+      }else if(e.type==='funding_estimate'){
+        const u=a.unresolvedFunding[x.key],p=u&&position(a,u.positionId),o=x.oracle;
+        assert(u&&finite(x.rate)&&o&&positive(o.price)&&finite(o.time)&&o.kind==='near_boundary_observation'&&Math.abs(o.time-u.time)<=POLICY.oracleWindowMs&&o.time<=e.time&&x.historyTime===u.time&&Number.isSafeInteger(x.historyRawTime)&&Math.abs(x.historyRawTime-u.time)<=5000&&finite(x.observedAt)&&x.observedAt>=Math.max(u.time,x.historyRawTime)&&x.observedAt<=e.time,'Invalid funding evidence');
+        const payment=-d(p.side)*u.qty*o.price*x.rate;
+        a.fundingRows[x.key]={...clone(x),coin:u.coin,time:u.time,qty:u.qty,positionId:p.id,payment,amountEstimated:true};delete a.unresolvedFunding[x.key];p.funding+=payment;a.cash+=payment;a.funding+=payment;
+      }else if(e.type==='execution_unfilled'){
+        const p=position(a,x.positionId),s=episode(a,p.signalId);if(!s.invalidReasons.includes(x.reason))s.invalidReasons.push(x.reason);
+      }else throw Error('Unknown ledger event: '+e.type);
+    }
+    a.lastTime=e.time;updateDrawdown(a,e.time);
+  }
+  function emit(a,type,now,data={}){
+    assert(Number.isSafeInteger(now)&&now>=a.lastTime,'Explicit monotonic millisecond time required');safe(data);
+    const e=freeze({seq:a.events.length+1,type,time:now,data:clone(data)});reduce(a,e);a.events.push(e);return e;
+  }
+  function createAccount(settings={},now){
+    assert(settings&&typeof settings==='object','Settings object required');
+    for(const [k,v] of Object.entries(POLICY))if(settings[k]!==undefined)assert(settings[k]===v,'Fixed paper policy: '+k);
+    const a=blank();emit(a,'account_created',now,{settings:POLICY});return a;
+  }
+  function discoverFunding(a,now){
+    for(const p of a.positions){
+      const end=Math.min(now,p.closedAt??now),first=Math.floor(p.openedAt/HOUR)*HOUR+HOUR;
+      for(let h=first;h<=end;h+=HOUR){const key=p.id+'|'+h,qty=ownQty(a,p,h);if(qty>EPS&&!a.fundingRows[key]&&!a.unresolvedFunding[key])emit(a,'funding_due',now,{key,coin:p.coin,time:h,qty,positionId:p.id});}
+    }
+  }
+  function register(a,input,now){
+    const p=input.plan||input;validatePlan(p);const id=signalId(p),old=a.signals.find(s=>s.id===id);if(old)return old;
+    tick(a,now);const {executionPlan,status,reason,expiresAt}=proposal(a,p,now);
+    emit(a,'recommendation',now,{id,coin:p.coin,side:p.side,recommendation:clone(input),plan:clone(p),executionPlan,status,reason,expiresAt});return episode(a,id);
+  }
+  function markGap(a,reason,now,coin=null){
+    discoverFunding(a,now);
+    for(const s of a.signals.filter(s=>(!coin||s.coin===coin)&&['pending','open','partial'].includes(s.status))){
+      if(!s.invalidReasons.includes(reason))emit(a,'observation_gap',now,{signalId:s.id,reason});
+      if(s.status==='pending')emit(a,'status',now,{signalId:s.id,status:'observation_gap',reason});
+    }
+  }
+  function blockPending(a,side,reason,now){
+    assert(['L','S'].includes(side)&&typeof reason==='string'&&reason.length>0,'Invalid pending-entry block');
+    tick(a,now);
+    for(const s of a.signals.filter(s=>s.side===side&&s.status==='pending'&&s.plan.signal?.timingExpiresAt!==undefined))emit(a,'status',now,{signalId:s.id,status:'unfilled',reason});
+    return a;
+  }
+  function tick(a,now){
+    assert(Number.isSafeInteger(now)&&now>=a.lastTime,'Explicit monotonic time required');discoverFunding(a,now);
+    for(const s of a.signals.filter(s=>s.status==='pending')){
+      const last=Math.max(s.createdAt,a.observations[s.coin]?.observedAt??0);
+      if(now-last>POLICY.maxGapMs){markGap(a,'observation_gap',now,s.coin);continue;}
+      if(now>=s.expiresAt)emit(a,'status',now,{signalId:s.id,status:'unfilled',reason:'entry_window_expired'});
+    }
+    for(const p of active(a)){const last=a.observations[p.coin]?.observedAt??p.openedAt;if(now-last>POLICY.maxGapMs)markGap(a,'observation_gap',now,p.coin);}
+    return a;
+  }
+  function later(book,intent,now){return now-intent.at>=POLICY.latencyMs&&book.time>intent.bookTime&&book.receivedAt>intent.receivedAt;}
+  function onObservation(a,input,now){
+    const before=a.events.length;tick(a,now);const b=input.book;
+    if(!C.freshBook(b,now)||!positive(input.markPx)||!positive(input.oraclePx)||!finite(input.contextReceivedAt)||now-input.contextReceivedAt<0||now-input.contextReceivedAt>POLICY.contextMaxAgeMs)return a.events.slice(before);
+    if(a.books[b.coin]&&b.time<=a.books[b.coin].time)return a.events.slice(before);
+    const relevant=a.signals.some(s=>s.coin===b.coin&&['pending','open','partial'].includes(s.status));if(!relevant)return a.events.slice(before);
+    const basis=input.basis||'mark';emit(a,'observation',now,{coin:b.coin,book:clone(b),markPx:input.markPx,oraclePx:input.oraclePx,contextReceivedAt:input.contextReceivedAt,basis});
+    if(basis!=='mark')for(const s of a.signals.filter(s=>s.coin===b.coin&&['pending','open','partial'].includes(s.status)))if(!s.invalidReasons.includes('observed_quote_proxy'))emit(a,'observation_gap',now,{signalId:s.id,reason:'observed_quote_proxy'});
+    for(const p of active(a).filter(p=>p.coin===b.coin)){
+      const sign=d(p.side),px=input.markPx;
+      if(p.exitPending){
+        if(p.exitPending.reason!=='stop'&&sign*(px-p.stop)<=0)emit(a,'exit_trigger',now,{positionId:p.id,reason:'stop'});
+        else if(later(b,p.exitPending,now)){
+          const qty=p.exitPending.reason==='tp1'?Math.min(p.remaining,p.tp1Qty):p.remaining,f=depth(b,p.side==='L'?'sell':'buy',qty,POLICY.slippageBps);
+          if(f&&qty*f.price>=10-EPS)emit(a,'exit_fill',now,{positionId:p.id,reason:p.exitPending.reason,qty,price:f.price,rawPrice:f.raw});
+          else if(!episode(a,p.signalId).invalidReasons.includes('exit_depth_or_minimum'))emit(a,'execution_unfilled',now,{positionId:p.id,reason:'exit_depth_or_minimum'});
+        }
+      }else{
+        const reason=sign*(px-p.stop)<=0?'stop':now>=p.openedAt+POLICY.holdHours*HOUR?'time':!p.tp1Done&&sign*(px-p.tp1)>=0?'tp1':p.tp1Done&&sign*(px-p.tp2)>=0?'tp2':null;
+        if(reason)emit(a,'exit_trigger',now,{positionId:p.id,reason});
+      }
+    }
+    for(const s of a.signals.filter(s=>s.coin===b.coin&&s.status==='pending')){
+      const p=s.executionPlan,sign=d(p.side),exitPx=p.side==='L'?b.bids[0].px:b.asks[0].px;
+      if(sign*(input.markPx-p.stop)<=0||sign*(input.markPx-p.tp1)>=0||sign*(exitPx-p.stop)<=0){emit(a,'status',now,{signalId:s.id,status:'unfilled',reason:'stop_or_target_before_entry'});continue;}
+      if(s.pending){
+        if(later(b,s.pending,now)){
+          const f=depth(b,p.side==='L'?'buy':'sell',p.qty,POLICY.slippageBps,p.entry);if(!f)continue;
+          try{emit(a,'entry_fill',now,{signalId:s.id,qty:p.qty,price:f.price,rawPrice:f.raw});}catch(error){emit(a,'status',now,{signalId:s.id,status:'unfilled',reason:'entry_risk_or_capital_limit'});}
+        }
+      }else if(b.time>p.book.time&&b.receivedAt>s.createdAt&&sign*((p.side==='L'?b.asks[0].px:b.bids[0].px)-p.entry)<=0)emit(a,'entry_trigger',now,{signalId:s.id});
+    }
+    return a.events.slice(before);
+  }
+  function onBook(a,book,now){return onObservation(a,{book,markPx:(book.bids[0].px+book.asks[0].px)/2,oraclePx:(book.bids[0].px+book.asks[0].px)/2,contextReceivedAt:book.receivedAt,basis:'observed_quote_proxy'},now);}
+  function applyFunding(a,row,oracle,now){
+    tick(a,now);if(!row||typeof row.coin!=='string'||!['number','string'].includes(typeof row.fundingRate)||String(row.fundingRate).trim()===''||!finite(Number(row.fundingRate))||!Number.isSafeInteger(Number(row.time))||Number(row.time)%HOUR!==0||Number(row.time)>now)return false;
+    if(!oracle||!positive(oracle.price)||!finite(oracle.time)||oracle.kind!=='near_boundary_observation'||Math.abs(oracle.time-Number(row.time))>POLICY.oracleWindowMs||oracle.time>now)return false;
+    const observedAt=row.observedAt??now,historyRawTime=row.historyRawTime??Number(row.time);if(!Number.isSafeInteger(historyRawTime)||Math.abs(historyRawTime-Number(row.time))>5000||!finite(observedAt)||observedAt<Math.max(Number(row.time),historyRawTime)||observedAt>now)return false;
+    let applied=false;for(const u of Object.values(a.unresolvedFunding).filter(u=>u.coin===row.coin&&u.time===Number(row.time))){emit(a,'funding_estimate',now,{key:u.key,rate:Number(row.fundingRate),historyTime:Number(row.time),historyRawTime,observedAt,oracle:clone(oracle)});applied=true;}return applied;
+  }
+  function summary(a,now){
+    tick(a,now);let unrealized=0,grossExposure=0;const stale=[],missing=[];
+    for(const p of active(a)){
+      const b=a.books[p.coin],f=b&&depth(b,p.side==='L'?'sell':'buy',p.remaining,POLICY.slippageBps);
+      if(!b||now-b.receivedAt>POLICY.maxGapMs)stale.push(p.coin);
+      if(!f)missing.push(p.coin);else{unrealized+=d(p.side)*p.remaining*(f.price-p.entryPx)-p.remaining*f.price*POLICY.takerFee;grossExposure+=p.remaining*f.price;}
+    }
+    if(stale.length||missing.length)unrealized=null;
+    const equity=unrealized===null?null:a.cash+unrealized,unknown=Object.values(a.unresolvedFunding),closed=a.positions.filter(p=>p.closedAt!==undefined);
+    const outcomes=a.signals.map(s=>{
+      const p=s.positionId&&a.positions.find(p=>p.id===s.positionId),unresolved=p?unknown.filter(u=>u.positionId===p.id).length:0,reasons=[...s.invalidReasons],fundingEstimated=Boolean(p&&Object.values(a.fundingRows).some(r=>r.positionId===p.id));if(unresolved)reasons.push('funding_unknown');if(fundingEstimated)reasons.push('funding_estimated');
+      const net=p?p.gross-p.fees+p.funding:null,provisional=reasons.length>0||Boolean(p?.remaining);return {signalId:s.id,coin:s.coin,side:s.side,status:unresolved&&s.status==='closed'?'funding_unknown':s.status,createdAt:s.createdAt,openedAt:p?.openedAt??null,closedAt:p?.closedAt??null,reason:s.reason||a.fills.filter(f=>f.positionId===p?.id&&f.type==='exit').at(-1)?.reason||null,fees:p?.fees??0,gross:p?.gross??0,funding:p?.funding??0,fundingStatus:unresolved?'unresolved':fundingEstimated?'estimated':'no_payment_due',netStatus:provisional?'provisional':'observed',net,netR:p?net/s.executionPlan.estimatedLoss:null,provisional,reasons,fundingEstimated};
+    });
+    const eligible=outcomes.filter(o=>o.status==='closed'&&!o.provisional),wins=eligible.filter(o=>o.net>0).length;
+    const reasons=[...new Set(outcomes.flatMap(o=>o.reasons))];if(stale.length)reasons.push('stale_valuation');if(missing.length)reasons.push('missing_depth');
+    const knownNet=equity===null?null:equity-a.initial;
+    return {equity,net:unknown.length?null:knownNet,knownNet,netStatus:unknown.length?'funding_unknown':Object.keys(a.fundingRows).length?'estimated_funding':'observed_paper',realized:a.cash-a.initial,unrealized,gross:a.gross,fees:a.fees,funding:a.funding,fundingEstimated:Object.keys(a.fundingRows).length>0,fundingUnknown:unknown.length,closed:closed.length,closedConfirmed:eligible.length,closedProvisional:closed.length-eligible.length,wins,winRate:eligible.length?wins/eligible.length:null,drawdown:a.maxDrawdown,grossExposure,outcomes,quality:{incomplete:reasons.length>0,reasons,unresolvedFunding:unknown.length,staleValuations:stale,missingDepthValuations:missing,pending:true,coverage:'Observed mark triggers; delayed hypothetical all-or-none L2 fills. Intraperiod paths and actual queue fills are unknown. Funding amounts always estimated.'}};
+  }
+  function exportAccount(a){return JSON.stringify({version:VERSION,events:a.events});}
+  function importAccount(json,now){
+    assert(typeof json==='string'&&json.length<=50000000,'Invalid/oversized ledger JSON');const source=JSON.parse(json);safe(source);
+    assert(source.version===VERSION&&Object.keys(source).sort().join(',')==='events,version'&&Array.isArray(source.events)&&source.events.length>0&&source.events.length<250000,'Unsupported ledger schema/version');
+    const a=blank();for(const e of source.events){assert(Object.keys(e).sort().join(',')==='data,seq,time,type'&&e.seq===a.events.length+1&&typeof e.type==='string'&&Number.isSafeInteger(e.time)&&e.time>=a.lastTime,'Invalid ledger event ordering');reduce(a,e);a.events.push(freeze(clone(e)));}
+    assert(now>=a.lastTime,'Imported ledger is from the future');tick(a,now);return a;
+  }
+  return {VERSION,POLICY,createAccount,register,onObservation,onBook,tick,markGap,blockPending,applyFunding,summary,signalId,exportAccount,importAccount,depth,candidateEngine:()=>paperFactory(C,true)};
+});
+
+</script>
+<script>
+/* Transactional device-local research ledger. No account identifiers or network I/O. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.HLForwardStorage=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
+  'use strict';
+  const DB='hl_forward_v6_001',VERSION=1;
+  const clone=x=>JSON.parse(JSON.stringify(x));
+  function open(indexedDB){
+    if(!indexedDB)return Promise.reject(Error('기기 저장소를 사용할 수 없습니다. 모의 관찰을 시작하지 않았습니다.'));
+    return new Promise((resolve,reject)=>{const request=indexedDB.open(DB,VERSION);request.onupgradeneeded=()=>{const db=request.result;db.createObjectStore('state',{keyPath:'id'});db.createObjectStore('scans',{keyPath:'id'});db.createObjectStore('events',{keyPath:'seq'});};request.onsuccess=()=>{const db=request.result;db.onversionchange=()=>db.close();resolve(db);};request.onerror=()=>reject(request.error||Error('기기 저장소 열기 실패'));request.onblocked=()=>reject(Error('다른 탭에서 저장소를 사용하고 있습니다.'));});
+  }
+  function create(indexedDB){
+    let dbPromise;
+    const db=()=>dbPromise||(dbPromise=open(indexedDB));
+    async function load(){const connection=await db();return new Promise((resolve,reject)=>{const tx=connection.transaction(['state','scans','events'],'readonly'),s=tx.objectStore('state').get('account'),scans=tx.objectStore('scans').getAll(),events=tx.objectStore('events').getAll();tx.oncomplete=()=>resolve({revision:s.result?.revision||0,payload:s.result?.payload||null,scans:scans.result||[],events:events.result||[]});tx.onerror=()=>reject(tx.error||Error('모의 원장 읽기 실패'));tx.onabort=()=>reject(tx.error||Error('모의 원장 읽기 취소'));});}
+    async function save(expectedRevision,payload,events,scans=[]){
+      if(!Number.isSafeInteger(expectedRevision)||expectedRevision<0||!Array.isArray(events)||!Array.isArray(scans))throw Error('원장 저장 요청 오류');
+      const copy=clone({payload,events,scans}),connection=await db();
+      return new Promise((resolve,reject)=>{const tx=connection.transaction(['state','events','scans'],'readwrite'),state=tx.objectStore('state'),eventStore=tx.objectStore('events'),scanStore=tx.objectStore('scans');let failure;
+        const fail=message=>{failure=Error(message);tx.abort();};
+        const read=state.get('account');read.onsuccess=()=>{
+          const old=read.result;if((old?.revision||0)!==expectedRevision){fail('다른 탭이 원장을 갱신했습니다. 이 탭의 관찰을 중지합니다.');return;}
+          const priorCount=old?.eventCount||0;
+          if(copy.events.length<priorCount||copy.events.some((e,i)=>e.seq!==i+1)){fail('원장 사건 순서 오류');return;}
+          // Old events are never overwritten. Compare them before committing a projection.
+          const prior=eventStore.getAll();prior.onsuccess=()=>{
+            if(prior.result.length!==priorCount||prior.result.some((e,i)=>JSON.stringify(e)!==JSON.stringify(copy.events[i]))){fail('보존된 사건과 현재 원장이 다릅니다.');return;}
+            for(const e of copy.events.slice(priorCount))eventStore.add(e);
+            for(const scan of copy.scans){
+              if(typeof scan.id!=='string'||!scan.id){fail('탐색 기록 ID 오류');return;}
+              const get=scanStore.get(scan.id);get.onsuccess=()=>{if(get.result){if(JSON.stringify(get.result)!==JSON.stringify(scan))fail('같은 ID의 탐색 기록을 덮어쓸 수 없습니다.');}else scanStore.add(scan);};
+            }
+            state.put({id:'account',revision:expectedRevision+1,eventCount:copy.events.length,payload:copy.payload});
+          };
+        };
+        tx.oncomplete=()=>resolve(expectedRevision+1);tx.onerror=()=>reject(failure||tx.error||Error('모의 원장 저장 실패'));tx.onabort=()=>reject(failure||tx.error||Error('모의 원장 저장 취소'));
+      });
+    }
+    return {load,save};
+  }
+  return {create,DB,VERSION};
+});
+
+</script>
+<script>
+/* Paired research shadows. Each recommendation has independent capital, never a portfolio. */
+(function(root,factory){
+  if(typeof module==='object'&&module.exports)module.exports=factory(require('./core.js'),require('./paper.js'));
+  else root.HLComparison=factory(root.HLCore,root.HLPaper);
+})(typeof globalThis!=='undefined'?globalThis:this,function(C,A){
+  'use strict';
+  const B=A.candidateEngine(),clone=x=>JSON.parse(JSON.stringify(x));
+  const PROTOCOL=Object.freeze({id:'hl-forward-v6-paired-001',mode:'paired_shadow',baseline:{stopAtr:.75,holdHours:8},candidate:{stopAtr:1.5,holdHours:24},capitalPerShadow:200,riskPct:.5,maxLeverage:1,ordersEnabled:false,source:'same selected recommendation; unchanged signal/ranking',entry:'same source entry, quote and registration time; independent quantity and fill eligibility',capitalModel:'independent 200 USDC per recommendation; overlapping shadows are NOT a deployable portfolio',stopFormula:'original EMA anchor and 0.1% buffer retained; ATR is minimum distance'});
+  const engines={baseline:A,candidate:B};
+  function create(now){return {protocol:clone(PROTOCOL),createdAt:now,pairs:[]};}
+  function accounts(state){return state.pairs.flatMap(pair=>Object.keys(engines).filter(k=>pair[k]).map(k=>({pair,key:k,engine:engines[k],account:pair[k]})));}
+  function register(state,selected,scanId,now){
+    const id=A.signalId(selected),old=state.pairs.find(p=>p.id===id);if(old)return old;
+    const source=clone(selected),p=source.plan||source;
+    const pair={id,scanId,coin:p.coin,side:p.side,createdAt:now,source,baseline:null,candidate:null,baselineError:null,candidateError:null};
+    for(const [key,engine] of Object.entries(engines))try{
+      const plan=key==='baseline'?p:C.buildPlan(p.signal,p.book,{...p.settings,stopAtr:1.5,holdHours:24},p.book.receivedAt);
+      if(!plan.valid)throw Error(plan.reasons.join('; '));
+      if(plan.entry!==p.entry)throw Error('paired_entry_mismatch');
+      const account=engine.createAccount({},now);engine.register(account,key==='baseline'?source:{...source,plan,comparisonSourceId:id},now);pair[key]=account;
+    }catch(e){pair[key+'Error']=e.message;}
+    state.pairs.push(pair);return pair;
+  }
+  function activeCoins(state){return [...new Set(accounts(state).flatMap(({account})=>account.signals.filter(s=>['pending','open','partial'].includes(s.status)).map(s=>s.coin)))];}
+  function tick(state,now){for(const x of accounts(state))x.engine.tick(x.account,now);}
+  function markGap(state,reason,now,coin=null){for(const x of accounts(state))x.engine.markGap(x.account,reason,now,coin);}
+  function observe(state,input,now){for(const x of accounts(state))if(x.pair.coin===input.book.coin&&x.account.signals.some(s=>['pending','open','partial'].includes(s.status)))x.engine.onObservation(x.account,input,now);}
+  function applyFunding(state,row,oracle,now){for(const x of accounts(state))if(x.pair.coin===row.coin&&Object.values(x.account.unresolvedFunding).some(f=>f.coin===row.coin&&f.time===Number(row.time)))x.engine.applyFunding(x.account,row,oracle,now);}
+  function exportState(state){return {protocol:clone(PROTOCOL),createdAt:state.createdAt,pairs:state.pairs.map(p=>({...clone({...p,baseline:null,candidate:null}),baseline:p.baseline?A.exportAccount(p.baseline):null,candidate:p.candidate?B.exportAccount(p.candidate):null}))};}
+  function importState(raw,now){
+    if(!raw||JSON.stringify(raw.protocol)!==JSON.stringify(PROTOCOL)||!Number.isSafeInteger(raw.createdAt)||raw.createdAt>now||!Array.isArray(raw.pairs))throw Error('비교 원장 형식·정책 오류');
+    const state={protocol:clone(PROTOCOL),createdAt:raw.createdAt,pairs:[]},seen=new Set();
+    for(const p of raw.pairs){
+      if(typeof p.id!=='string'||seen.has(p.id)||p.id!==A.signalId(p.source)||!Number.isSafeInteger(p.createdAt)||p.createdAt>now)throw Error('비교 추천 ID·시각 오류');
+      seen.add(p.id);const pair={...clone(p),baseline:p.baseline?A.importAccount(p.baseline,now):null,candidate:p.candidate?B.importAccount(p.candidate,now):null};
+      const sourcePlan=pair.source.plan||pair.source;
+      for(const key of Object.keys(engines))if(pair[key]){
+        if(pair[key].signals.length!==1||pair[key].signals[0].createdAt!==p.createdAt||pair[key].signals[0].coin!==p.coin||pair[key].signals[0].side!==p.side)throw Error('비교 추천 원장 불일치');
+        const expected=key==='baseline'?sourcePlan:C.buildPlan(sourcePlan.signal,sourcePlan.book,{...sourcePlan.settings,stopAtr:1.5,holdHours:24},sourcePlan.book.receivedAt);
+        if(JSON.stringify(pair[key].signals[0].plan)!==JSON.stringify(expected))throw Error('비교 계획 원본·규칙 불일치');
+      }
+      state.pairs.push(pair);
+    }
+    return state;
+  }
+  function outcome(pair,key,now){
+    const holdHours=key==='baseline'?8:24,stopAtr=key==='baseline'?.75:1.5,account=pair[key];
+    if(!account)return {status:'plan_invalid',reason:pair[key+'Error'],net:null,netR:null,netStatus:'unavailable',fees:null,funding:null,holdHours,stopAtr};
+    const engine=engines[key],s=engine.summary(account,now),o=s.outcomes[0],signal=account.signals[0],p=account.positions[0];
+    return {status:o.status,reason:o.reason||o.reasons.join('; '),net:o.net,netR:o.netR,netStatus:o.netStatus,fees:o.fees,funding:o.funding,fundingStatus:o.fundingStatus,entry:signal.plan.entry,stop:signal.plan.stop,tp1:signal.plan.tp1,tp2:signal.plan.tp2,qty:p?.qty??signal.executionPlan.qty,holdHours,stopAtr,openedAt:p?.openedAt??null,closedAt:p?.closedAt??null,quality:o.reasons};
+  }
+  function snapshot(state,now){return {protocol:clone(PROTOCOL),mode:PROTOCOL.mode,pairs:state.pairs.map(p=>({id:p.id,scanId:p.scanId,coin:p.coin,side:p.side,createdAt:p.createdAt,baseline:outcome(p,'baseline',now),candidate:outcome(p,'candidate',now)}))};}
+  return {PROTOCOL,create,register,accounts,activeCoins,tick,markGap,observe,applyFunding,exportState,importState,snapshot};
+});
+
+</script>
+<script>
+/* Public data observer for the local paper ledger. No order, key, wallet or signing API. */
+(function(root,factory){
+  if(typeof module==='object'&&module.exports)module.exports=factory(require('./core.js'),require('./paper.js'),require('./storage.js'),require('./comparison.js'));
+  else {const api=factory(root.HLCore,root.HLPaper,root.HLForwardStorage,root.HLComparison);root.HLForward=api;root.HLForwardController=api.createController({fetch:root.fetch.bind(root),indexedDB:root.indexedDB,navigator:root.navigator,document:root.document,eventTarget:root});}
+})(typeof globalThis!=='undefined'?globalThis:this,function(C,P,Storage,Comparison){
+  'use strict';
+  const API='https://api.hyperliquid.xyz/info',HOUR=3600000,clone=x=>JSON.parse(JSON.stringify(x));
+  const PROTOCOL=Object.freeze({id:'hl-forward-v6-A-001',capital:200,riskPct:0.5,maxLeverage:1,maxActive:1,latencyMs:1500,entryWindowMs:30000,maxHoldMs:8*HOUR,pollMs:5000,maxGapMs:20000,trigger:'observed_mark',fill:'observed_L2_VWAP_plus_2bp_AON_limit_entry',feeRate:0.00045,funding:'historical_rate_times_near_boundary_observed_oracle_ESTIMATE',strategy:'v6_six_base_gates_plus_completed_intraday_confirmation_and_manual_stop_guard',ordersEnabled:false});
+  function createController(env={}){
+    const now=env.now||Date.now,schedule=env.setTimeout||setTimeout,unschedule=env.clearTimeout||clearTimeout,store=env.store||Storage.create(env.indexedDB);
+    let account=null,comparison=null,revision=0,scans=[],meta={oracleSamples:[],fundingFetchAt:{},fundingEvidence:[],lastObservedAt:null},readyPromise,running=false,error=null,storageStatus='기기 저장소 확인 전',timer,releaseLock,queue=Promise.resolve(),initialized=false;
+    const listeners=new Set(),budget=[];
+    const active=()=>account?.signals?.filter(s=>['pending','waiting','entry_pending','open','partial'].includes(s.status))||[];
+    const activeCoins=()=>[...new Set([...active().map(s=>s.coin),...(comparison?Comparison.activeCoins(comparison):[])])];
+    const allAccounts=()=>[{engine:P,account},...(comparison?Comparison.accounts(comparison):[])].filter(x=>x.account);
+    function guardPendingEntries(){
+      const pending=allAccounts().filter(x=>x.account.signals.some(s=>s.status==='pending'&&s.plan.signal?.timingExpiresAt!==undefined));
+      if(!pending.length)return;
+      let risk;try{risk=env.getRiskState?env.getRiskState():env.eventTarget?.HLV6RiskController?.getState?.();}catch(_){}
+      const at=now(),known=risk?.available===true&&Array.isArray(risk.blockedSides)&&risk.until&&typeof risk.until==='object';
+      for(const side of ['L','S'])if(!known||risk.blockedSides.includes(side)||risk.until[side]>at)for(const x of pending)x.engine.blockPending(x.account,side,known?'manual_same_side_cooldown':'manual_risk_unavailable',at);
+    }
+    function markAllGaps(reason,time){if(account)P.markGap(account,reason,time);if(comparison)Comparison.markGap(comparison,reason,time);}
+    function notify(){const value=snapshot();for(const f of listeners)try{f(value);}catch(e){}}
+    function serial(fn){const result=queue.then(fn);queue=result.catch(()=>{});return result;}
+    async function persist(extra=[]){
+      try{revision=await store.save(revision,{account:P.exportAccount(account),observer:meta,protocol:PROTOCOL,comparison:Comparison.exportState(comparison)},account.events,extra);storageStatus='이 기기에 저장됨';}
+      catch(e){storageStatus='저장 실패 · 관찰 중지';error=e.message;running=false;if(timer)unschedule(timer);timer=null;if(releaseLock){releaseLock();releaseLock=null;}throw e;}
+    }
+    async function init(){
+      if(readyPromise)return readyPromise;
+      readyPromise=(async()=>{try{
+        const saved=await store.load();revision=saved.revision;scans=saved.scans;
+        if(saved.payload){
+          if(saved.payload.protocol?.id!==PROTOCOL.id)throw Error('다른 모의 정책의 원장입니다. 기존 자료를 보존하고 관찰을 중지합니다.');
+          const raw=JSON.parse(saved.payload.account),last=raw.events?.at(-1)?.time;
+          if(!Number.isSafeInteger(last)||last>now())throw Error('저장 원장의 시각이 현재 시계와 맞지 않습니다.');
+          account=P.importAccount(saved.payload.account,last);meta=saved.payload.observer;
+          comparison=saved.payload.comparison?Comparison.importState(saved.payload.comparison,now()):Comparison.create(now());
+          if(Comparison.activeCoins(comparison).length)Comparison.markGap(comparison,'페이지 재시작으로 연속 관찰 중단',now());
+          if(JSON.stringify(account.events)!==JSON.stringify(saved.events))throw Error('사건 원장과 저장된 계좌가 일치하지 않습니다.');
+          if(active().length)P.markGap(account,'페이지 재시작으로 연속 관찰 중단',now());
+          P.tick(account,now());
+        }else {account=P.createAccount({capital:200,riskPct:0.5,maxLeverage:1,takerFee:0.00045,slippageBps:2},now());comparison=Comparison.create(now());}
+        if(!meta||!Array.isArray(meta.oracleSamples)||!meta.fundingFetchAt)throw Error('관찰 메타데이터 형식 오류');
+        await persist();initialized=true;
+      }catch(e){error=e.message;storageStatus='저장소 확인 실패 · 원자료 보존';initialized=false;}notify();})();return readyPromise;
+    }
+    async function request(body){
+      if(!['metaAndAssetCtxs','l2Book','fundingHistory'].includes(body.type))throw Error('공개 관찰 API 외 요청 금지');
+      const weight=body.type==='l2Book'?2:20,t=now();while(budget.length&&t-budget[0].time>=60050)budget.shift();
+      if(budget.reduce((s,x)=>s+x.weight,0)+weight>350)throw Error('모의 관찰 API 예산 대기');budget.push({time:t,weight});
+      const abort=new AbortController(),timeout=schedule(()=>abort.abort(),4000);
+      try{const response=await env.fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',cache:'no-store',body:JSON.stringify(body),signal:abort.signal});if(!response.ok)throw Error('공개 시세 HTTP '+response.status);return await response.json();}finally{unschedule(timeout);}
+    }
+    function rememberOracle(coin,price,time){
+      const floor=Math.floor(time/HOUR)*HOUR,upcoming=Math.ceil(time/HOUR)*HOUR;
+      for(const hour of new Set([floor,upcoming]))if(Math.abs(hour-time)<=5000&&price>0&&Number.isFinite(price)){
+        const key=coin+'|'+hour,old=meta.oracleSamples.find(s=>s.key===key);
+        const sample={key,coin,hour,price,time,kind:'near_boundary_observation'};
+        if(!old||Math.abs(time-hour)<Math.abs(old.time-hour)){
+          // Once funding is recorded, evidence is immutable just like its estimated cashflow.
+          if(!allAccounts().some(x=>Object.values(x.account.fundingRows||{}).some(r=>r.coin===coin&&r.time===hour))){
+            if(!old)meta.oracleSamples.push(sample);else Object.assign(old,sample);
+          }
+        }
+      }
+      // Keep the evidence for every historical settlement, including closed positions.
+    }
+    async function funding(){
+      const pending=allAccounts().flatMap(x=>Object.values(x.account.unresolvedFunding||{})),coins=[...new Set(pending.map(x=>x.coin))];
+      for(const coin of coins){
+        if(now()-(meta.fundingFetchAt[coin]||0)<30000)continue;
+        meta.fundingFetchAt[coin]=now();
+        const first=Math.min(...pending.filter(x=>x.coin===coin).map(x=>x.time));
+        const rows=await request({type:'fundingHistory',coin,startTime:first-5000,endTime:now()});
+        if(!Array.isArray(rows))throw Error('확정 펀딩률 응답 오류');
+        for(const row of rows){
+          const rawTime=Number(row.time),time=Math.round(rawTime/HOUR)*HOUR,oracle=meta.oracleSamples.find(x=>x.coin===coin&&x.hour===time);
+          if(!Number.isSafeInteger(rawTime)||Math.abs(rawTime-time)>5000||time>now())continue;
+          const evidence={coin,time,rawTime,row:clone(row),receivedAt:now()};
+          if(!meta.fundingEvidence.some(x=>x.coin===coin&&x.time===time))meta.fundingEvidence.push(evidence);
+          const payment={...row,coin,time,historyRawTime:rawTime,observedAt:evidence.receivedAt};
+          P.applyFunding(account,payment,oracle,now());Comparison.applyFunding(comparison,payment,oracle,now());
+        }
+      }
+    }
+    async function poll(){
+      if(!running)return;
+      if(env.document?.hidden){await pause('화면이 숨겨져 관찰 중단');return;}
+      try{
+        guardPendingEntries();P.tick(account,now());Comparison.tick(comparison,now());const coins=activeCoins();
+        if(coins.length){
+          // One shared context response and one book per unique coin; both shadows consume identical samples.
+          const [rawContext,rawBooks]=await Promise.all([request({type:'metaAndAssetCtxs'}).then(raw=>({raw,receivedAt:now()})),Promise.all(coins.map(async coin=>({coin,raw:await request({type:'l2Book',coin}),receivedAt:now()})))]);
+          if(!running||env.document?.hidden)return;
+          const [market,ctx]=rawContext.raw;
+          for(const rawBook of rawBooks){
+            const coin=rawBook.coin,book=C.normalizeBook(rawBook.raw,rawBook.receivedAt),index=market.universe.findIndex(u=>u.name===coin),context=ctx[index];
+            if(index<0||market.universe[index].isDelisted||!context)throw Error('활성 종목의 최신 상장·시세 정보 없음: '+coin);
+            const markPx=Number(context.markPx),oraclePx=Number(context.oraclePx);
+            if(!(markPx>0&&oraclePx>0&&Number.isFinite(markPx)&&Number.isFinite(oraclePx))||now()-rawContext.receivedAt>2500)throw Error('관찰 mark/oracle 가격 누락 또는 지연');
+            rememberOracle(coin,oraclePx,rawContext.receivedAt);
+            const input={book,markPx,oraclePx,contextReceivedAt:rawContext.receivedAt},time=now();
+            guardPendingEntries();P.onObservation(account,input,time);Comparison.observe(comparison,input,time);meta.lastObservedAt=time;
+          }
+        }
+        await funding();await persist();error=null;
+      }catch(e){
+        error=e.message;
+        if(running){markAllGaps('시세·펀딩 조회 실패: '+e.message,now());try{await persist();}catch(ignored){}}
+      }
+      notify();
+      if(running)timer=schedule(()=>serial(poll),PROTOCOL.pollMs);
+    }
+    async function start(){
+      await init();if(!initialized||error&&storageStatus.includes('실패')){notify();return false;}if(running)return true;
+      if(env.document?.hidden){error='이 화면을 연 상태에서 관찰을 시작하세요.';notify();return false;}
+      if(env.navigator?.locks?.request){
+        const acquired=await new Promise(resolve=>{
+          env.navigator.locks.request('hl-forward-v6-owner',{ifAvailable:true},lock=>{
+            if(!lock){resolve(false);return;}
+            return new Promise(done=>{releaseLock=done;resolve(true);});
+          }).catch(e=>{error=e.message;resolve(false);});
+        });
+        if(!acquired){error=error||'다른 탭에서 모의 관찰 중입니다. 한 탭만 사용하세요.';notify();return false;}
+      }
+      // A paused/reloaded controller never retroactively replays missed quotes.
+      running=true;error=null;notify();await serial(poll);return running;
+    }
+    async function pause(reason='사용자가 모의 관찰 중지'){
+      running=false;if(timer)unschedule(timer);timer=null;if(releaseLock){releaseLock();releaseLock=null;}
+      if(account){markAllGaps(reason,now());try{await persist();}catch(e){}}notify();
+    }
+    async function attachScan(record){
+      await init();return serial(async()=>{
+        if(!initialized)throw Error(error||'모의 기록 저장소를 사용할 수 없습니다.');
+        const original=clone(record);if(typeof original.id!=='string'||!original.finishedAt)throw Error('완료된 탐색 기록만 저장할 수 있습니다.');
+        if(scans.some(x=>x.id===original.id))return;
+        let episode=null,reason=original.selected?(running?'registered':'observer_paused'):'no_selection';
+        let pair=null;
+        if(original.selected&&running){const at=now();episode=P.register(account,original.selected,at);pair=Comparison.register(comparison,original.selected,original.id,at);guardPendingEntries();reason=episode.status;}
+        const row={id:original.id,record:original,paper:{recordedAt:now(),episodeId:episode?.id||null,status:reason},comparison:{pairId:pair?.id||null,status:pair?'registered':reason}};
+        await persist([row]);scans.push(row);notify();
+        // Polling is serialized with recommendation registration and persistence.
+        if(running&&!timer)timer=schedule(()=>serial(poll),0);
+        return row;
+      });
+    }
+    function snapshot(){
+      const s=account?P.summary(account,now()):{},positions=account?.positions||[],signals=account?.signals||[];
+      const episodes=signals.map(x=>{
+        const p=positions.find(p=>p.signalId===x.id),outcome=s.outcomes?.find(p=>p.signalId===x.id),exits=account.fills.filter(f=>f.positionId===p?.id&&f.type==='exit'),exitQty=exits.reduce((sum,f)=>sum+f.qty,0);
+        return {id:x.id,symbol:x.coin,coin:x.coin,side:x.side,status:outcome?.status||x.status,reason:x.reason||outcome?.reasons?.join('; ')||'',createdAt:x.createdAt,net:outcome?.net??null,netR:outcome?.netR??null,netStatus:outcome?.provisional||outcome?.fundingEstimated?'provisional':'observed',fees:p?.fees??null,funding:p?.funding??null,fundingStatus:outcome?.fundingEstimated?'실제 지급률·금액 추정':outcome?.provisional?'미확정':'시간 경계 없음',openedAt:p?.openedAt||null,closedAt:p?.closedAt||null,plannedQty:x.executionPlan.qty,filledQty:p?.qty??0,remaining:p?.remaining??0,entryPx:p?.entryPx??null,exitPx:exitQty?exits.reduce((sum,f)=>sum+f.qty*f.price,0)/exitQty:null,exitReason:exits.at(-1)?.reason??null,planEntry:x.plan.entry,stop:x.plan.stop,tp1:x.plan.tp1,tp2:x.plan.tp2};
+      });
+      for(const row of scans)if(row.record.selected&&!row.paper.episodeId)episodes.push({id:row.id,symbol:row.record.selected.plan.coin,side:row.record.selected.plan.side,status:row.paper.status,reason:'관찰 시작 전에 탐색한 추천 · 소급 체결 없음',net:null,fees:null,funding:null});
+      const hasPathIssue=s.quality?.reasons?.some(r=>!['funding_estimated','funding_unknown'].includes(r));
+      return {ready:initialized,running,status:running?'running':initialized?'paused':'idle',error,storageStatus,protocol:PROTOCOL,initialCapital:200,equity:s.equity??null,cash:account?.cash??null,realizedNet:s.realized??null,unrealizedNet:s.unrealized??null,knownNet:s.knownNet??s.net??null,netStatus:!account?'not_started':s.fundingUnknown?'unresolved':hasPathIssue?'gap':s.netStatus==='observed_paper'?'observed':s.netStatus==='funding_unknown'?'unresolved':s.netStatus||'unresolved',fees:s.fees??null,funding:s.funding??null,fundingUncertain:s.fundingUnknown||0,fundingEstimatedCount:Object.values(account?.fundingRows||{}).length,fundingUnknown:s.fundingUnknown||0,gapCount:account?.events?.filter(e=>e.type==='observation_gap').length||0,verifiedClosedCount:s.closedConfirmed||0,provisionalClosedCount:s.closedProvisional||0,scansCount:scans.length,episodeCount:episodes.length,episodes,updatedAt:now(),quality:s.quality||{},comparison:comparison?Comparison.snapshot(comparison,now()):{mode:'paired_shadow',protocol:Comparison.PROTOCOL,pairs:[]}};
+    }
+    async function exportData(){await init();await queue;return {schema:'hl-forward-export-v1',exportedAt:now(),protocol:PROTOCOL,account:account?JSON.parse(P.exportAccount(account)):null,observer:clone(meta),scans:clone(scans),comparison:comparison?Comparison.exportState(comparison):null,storageStatus,error};}
+    function subscribe(callback){listeners.add(callback);callback(snapshot());return ()=>listeners.delete(callback);}
+    function requestPause(reason){running=false;if(timer)unschedule(timer);timer=null;return serial(()=>pause(reason));}
+    env.document?.addEventListener('visibilitychange',()=>{if(env.document.hidden)requestPause('화면 숨김·휴대폰 잠금으로 관찰 중단');});
+    env.eventTarget?.addEventListener('pagehide',()=>{running=false;if(account)markAllGaps('페이지 종료로 관찰 중단',now());persist().catch(()=>{});});
+    return {start,pause:()=>requestPause('사용자가 모의 관찰 중지'),attachScan,exportData,snapshot,subscribe,init};
+  }
+  return {createController,PROTOCOL};
+});
+
+</script>
+<script>
+/* Mobile screening snapshots. Public info API only; no trading, signing or wallet code. */
+(() => {
+  'use strict';
+  const C=window.HLCore,S=window.HLSelection,T=window.HLTiming,Cache=window.HLCandleCache,$=id=>document.getElementById(id);
+  const VERSION='hl-mobile-v6.0.0',STORE='hl_mobile_v6_history',DEMO=new URLSearchParams(location.search).get('demo');
+  const API='https://api.hyperliquid.xyz/info',ALLOWED=new Set(['metaAndAssetCtxs','candleSnapshot','l2Book']);
+  const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const clock=t=>new Date(t).toLocaleTimeString('ko-KR',{hour12:false});
+  const utc=t=>new Date(t).toISOString().replace('T',' ').replace('.000Z',' UTC');
+  const riskState=()=>window.HLV6RiskController?.getState?.()||{available:false,blockedSides:['L','S'],until:{L:null,S:null},reasons:['손절 기록 상태를 확인하지 못했습니다.']};
+  const pct=x=>Number.isFinite(x)?`${x>=0?'+':''}${(x*100).toFixed(2)}%`:'판단불가';
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  let busy=false,serial=0,controller=null,history=[],recoveryRaw=null,storageFault=false,displayed=null,displaySignature='',btcContext=null;
+  const budget=[];
+  let persistentStore;
+  try{if(window.indexedDB)persistentStore=Cache.createIndexedDBStore(window.indexedDB);}catch(e){}
+  const candleData=Cache.create({store:persistentStore,now:()=>Date.now(),fetchRows:(coin,interval,startTime,endTime,ctx)=>post({type:'candleSnapshot',req:{coin,interval,startTime,endTime}},typeof ctx==='object'?ctx.token:ctx,{reserved:typeof ctx==='object'&&ctx.reserved===true})});
+  let slot=Promise.resolve();
+  function settings(){
+    const s={...C.DEFAULTS,capital:200,riskPct:.5,minVolume:+$('minVolumeM').value*1e6,universeLimit:+$('universeLimit').value};
+    if(!Number.isFinite(s.capital)||s.capital<10||s.capital>1e6||!Number.isFinite(s.riskPct)||s.riskPct<.05||s.riskPct>5||!Number.isFinite(s.minVolume)||s.minVolume<0||s.minVolume>1e12||![0,20,50].includes(s.universeLimit))throw Error('탐색 범위·자금 설정을 확인하세요.');
+    return s;
+  }
+  function check(token){if(token!==serial||controller?.signal.aborted)throw Error('탐색을 중단했습니다.');}
+  // Conservative rolling weight budget (headroom for other public requests on this IP).
+  async function reserve(weight,token){
+    if(weight>650)throw Error('최종 확인 대상이 너무 많습니다. 탐색 범위를 줄여 다시 시도하세요.');
+    const task=slot.then(async()=>{
+      while(true){check(token);const now=Date.now();while(budget.length&&now-budget[0].at>=60050)budget.shift();
+        if(budget.reduce((a,b)=>a+b.weight,0)+weight<=650){budget.push({at:now,weight});return;}
+        $('status').textContent='공개 API 제한을 지키며 잠시 기다리는 중…';await wait(500);
+      }
+    });slot=task.catch(()=>{});return task;
+  }
+  async function post(body,token,{reserved=false,timeoutMs=9000,attempts=3}={}){
+    if(DEMO)throw Error('데모는 네트워크를 사용하지 않습니다.');
+    if(!ALLOWED.has(body.type))throw Error('허용하지 않은 API');
+    let last;
+    for(let i=0;i<attempts;i++){
+      let weight=body.type==='l2Book'?2:20;
+      if(body.type==='candleSnapshot'){
+        const ms=C.intervals[body.req.interval],expected=Math.min(5000,Math.ceil((body.req.endTime-body.req.startTime)/ms)+2);
+        weight+=Math.max(1,Math.ceil(expected/60));
+      }
+      if(!reserved||i>0)await reserve(weight,token);check(token);
+      const timeout=new AbortController(),abort=()=>timeout.abort(),timer=setTimeout(abort,timeoutMs),parent=controller;
+      parent.signal.addEventListener('abort',abort,{once:true});
+      try{
+        const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',cache:'no-store',body:JSON.stringify(body),signal:timeout.signal});
+        check(token);if(!r.ok)throw Error('시세 API HTTP '+r.status);const value=await r.json();check(token);return value;
+      }catch(e){check(token);last=e;}finally{clearTimeout(timer);parent.signal.removeEventListener('abort',abort);}
+      if(i+1<attempts)await wait(1000*(i+1));
+    }
+    throw last;
+  }
+  async function candles(coin,iv,asOf,token){
+    check(token);const rows=await candleData.get(coin,iv,asOf,token);check(token);return rows;
+  }
+  async function writeHistory(record){
+    // Notify the append-only forward ledger even if the separate scan-history store fails.
+    // Older offline adapters have neither EventTarget nor CustomEvent.
+    if(typeof window.dispatchEvent==='function'&&typeof window.CustomEvent==='function')window.dispatchEvent(new window.CustomEvent('hl:scan-completed',{detail:record}));
+    history.push(record);$('historyCount').textContent=`탐색 ${history.length}회 기록 · 마지막 ${clock(record.finishedAt)}`;
+    if(DEMO||storageFault)return;
+    const persist=()=>{try{
+      // Merge other-tab append-only records instead of overwriting their newer observations.
+      const raw=localStorage.getItem(STORE),saved=raw?JSON.parse(raw):[];
+      if(!Array.isArray(saved))throw Error('저장 형식 오류');
+      const map=new Map([...saved,...history].map(r=>[r.id,r]));history=Array.from(map.values()).sort((a,b)=>a.startedAt-b.startedAt);
+      localStorage.setItem(STORE,JSON.stringify(history));$('historyCount').textContent=`탐색 ${history.length}회 기록 · 마지막 ${clock(record.finishedAt)}`;
+    }catch(e){storageFault=true;$('error').textContent='기록 저장 실패. 화면의 조회 결과는 볼 수 있지만 기록 JSON을 먼저 저장하세요.';}};
+    try{if(typeof navigator!=='undefined'&&navigator.locks?.request)await navigator.locks.request(STORE,persist);else persist();}
+    catch(e){storageFault=true;$('error').textContent='브라우저의 기록 잠금을 사용할 수 없습니다. 기록 JSON을 저장하세요.';}
+  }
+  function btcTrend(context,at=Date.now()){
+    const d=context?.btcDaily;
+    if(!d||![d.close,d.ema50].every(x=>typeof x==='number'&&Number.isFinite(x)&&x>0)||!Number.isSafeInteger(d.closedAt)||d.closedAt>=at)return {direction:'unknown',stale:false,daily:d};
+    return {direction:d.close>d.ema50?'up':d.close<d.ema50?'down':'equal',stale:d.closedAt!==Math.floor(at/86400000)*86400000-1,daily:d};
+  }
+  function renderBtcTrend(context){
+    const node=$('btcTrend'),detail=$('btcTrendDetail');if(!node||!detail)return;
+    const {direction,stale,daily:d}=btcTrend(context);
+    node.textContent=direction==='unknown'?'BTC 추세 확인 전':`BTC ${direction==='up'?'상승 추세 · 일봉 종가 > EMA50':direction==='down'?'하락 추세 · 일봉 종가 < EMA50':'일봉 종가 = EMA50 · 중립'}${stale?' · 이전 일봉 자료':''}`;
+    node.className=direction==='up'?'trend-up':direction==='down'?'trend-down':'muted';
+    detail.textContent=direction==='unknown'?'탐색하면 마지막 완료 일봉을 확인합니다.':`종가 ${d.close.toLocaleString('en-US',{maximumFractionDigits:2})} / EMA50 ${d.ema50.toLocaleString('en-US',{maximumFractionDigits:2})} · 마감 ${utc(d.closedAt+1)}${stale?' · 새 완료 일봉 재조회 필요':''}`;
+    const intraday=$('btcIntraday'),m=context?.intraday?.btc;
+    if(intraday)intraday.textContent=m?.status==='known'?`BTC 장중 · 최근 5분 ${pct(m.r5)} / 30분 ${pct(m.r30)} · 완료 1분봉 ${clock(m.closedAt+1)}${m.closedAt!==Math.floor(Date.now()/60000)*60000-1?' · 이전 자료, 재탐색 필요':''}`:'BTC 장중 · 최신 완료 1분봉 확인 전';
+  }
+  function trendWarning(side,context,at){
+    const t=btcTrend(context,at);
+    if(t.direction==='unknown'||t.stale)return '<p class="trend-warning">BTC 최신 완료 일봉을 확인하지 못해 역방향 여부를 판단할 수 없습니다.</p>';
+    if(side==='L'&&t.direction==='down'||side==='S'&&t.direction==='up')return `<p class="trend-warning">주의: BTC ${t.direction==='down'?'하락':'상승'} 추세 중 ${side==='L'?'롱':'숏'} · BTC 추세와 반대 방향의 추천입니다.</p>`;
+    return '';
+  }
+  function empty(title,detail){displayed=null;displaySignature='';$('result').innerHTML=`<div class="card empty"><h2>${esc(title)}</h2><p class="muted">${esc(detail)}</p></div>`;}
+  function renderPick(candidate,record){
+    const p=candidate.plan,s=p.signal,d=p.side==='L'?1:-1,f=x=>C.priceString(x,p.szDecimals);
+    const readiness=candidate.selection.ready?'진입 구간 도달 · 현재 호가 재확인':'진입가 도달 대기';
+    const dataTimes=s.closedTimes?`<details><summary>데이터 시각</summary><dl class="facts">${['1d','4h','1h','15m'].map(iv=>`<div><dt>${iv} 완료 시각</dt><dd>${esc(utc(s.closedTimes[iv]+1))}</dd></div>`).join('')}<div><dt>펀딩 조회</dt><dd>${esc(utc(s.fundingObservedAt))}</dd></div></dl></details>`:'';
+    const warning=trendWarning(p.side,record.marketContext,record.asOf??s.asOf),e=candidate.timing?.evidence;
+    const timing=`<section class="timing-panel"><b>단기 방향·추세 재개 확인</b><p>BTC 5분 ${pct(e?.btc?.r5)} · 30분 ${pct(e?.btc?.r30)}<br>${esc(p.coin)} 5분 ${pct(e?.coin?.r5)} · 30분 ${pct(e?.coin?.r30)}</p><p>완료 15분봉이 이전 봉 ${d===1?'고가를 넘음':'저가를 밑돎'} · 같은 방향 재진입 유보 없음</p><small>조건 일치 후보 · 승률은 아직 추정하지 않습니다.</small></section>`;
+    displayed={candidate,record,shownAt:Date.now()};
+    $('result').innerHTML=`<article class="card" id="pick"><div class="top"><span class="muted">이번 탐색의 1순위 · v6</span><span class="tag ${d===1?'long':'short'}">${d===1?'롱':'숏'}</span></div><h2 class="coin">${esc(p.coin)}</h2>${warning}${timing}<p class="state" id="pickState">${readiness}</p><dl class="prices" id="actionPrices"><div><dt>진입 기준</dt><dd>${f(p.entry)}</dd></div><div class="stop"><dt>손절</dt><dd>${f(p.stop)}</dd></div><div class="profit"><dt>1차 익절 · 절반</dt><dd>${f(p.tp1)}</dd></div></dl><p class="secondary-price" id="secondaryPrice">2차 익절 · 나머지 ${f(p.tp2)}</p><p class="risk-summary">모의 계획 손절 시 −${p.estimatedLoss.toFixed(3)} USDC · 가격 손절 폭 ${(Math.abs(p.stop-p.entry)/p.entry*100).toFixed(2)}%</p><p class="muted">조회 당시 매수 호가 ${f(p.book.bids[0].px)} / 매도 호가 ${f(p.book.asks[0].px)}</p><p class="reason">완료봉 6개 조건 + 단기 방향·추세 재개 확인<br>진입가 근처 · 스프레드 ${candidate.selection.spreadBps.toFixed(1)}bp</p><p class="timestamp">호가 ${esc(clock(p.book.time))} · 완료봉 기준 ${esc(clock(s.asOf))}<br>상장 ${record.listedCount??record.scopeCount}개 중 ${record.scopeCount}개 분석 · 최종 적합 ${record.validCount}개${record.errors.length?' · 자료 오류 '+record.errors.length+'개':''}</p><p id="freshness"></p>${dataTimes}<details><summary>수량·위험 계산</summary><dl class="facts"><div><dt>모의 기준 자금</dt><dd>${p.settings.capital} USDC</dd></div><div><dt>수량 (1차 / 2차)</dt><dd>${p.qty} (${p.half} / ${p.rest})</dd></div><div><dt>비용 포함 예상 손절</dt><dd>−${p.estimatedLoss.toFixed(3)} USDC</dd></div><div><dt>두 익절 완료 시 계산 손익</dt><dd>${p.netAtTargets.toFixed(3)} USDC</dd></div></dl><p class="muted">가격 단위·수수료·슬리피지·예상 펀딩을 반영한 계획입니다. 갭이나 장기 보유 비용으로 실제 손실이 더 커질 수 있습니다.</p></details></article>`;
+    updateAge();
+  }
+  function updateAge(){
+    renderBtcTrend(btcContext);
+    if(!displayed)return;
+    const p=displayed.candidate.plan,now=Date.now(),age=Math.max(0,Math.floor((now-p.book.receivedAt)/1000)),newBar=p.signal.closedTimes&&!C.signalIsCurrent(p.signal,now),newMinute=displayed.candidate.timing?.evidence?.coin?.closedAt!==Math.floor(now/60000)*60000-1,risk=riskState(),blocked=!risk.available||risk.blockedSides?.includes(p.side),expired=age>=30||newBar||newMinute||blocked;
+    const signature=age+'|'+expired+'|'+newBar+'|'+newMinute+'|'+blocked;if(signature===displaySignature)return;displaySignature=signature;
+    if($('freshness'))$('freshness').textContent=blocked?'같은 방향 손절 기록 또는 기록 오류로 재진입 보류':newBar||newMinute?'새 봉이 마감되어 재탐색 필요':expired?'가격 조회 후 30초가 지났습니다. 다시 탐색하세요.':`조회 당시 계획 · ${age}초 경과 · 가격이 달라지면 재탐색`;
+    if($('pickState')&&expired)$('pickState').textContent=newBar?'새 봉이 마감되어 재탐색 필요':'조회 결과 만료 · 다시 탐색하세요';
+    if($('pick'))$('pick').className='card'+(expired?' expired':'');
+    if(expired){if($('actionPrices'))$('actionPrices').innerHTML='<div><dt>진입·손절·익절</dt><dd class="muted">재탐색 필요</dd></div>';if($('secondaryPrice'))$('secondaryPrice').textContent='만료된 계획의 가격 표시를 중단했습니다.';}
+  }
+  function enoughDepth(plan){
+    const b=plan.book,q=plan.qty;
+    return b.bids.reduce((s,l)=>s+l.sz,0)>=q&&b.asks.reduce((s,l)=>s+l.sz,0)>=q;
+  }
+  function marketScope(snapshot,config){
+    const [meta,ctx]=snapshot;
+    const listed=meta.universe.map((u,i)=>({...u,funding:+ctx[i]?.funding,volume24h:+ctx[i]?.dayNtlVlm})).filter(u=>!u.isDelisted);
+    let universe=listed.filter(u=>Number.isFinite(u.volume24h)&&u.volume24h>=config.minVolume).sort((a,b)=>b.volume24h-a.volume24h||a.name.localeCompare(b.name));
+    const eligibleCount=universe.length;if(config.universeLimit)universe=universe.slice(0,config.universeLimit);
+    return {listedCount:listed.length,volumeExcludedCount:listed.length-eligibleCount,eligibleCount,scopeCount:universe.length,limitedCount:eligibleCount-universe.length,universe,identity:JSON.stringify(universe.map(u=>u.name).sort())};
+  }
+  async function scan(){
+    if(busy){serial++;controller.abort();return;}
+    let config;try{config=settings();}catch(e){$('error').textContent=e.message;return;}
+    if(DEMO){demo(config);return;}
+    busy=true;const token=++serial;controller=new AbortController();$('scan').textContent='탐색 중 · 중지';$('error').textContent='';$('progress').style.width='0';empty('롱·숏 후보를 비교하고 있습니다.','완료봉을 확인한 뒤 최신 호가로 1개를 고릅니다.');
+    const cacheBefore={...candleData.stats},startedAt=Date.now();
+    const record={id:VERSION+'|'+startedAt+'|'+Math.random().toString(36).slice(2),version:VERSION,policy:S.POLICY,startedAt,asOf:startedAt,settings:config,scopeCount:0,rows:[],errors:[],selected:null,finishedAt:null,status:'running',screeningPasses:[]};
+    const maxPasses=3;
+    function rescreen(pass,reason){
+      pass.finishedAt=Date.now();pass.outcome='rescreen';pass.restartReason=reason;
+      record.selected=null;record.candidates=[];record.excluded=[];record.validCount=0;
+      if(pass.number>=maxPasses){
+        record.status='refresh_required';pass.outcome='refresh_required';
+        empty('시세 갱신 대기','탐색 중 완료봉이나 적격 종목이 계속 바뀌어 최신 기준을 확정하지 못했습니다. 다시 탐색하세요.');return false;
+      }
+      $('status').textContent='완료봉·적격 종목이 갱신되어 전체 조건을 다시 확인하는 중…';return true;
+    }
+    try{
+      let snapshot=await post({type:'metaAndAssetCtxs'},token),snapshotAt=Date.now();
+      passes: for(let passNumber=1;passNumber<=maxPasses;passNumber++){
+        check(token);
+        // The cutoff is established after metadata receipt, never before a potentially slow request.
+        const asOf=Date.now(),scope=marketScope(snapshot,config);
+        const pass={number:passNumber,asOf,marketObservedAt:snapshotAt,listedCount:scope.listedCount,volumeExcludedCount:scope.volumeExcludedCount,eligibleCount:scope.eligibleCount,scopeCount:scope.scopeCount,limitedCount:scope.limitedCount,symbols:scope.universe.map(u=>u.name),rows:[],errors:[],candidates:[],excluded:[],outcome:'screening'};
+        record.screeningPasses.push(pass);
+        Object.assign(record,{asOf,listedCount:pass.listedCount,volumeExcludedCount:pass.volumeExcludedCount,eligibleCount:pass.eligibleCount,scopeCount:pass.scopeCount,limitedCount:pass.limitedCount,rows:pass.rows,errors:pass.errors,candidates:pass.candidates,excluded:pass.excluded,selected:null,validCount:0});
+        $('progress').style.width='0';
+        const universe=scope.universe;
+        if(!universe.length){record.status='no_eligible';pass.outcome=record.status;pass.finishedAt=Date.now();empty('진입 대기','설정한 범위에 거래대금 기준을 충족한 종목이 없습니다.');return;}
+        const btc=await candles('BTC','1d',asOf,token),btc14=btc.at(-1).c/btc.at(-15).c-1,queue=universe.slice(),screened=[],frameMap=new Map();let done=0;
+        const btcCloses=btc.map(k=>k.c),btc20=C.emaLast(btcCloses,20),btc50=C.emaLast(btcCloses,50),btcClose=btcCloses.at(-1);
+        pass.marketContext={asOf,btcDaily:{closedAt:btc.at(-1).T,close:btcClose,ema20:btc20,ema50:btc50,atr14:C.atr(btc),return14d:btc14,closeVsEma50:btcClose>btc50?'up':btcClose<btc50?'down':'equal',regime:btcClose>btc50&&btc20>btc50?'up':btcClose<btc50&&btc20<btc50?'down':'mixed'}};
+        record.marketContext=pass.marketContext; // Descriptive evidence only; never an additional gate.
+        btcContext=record.marketContext;renderBtcTrend(btcContext);
+        async function worker(){
+          while(queue.length){check(token);const u=queue.shift();
+            try{
+              const frames={'1d':u.name==='BTC'?btc:await candles(u.name,'1d',asOf,token)};
+              const dc=frames['1d'].map(k=>k.c),e20=C.emaLast(dc,20),e50=C.emaLast(dc,50),side=dc.at(-1)>e50&&e20>e50?'L':dc.at(-1)<e50&&e20<e50?'S':null;
+              let stage=!side?'daily_mixed':side==='L'&&dc.at(-1)/dc.at(-15)-1-btc14<=0?'relative_strength':null;
+              if(!stage){
+                frames['1h']=await candles(u.name,'1h',asOf,token);const oc=frames['1h'].map(k=>k.c),o20=C.emaLast(oc,20),o50=C.emaLast(oc,50);
+                if(side==='L'?!(o20>o50&&oc.at(-1)>o50):!(o20<o50&&oc.at(-1)<o50))stage='hourly_mixed';
+              }
+              if(!stage){
+                frames['15m']=await candles(u.name,'15m',asOf,token);
+                const qc=frames['15m'].map(k=>k.c),q20=C.emaLast(qc,20),q50=C.emaLast(qc,50);
+                if(side==='L'?q20<=q50:q20>=q50)pass.rows.push({coin:u.name,stage:'quarter_mixed',side,ema20:q20,ema50:q50});
+                else{
+                  frames['4h']=await candles(u.name,'4h',asOf,token);
+                  const signal=C.evaluate({...u,funding:Number.isFinite(u.funding)?u.funding:0},frames,btc,asOf);pass.rows.push({coin:u.name,stage:'evaluated',signal,volume24h:u.volume24h,fundingFinalCheckPending:true});
+                  if(signal&&signal.criteria.filter(k=>k.name!=='현재 펀딩').every(k=>k.pass)){screened.push({signal,volume24h:u.volume24h});frameMap.set(u.name,frames);}
+                }
+              }else pass.rows.push({coin:u.name,stage,side});
+            }catch(e){check(token);pass.errors.push({coin:u.name,error:e.message});pass.rows.push({coin:u.name,stage:'data_error'});}
+            done++;$('progress').style.width=(done/universe.length*85)+'%';$('status').textContent=`상장 ${pass.listedCount}개 중 ${done}/${universe.length}개 확인 · 추세 조건 통과 ${screened.length}개`;
+          }
+        }
+        await Promise.all([worker(),worker()]);check(token);
+        if(!T)throw Error('단기 방향 확인 모듈을 불러오지 못했습니다.');
+        // A minute boundary refreshes only this final stage, never the whole universe.
+        for(let round=1;round<=3;round++){
+          check(token);const confirmed=screened.filter(c=>T.confirmation(frameMap.get(c.signal.coin)?.['15m']||[],c.signal.side,Date.now()).pass);
+          const minuteCoins=[...new Set(['BTC',...confirmed.map(c=>c.signal.coin)])];
+          // Reserve the final batch before fixing its common minute cutoff.
+          await reserve(24*minuteCoins.length+20+2*screened.length,token);
+          const timingAt=Date.now(),minuteRows=new Map();
+          $('status').textContent='BTC·후보의 최근 5분·30분 방향과 추세 재개를 확인하는 중…';
+          await Promise.all(minuteCoins.map(async coin=>{
+            try{minuteRows.set(coin,await candleData.get(coin,'1m',timingAt,{token,reserved:true}));}
+            catch(e){check(token);minuteRows.set(coin,[]);pass.errors.push({coin,stage:'intraday',error:e.message});}
+          }));
+          const btcMomentum=T.momentum(minuteRows.get('BTC')||[],timingAt);
+          pass.marketContext.intraday={asOf:timingAt,btc:btcMomentum};btcContext=pass.marketContext;renderBtcTrend(btcContext);
+          const freshSnapshot=await post({type:'metaAndAssetCtxs'},token,{reserved:true,attempts:1}),fundingAt=Date.now(),freshScope=marketScope(freshSnapshot,config);
+          pass.validationObservedAt=fundingAt;pass.validationSymbols=freshScope.universe.map(u=>u.name);
+          const validationAt=Date.now();
+          if(!C.sameCompletedWindow(asOf,validationAt)||scope.identity!==freshScope.identity){
+            const reason=!C.sameCompletedWindow(asOf,validationAt)?'completed_window_changed':'eligible_membership_changed';
+            if(!rescreen(pass,reason))return;snapshot=freshSnapshot;snapshotAt=fundingAt;continue passes;
+          }
+          pass.validationCounts=Object.fromEntries(['listedCount','volumeExcludedCount','eligibleCount','scopeCount','limitedCount'].map(k=>[k,freshScope[k]]));
+          Object.assign(record,pass.validationCounts);
+          if(!screened.length){record.status=pass.errors.length?'partial_no_match':'no_match';pass.outcome=record.status;pass.finishedAt=Date.now();empty('진입 대기',pass.errors.length?'확인된 자료에서 조건을 만족한 후보가 없습니다. 일부 종목은 데이터 오류로 제외했습니다.':'완료봉 6개 조건을 모두 만족하는 후보가 없습니다.');return;}
+          if(Math.floor(timingAt/60000)!==Math.floor(validationAt/60000))continue;
+          const [freshMeta,freshCtx]=freshSnapshot;
+          const candidates=await Promise.all(screened.map(async c=>{
+            try{
+              const i=freshMeta.universe.findIndex(u=>u.name===c.signal.coin),asset=freshMeta.universe[i],context=freshCtx[i];
+              if(i<0||asset.isDelisted)throw Error('상장 정보가 변경되었습니다.');
+              const volume24h=+context?.dayNtlVlm;
+              if(!Number.isFinite(volume24h)||volume24h<config.minVolume)throw Error('최신 거래대금 조건을 충족하지 않습니다.');
+              const signal=JSON.parse(JSON.stringify(c.signal));signal.baseAsOf=signal.asOf;signal.asOf=timingAt;signal.timingExpiresAt=(Math.floor(timingAt/60000)+1)*60000;signal.funding=+context.funding;signal.fundingObservedAt=fundingAt;
+              signal.szDecimals=Number(asset.szDecimals);signal.maxLeverage=Number(asset.maxLeverage);
+              const gate=signal.criteria.find(k=>k.name==='현재 펀딩');gate.value=signal.funding;gate.pass=signal.side==='L'?signal.funding<1e-4:signal.funding>-2e-5;signal.score=signal.criteria.filter(k=>k.pass).length;
+              const raw=await post({type:'l2Book',coin:signal.coin},token,{reserved:true,timeoutMs:1800,attempts:1}),now=Date.now(),book=C.normalizeBook(raw,now),plan=C.buildPlan(signal,book,config,now);
+              const timing=T.assess({coin:signal.coin,side:signal.side,coinRows:minuteRows.get(signal.coin)||[],btcRows:minuteRows.get('BTC')||[],quarterRows:frameMap.get(signal.coin)?.['15m']||[],asOf:timingAt,now,risk:riskState()});
+              const candidate={signal,plan,volume24h,timing};if(plan.valid&&!enoughDepth(plan))candidate.error='모의 수량에 비해 호가 깊이가 부족합니다.';return candidate;
+            }catch(e){check(token);pass.errors.push({coin:c.signal.coin,error:e.message});return {...c,error:e.message};}
+          }));
+          check(token);pass.candidates=candidates;const decisionAt=Date.now();
+          if(!C.sameCompletedWindow(asOf,decisionAt)){
+            if(!rescreen(pass,'completed_window_changed_during_quotes'))return;
+            snapshot=await post({type:'metaAndAssetCtxs'},token);snapshotAt=Date.now();continue passes;
+          }
+          if(Math.floor(timingAt/60000)!==Math.floor(decisionAt/60000))continue;
+          const ranked=T.rank(candidates,decisionAt,{risk:riskState()});
+          pass.excluded=ranked.excluded.map(x=>({coin:x.candidate?.signal?.coin||x.candidate?.plan?.coin,reasons:x.reasons}));
+          Object.assign(record,{candidates,excluded:pass.excluded,validCount:ranked.ranked.length,baselineSelected:ranked.baselineSelected||null,timingPolicy:T.POLICY,timingAsOf:timingAt,decisionAt,riskAtDecision:riskState()});
+          const displayAt=Date.now();
+          if(!C.sameCompletedWindow(asOf,displayAt)){if(!rescreen(pass,'completed_window_changed_before_display'))return;snapshot=await post({type:'metaAndAssetCtxs'},token);snapshotAt=Date.now();continue passes;}
+          if(Math.floor(timingAt/60000)!==Math.floor(displayAt/60000))continue;
+          if(ranked.selected){
+            const final=T.rank([ranked.selected],displayAt,{risk:riskState()});
+            pass.displayCheck={at:displayAt,coin:ranked.selected.plan.coin,reasons:final.excluded.flatMap(x=>x.reasons)};
+            if(!final.selected){pass.excluded.push(...final.excluded.map(x=>({coin:x.candidate?.plan?.coin,reasons:x.reasons})));record.selected=null;record.validCount=0;record.status='refresh_required';pass.outcome=record.status;pass.finishedAt=Date.now();empty('시세 갱신 대기','최종 표시 전에 방향·호가·재진입 조건이 바뀌었습니다. 다시 탐색하세요.');return;}
+            record.selected=final.selected;record.status=pass.errors.length?'partial_selected':'selected';pass.outcome=record.status;pass.finishedAt=Date.now();renderPick(final.selected,record);return;
+          }
+          record.status=pass.errors.length?'partial_no_entry':'no_entry';pass.outcome=record.status;pass.finishedAt=Date.now();
+          const reasons=[...new Set(pass.excluded.flatMap(x=>x.reasons||[]))];
+          empty('진입 대기',reasons.length?reasons.slice(0,4).join(' · '):'단기 방향·추세 재개·재진입 조건을 함께 만족하는 후보가 없습니다.');return;
+        }
+        record.selected=null;record.status='refresh_required';pass.outcome=record.status;pass.finishedAt=Date.now();
+        empty('시세 갱신 대기','단기 확인 중 새 1분봉이 계속 마감되었습니다. 다시 탐색하세요.');return;
+      }
+    }catch(e){record.status=token!==serial||controller.signal.aborted?'cancelled':'failed';record.errors.push({error:e.message});const pass=record.screeningPasses.at(-1);if(pass&&pass.outcome==='screening'){pass.outcome=record.status;pass.finishedAt=Date.now();}empty(record.status==='cancelled'?'탐색 중지':'시세 확인 실패',record.status==='cancelled'?'원할 때 다시 탐색하세요.':'최신 가격을 확인하지 못했습니다. 다시 탐색하세요.');}
+    finally{
+      record.cache=Object.fromEntries(Object.entries(candleData.stats).map(([key,value])=>[key,value-(cacheBefore[key]||0)]));
+      record.finishedAt=Date.now();await writeHistory(record);busy=false;$('scan').textContent='다시 탐색';$('progress').style.width=record.status==='cancelled'?'0':'100%';
+      $('status').textContent=`${clock(record.finishedAt)} 조회 · 상장 ${record.listedCount??0}개 중 ${record.scopeCount}개 분석 · 거래대금 조건 제외 ${record.volumeExcludedCount??0}개${record.limitedCount?' · 선택 범위 제외 '+record.limitedCount+'개':''} · ${record.errors.length?'자료 오류 '+record.errors.length+'건':'완료봉 기준 고정'}`;
+      $('cacheStatus').textContent=`소요 ${((record.finishedAt-record.startedAt)/1000).toFixed(1)}초 · 완료봉 재사용 ${(record.cache.memoryHits||0)+(record.cache.diskHits||0)}건 · 증분 갱신 ${record.cache.deltaFetches||0}건 · 전체 갱신 ${record.cache.coldFetches||0}건${record.cache.storageErrors?' · 기기 저장 제한으로 이 탭에서만 재사용':''}`;
+    }
+  }
+  function demo(config){
+    const now=Date.now(),side=DEMO==='short'?'S':'L',signal={coin:side==='L'?'DEMO-L':'DEMO-S',side,score:6,criteria:Array.from({length:6},(_,i)=>({name:['일봉','상대강도/4시간','과열','펀딩','1시간','15분'][i],pass:true})),asOf:now,closedAt:Math.floor(now/9e5)*9e5-1,fundingObservedAt:now,q20:100,o20:side==='L'?99.8:100.2,atr1h:.5,szDecimals:2,maxLeverage:10,funding:.00001};
+    const d=side==='L'?1:-1,minuteEnd=Math.floor(now/60000)*60000,quarterEnd=Math.floor(now/900000)*900000;
+    const minuteRows=Array.from({length:31},(_,i)=>{const c=100+d*i*.01;return {t:minuteEnd-(31-i)*60000,T:minuteEnd-(30-i)*60000-1,o:c,h:c+.01,l:c-.01,c,v:100};});
+    const quarterRows=[0,1].map(i=>{const c=100+d*i;return {t:quarterEnd-(2-i)*900000,T:quarterEnd-(1-i)*900000-1,o:c,h:c+.01,l:c-.01,c,v:100};});
+    const book={coin:signal.coin,time:now,receivedAt:now,bids:[{px:99.99,sz:100}],asks:[{px:100.01,sz:100}]},plan=C.buildPlan(signal,book,config,now);
+    const timing=T.assess({coin:signal.coin,side,coinRows:minuteRows,btcRows:minuteRows,quarterRows,asOf:now,now,risk:riskState()}),ranked=T.rank([{signal,plan,volume24h:1e8,timing}],now,{risk:riskState()});
+    const record={id:VERSION+'|demo|'+now,version:VERSION,startedAt:now,finishedAt:now,status:DEMO==='none'?'no_match':'selected',scopeCount:20,validCount:ranked.ranked.length,errors:[],selected:DEMO==='none'?null:ranked.selected};
+    if(record.selected)renderPick(record.selected,record);else empty('진입 대기','기준에 맞는 후보가 없는 합성 예제입니다.');writeHistory(record);$('status').textContent='합성 예제 · 실제 시세 조회 없음';
+  }
+  async function exportHistory(){
+    let forward;
+    try{if(!DEMO&&typeof window.HLForwardController?.exportData==='function')forward=await window.HLForwardController.exportData();}
+    catch(e){$('error').textContent='모의 관찰 원장을 내보내지 못했습니다. 탐색 기록만 저장했습니다. '+e.message;forward={exportError:e.message};}
+    const blob=new Blob([JSON.stringify({version:VERSION,exportedAt:Date.now(),policy:S.POLICY,...(storageFault&&recoveryRaw?{recoveryRaw}:{}),history,...(forward?{forward}:{})},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='hl-mobile-v6-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  try{if(!DEMO){recoveryRaw=localStorage.getItem(STORE);const saved=recoveryRaw?JSON.parse(recoveryRaw):[];if(!Array.isArray(saved))throw Error('기록 형식 오류');history=saved;$('historyCount').textContent=`탐색 ${history.length}회 기록`;btcContext=history.slice().reverse().find(r=>r.marketContext?.btcDaily)?.marketContext??null;renderBtcTrend(btcContext);}}
+  catch(e){storageFault=true;$('error').textContent='이전 기록을 읽을 수 없어 덮어쓰기를 막았습니다. JSON을 저장하세요.';}
+  $('scan').addEventListener('click',scan);$('export').addEventListener('click',exportHistory);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&busy){serial++;controller.abort();}else if(!document.hidden)updateAge();});
+  window.addEventListener?.('hl:v6-risk-change',updateAge);
+  setInterval(updateAge,1000);
+  if(DEMO){$('demo').classList.remove('hidden');demo(settings());}
+})();
+
+</script>
+<script>
+/* v6 forward-ledger view. Public data and hypothetical fills only. */
+(() => {
+  'use strict';
+  const $=id=>document.getElementById(id),controller=window.HLForwardController;
+  const demo=!!new URLSearchParams(location.search).get('demo');
+  const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const finite=x=>typeof x==='number'&&Number.isFinite(x);
+  const money=(x,signed=false,digits=3)=>finite(x)?`${signed&&x>0?'+':''}${x.toFixed(digits)} USDC`:'미확정';
+  const count=x=>finite(x)?`${x}건`:Array.isArray(x)?`${x.length}건`:'미확정';
+  const set=(id,text)=>{const node=$(id);if(node)node.textContent=text;};
+  const labels={running:'관찰 중',paused:'일시정지',idle:'시작 전',starting:'준비 중',error:'관찰 오류',pending:'진입 대기',waiting:'진입 대기',entry_pending:'진입 지연 중',open:'보유 중',partial:'일부 청산',closed:'종료',expired:'만료',cancelled:'취소',rejected:'제외',blocked:'보류',skipped:'건너뜀',unfilled:'미체결',observation_gap:'관찰 공백',funding_unknown:'펀딩 미확정',observer_paused:'관찰 정지 중',no_selection:'관망',capital_busy:'기존 추천·포지션에 자금 사용 중',entry_expired_or_stale:'진입 시간 만료 또는 오래된 시세',insufficient_capital_or_minimum:'사용 가능 자금·최소 주문금액 부족',entry_window_expired:'진입 대기시간 만료',exit_depth_or_minimum:'청산 호가 깊이·최소 주문금액 부족',stop_or_target_before_entry:'진입 전 손절·익절 기준 도달',entry_risk_or_capital_limit:'진입 위험·자금 한도 초과',stop:'손절',tp1:'1차 익절',tp2:'2차 익절',time:'최대 보유시간 청산'};
+  labels.manual_same_side_cooldown='직접 기록한 같은 방향 손절로 진입 보류';labels.manual_risk_unavailable='손절 기록을 확인하지 못해 진입 보류';
+  const reasonLabel=x=>String(x).split('; ').map(part=>labels[part]||part).join('; ');
+  const quality={observed:'관측된 모의 체결과 비용 기준입니다. 연속 관찰 종료 건수는 수익성 검증 완료를 뜻하지 않습니다.',estimated_funding:'펀딩 추정 포함 · 순손익은 잠정값입니다. 실제 계정 펀딩 정산과 차이가 날 수 있습니다.',unresolved:'미확정 펀딩이 남아 있습니다. 표시 금액은 알려진 비용만 반영한 관측 부분값이며 최종 순손익이 아닙니다.',gap:'관찰 공백이 있어 최종 순손익을 확정할 수 없습니다. 표시 금액은 관측 부분값입니다.'};
+  let actionPending=false,localError='';
+
+  function renderEpisodes(episodes){
+    const target=$('forwardEpisodes');if(!target)return;
+    if(!Array.isArray(episodes)||!episodes.length){target.innerHTML='<p class="muted">아직 연결한 추천이 없습니다.</p>';return;}
+    target.innerHTML=episodes.slice().sort((a,b)=>(b.openedAt??b.createdAt??0)-(a.openedAt??a.createdAt??0)).slice(0,10).map(e=>{
+      const status=labels[e.status]||e.status||'미확정',side=e.side==='L'?'롱':e.side==='S'?'숏':'';
+      const at=e.closedAt??e.openedAt??e.createdAt,time=finite(at)?new Date(at).toISOString().replace('T',' ').replace('.000Z',' UTC'):'시각 미확정';
+      const fundingStatus=e.fundingStatus??(e.fundingUncertain?'미확정':'추정 여부 원장 확인');
+      const price=x=>finite(x)?String(Number(x.toPrecision(7))):'미체결';
+      const fills=finite(e.plannedQty)?`<p class="muted">모의 계획 수량 ${esc(e.plannedQty)} · 체결 ${esc(e.filledQty??0)} · 잔여 ${esc(e.remaining??0)}<br>모의 진입 ${esc(price(e.entryPx))} · 평균 청산 ${esc(price(e.exitPx))}</p>`:'';
+      return `<article class="episode"><div class="top"><b>${esc(e.symbol??e.coin??'관망')} ${side}</b><span>${esc(status)}</span></div><time>${esc(time)}</time>${e.reason?`<p class="muted">${esc(reasonLabel(e.reason))}</p>`:''}${fills}<p>관측 실현 순손익 ${esc(money(e.net,true))}${e.netStatus==='observed'?' · 관측':' · 잠정/부분값'}</p><p class="muted">수수료 ${esc(money(e.fees))} · 펀딩 ${esc(money(e.funding,true))}<br>펀딩 상태: ${esc(fundingStatus)}</p></article>`;
+    }).join('');
+  }
+
+  function renderComparison(comparison){
+    const target=$('comparisonPairs');if(!target)return;
+    const pairs=comparison?.pairs;
+    set('comparisonStatus',Array.isArray(pairs)?`같은 추천 ${pairs.length}건 · 두 조건의 수량·체결 여부·종료 시각은 다를 수 있습니다. 비용·펀딩·공백도 각각 기록합니다.`:'관찰을 시작한 뒤 새 추천부터 비교합니다. 이전 추천은 소급 체결하지 않습니다.');
+    if(!Array.isArray(pairs)||!pairs.length){target.innerHTML='<p class="muted">비교할 추천이 아직 없습니다.</p>';return;}
+    const price=x=>finite(x)?String(Number(x.toPrecision(7))):'미확정';
+    const result=e=>!e?'미확정':`${money(e.net,true)}${finite(e.netR)?` / ${e.netR>0?'+':''}${e.netR.toFixed(2)}R`:''}${e.netStatus==='observed'?' · 관측':' · 잠정/부분값'}`;
+    target.innerHTML=pairs.slice().sort((a,b)=>(b.createdAt??0)-(a.createdAt??0)).slice(0,10).map(p=>{
+      const a=p.baseline,b=p.candidate,time=finite(p.createdAt)?new Date(p.createdAt).toISOString().replace('T',' ').replace('.000Z',' UTC'):'시각 미확정';
+      const row=(label,fn)=>`<tr><th scope="row">${label}</th><td>${esc(fn(a))}</td><td>${esc(fn(b))}</td></tr>`;
+      return `<article class="episode"><b>${esc(p.coin??'종목 미확정')} ${p.side==='L'?'롱':p.side==='S'?'숏':''}</b><br><time>${esc(time)}</time><table class="paired-table"><caption class="muted">동일 추천의 조건별 모의 관측</caption><thead><tr><th scope="col">조건</th><th scope="col">현행<br>0.75 ATR · 8h</th><th scope="col">후보<br>1.5 ATR · 24h</th></tr></thead><tbody>${row('상태',e=>labels[e?.status]||e?.status||'미확정')}${row('진입 기준',e=>price(e?.entry))}${row('손절',e=>price(e?.stop))}${row('1차 / 2차',e=>`${price(e?.tp1)} / ${price(e?.tp2)}`)}${row('계획 수량',e=>price(e?.qty))}${row('실현 순손익',result)}${row('수수료',e=>money(e?.fees))}${row('펀딩',e=>money(e?.funding,true))}${row('기록 사유',e=>e?.reason?reasonLabel(e.reason):'—')}</tbody></table></article>`;
+    }).join('');
+  }
+
+  function render(snapshot){
+    const s=snapshot&&typeof snapshot==='object'?snapshot:{},running=s.running===true||s.status==='running';
+    const available=!!controller&&!demo,ready=s.ready!==false;
+    set('forwardBadge',demo?'합성 예제':labels[s.status]||(running?'관찰 중':'일시정지'));
+    if($('forwardStart')){$('forwardStart').disabled=!available||running||actionPending;$('forwardStart').textContent=actionPending?'준비 중…':s.status==='paused'?'모의 관찰 재개':'모의 관찰 시작';}
+    if($('forwardPause'))$('forwardPause').disabled=!available||!running||actionPending;
+    let status=demo?'합성 예제는 실제 모의 원장에 연결하지 않습니다.':running?'화면이 보이는 동안 5초 간격으로 관찰합니다. 탐색하면 이후의 1순위를 연결합니다.':ready?'관찰 시작 후 탐색하세요. 정지 중 추천은 체결 없이 기록하며 나중에 소급 체결하지 않습니다.':'저장된 원장을 준비하고 있습니다.';
+    const error=localError||s.error;if(error)status+='\n'+String(error);
+    set('forwardStatus',status);
+    set('forwardEquity',money(s.equity,false,2));set('forwardRealized',money(s.realizedNet,true));set('forwardUnrealized',money(s.unrealizedNet,true));
+    set('forwardFees',money(s.fees));set('forwardFunding',money(s.funding,true));
+    set('forwardVerified',count(s.verifiedClosedCount));set('forwardProvisional',count(s.provisionalClosedCount));
+    set('forwardFundingEstimated',count(s.fundingEstimatedCount));set('forwardFundingUncertain',count(s.fundingUncertain));set('forwardGaps',count(s.gapCount??s.gaps));
+    set('forwardStorage',demo?'합성 예제 · 저장 안 함':s.storageStatus||'저장 상태 미확정');
+    set('forwardQuality',quality[s.netStatus]||'펀딩 추정·미확정 금액과 관찰 공백은 최종 손익의 한계로 따로 표시합니다.');
+    renderEpisodes(s.episodes);
+    renderComparison(s.comparison);
+  }
+  function refresh(){
+    if(demo){render({status:'idle',ready:true});return;}
+    try{render(typeof controller?.snapshot==='function'?controller.snapshot():{});}
+    catch(e){localError='관찰 상태를 읽지 못했습니다. '+e.message;set('forwardStatus',localError);}
+  }
+  async function act(method){
+    if(actionPending||demo||typeof controller?.[method]!=='function')return;
+    actionPending=true;localError='';refresh();
+    try{await controller[method]();}catch(e){localError='관찰 상태 변경 실패: '+e.message;}
+    finally{actionPending=false;refresh();}
+  }
+  $('forwardStart')?.addEventListener('click',()=>act('start'));
+  $('forwardPause')?.addEventListener('click',()=>act('pause'));
+  if(typeof window.addEventListener==='function')window.addEventListener('hl:scan-completed',event=>{
+    if(demo||!event.detail||typeof controller?.attachScan!=='function')return;
+    // The controller snapshots the full original record; no candidate or plan is rebuilt here.
+    Promise.resolve().then(()=>controller.attachScan(event.detail)).then(refresh).catch(e=>{localError='추천 원장 연결 실패: '+e.message;refresh();});
+  });
+  if(!demo&&typeof controller?.subscribe==='function')controller.subscribe(render);
+  if(!demo&&typeof controller?.init==='function')Promise.resolve(controller.init()).then(refresh).catch(e=>{localError='저장된 원장 확인 실패: '+e.message;refresh();});
+  if(!controller)localError='모의 관찰 기능을 불러오지 못했습니다. 페이지 파일을 확인하세요.';
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
+  // Snapshot rendering only. The controller owns public API polling and gap accounting.
+  setInterval(()=>{if(!document.hidden)refresh();},5000);
+  refresh();
+})();
+
+</script>
+</body></html>
