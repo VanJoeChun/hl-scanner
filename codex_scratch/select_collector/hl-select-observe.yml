@@ -1,0 +1,85 @@
+# Install only in VanJoeChun/hl-scanner. Existing v4 workflow and data branch remain unchanged.
+name: v4 recommendation selection observation
+on:
+  schedule:
+    # Ten minutes after the existing v4 collector; GitHub may delay or skip scheduled jobs.
+    - cron: '3,18,33,48 * * * *'
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: hl-select-data-001
+  cancel-in-progress: false
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: source
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Confirm deployment repository
+        env:
+          TARGET_REPOSITORY: ${{ github.repository }}
+        run: test "$TARGET_REPOSITORY" = 'VanJoeChun/hl-scanner'
+      - name: Read existing v4 data without modifying its branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -C source fetch --depth=1 origin hl-v4-candle-data-001
+          git -C source worktree add --detach "$GITHUB_WORKSPACE/v4-data" FETCH_HEAD
+          test -f v4-data/state.json
+          test -f v4-data/latest.json
+      - name: Restore separate selection checkpoint or create empty history
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -C source ls-remote --heads origin refs/heads/hl-select-data-001 > "$RUNNER_TEMP/hl-select-data-head"
+          if [ -s "$RUNNER_TEMP/hl-select-data-head" ]; then
+            git -C source fetch --depth=1 origin hl-select-data-001
+            git -C source worktree add --detach "$GITHUB_WORKSPACE/data" FETCH_HEAD
+          else
+            git -C source worktree add --detach "$GITHUB_WORKSPACE/data" HEAD
+            git -C data checkout --orphan hl-select-data-001
+            git -C data rm -r --cached .
+          fi
+      - name: Run independent selection collector checks
+        run: node --test source/codex_scratch/select_collector/test_*.cjs
+      - name: Record preregistered selection features and linked v4 outcomes
+        id: collect
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          SELECT_V4_SOURCE_COMMIT="$(git -C v4-data rev-parse HEAD)" node source/codex_scratch/select_collector/runner.cjs --scanner-dir source/v4 --v4-data-dir v4-data --data-dir data --run-id "${{ github.run_id }}-${{ github.run_attempt }}"
+      - name: Commit only the new selection data branch
+        if: always() && steps.collect.outcome != 'skipped'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f data/state.json
+          test -f data/latest.json
+          git -C data config user.name 'hl-selection-observer'
+          git -C data config user.email 'hl-selection-observer@users.noreply.github.com'
+          git -C data add -- state.json latest.json runs
+          if ! git -C data diff --cached --quiet; then
+            git -C data commit -m "selection observation ${{ github.run_id }}-${{ github.run_attempt }}"
+            git -C data push origin HEAD:refs/heads/hl-select-data-001
+          fi
+      - name: Archive current execution and compressed checkpoint
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hl-selection-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            data/backup.json.gz
+            data/runs/**/${{ github.run_id }}-${{ github.run_attempt }}.json.gz
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Surface collection failure after preserving evidence
+        if: steps.collect.outcome == 'failure'
+        run: exit 1

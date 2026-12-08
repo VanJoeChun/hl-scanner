@@ -1,0 +1,19 @@
+{
+  "id": "hl-v4-selection-forward-001",
+  "schema": 1,
+  "activatedAt": "2026-12-08T04:38:51Z",
+  "sourceProtocolId": "hl-v4-scheduled-candle-pair-001",
+  "sourceDataBranch": "hl-v4-candle-data-001",
+  "dataBranch": "hl-select-data-001",
+  "preregSha256": "4e4f53c14f38ba24ef1ccb9ede8402661f970473c2eebfb482647b57725c5480",
+  "mode": "observe_selection_only_no_order_no_changed_recommendation",
+  "fundingWindowHours": 720,
+  "quantile": "nearest_rank_ceil_p_times_n; inclusive q80/q20; ties retained",
+  "oiBaseline": "linear interpolation between prior-run observations bracketing original meta receivedAt minus24h",
+  "oiMaxGapMs": 1200000,
+  "metaMaxAgeMs": 15000,
+  "maxSourceArchivesPerRun": 20,
+  "preActivation": "reference_only_all_hypotheses_unknown; excluded_primary_cohort",
+  "historyReceipt": "funding retrieved later is labelled; only raw published timestamps strictly before original recommendation permitted",
+  "ordersEnabled": false
+}
