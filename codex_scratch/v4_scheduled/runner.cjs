@@ -4,6 +4,14 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const E=require('./engine.cjs'),API='https://api.hyperliquid.xyz/info',sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const clone=x=>JSON.parse(JSON.stringify(x));
 function argumentsOf(argv){const a={};for(let i=0;i<argv.length;i+=2){if(!['--data-dir','--scanner-dir','--run-id','--universe-limit'].includes(argv[i])||!argv[i+1])throw Error('Expected --data-dir PATH --scanner-dir PATH [--run-id ID] [--universe-limit 0|20|50]');a[argv[i].slice(2)]=argv[i+1];}if(!a['data-dir'])throw Error('--data-dir is required');a['universe-limit']=Number(a['universe-limit']||0);if(![0,20,50].includes(a['universe-limit']))throw Error('Invalid universe limit');return a;}
+function requestWeight(body){
+  if(body.type==='l2Book')return 2;
+  if(body.type!=='candleSnapshot')return 20;
+  const ms={'15m':900000,'1h':3600000,'4h':14400000,'1d':86400000}[body.req?.interval],start=body.req?.startTime,end=body.req?.endTime;
+  if(!ms||!Number.isFinite(start)||!Number.isFinite(end)||end<start)throw Error('Invalid candle interval or request range');
+  const expected=Math.min(5000,Math.ceil((end-start)/ms)+2);
+  return 20+Math.max(1,Math.ceil(expected/60));
+}
 async function collect({C,S,Cache,state,request,universeLimit=0,now=Date.now}){
   const config={...C.DEFAULTS,capital:200,riskPct:.5,minVolume:1e6,universeLimit,stopAtr:.75,holdHours:8};
   const cache=Cache.create({now,store:{get:async key=>state.cache[key],set:async(key,v)=>{state.cache[key]=v;}},fetchRows:(coin,interval,startTime,endTime)=>request({type:'candleSnapshot',req:{coin,interval,startTime,endTime}})});
@@ -56,7 +64,7 @@ function publicClient(rawLog){
   const request=async(body,{reserved=false,attempts=3,timeoutMs=9000}={})=>{
     if(!['metaAndAssetCtxs','candleSnapshot','l2Book','fundingHistory'].includes(body.type))throw Error('Only public observation requests are allowed');
     for(let attempt=0;attempt<attempts;attempt++){
-      let weight=body.type==='l2Book'?2:20;if(body.type==='candleSnapshot')weight+=Math.max(1,Math.ceil(Math.min(5000,Math.ceil((body.req.endTime-body.req.startTime)/E.BAR)+2)/60));
+      const weight=requestWeight(body);
       if(!reserved||attempt)await reserve(weight);const sentAt=Date.now(),entry={request:clone(body),sentAt};rawLog.push(entry);
       try{const res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(timeoutMs)});entry.receivedAt=Date.now();entry.httpStatus=res.status;if(!res.ok)throw Error('Public API HTTP '+res.status);entry.response=await res.json();return clone(entry.response);}
       catch(err){entry.error=err.message;if(attempt===attempts-1)throw err;await sleep((attempt+1)*1000);}
@@ -95,4 +103,4 @@ async function main(argv){
   }finally{fs.closeSync(fd);fs.unlinkSync(lock);}
 }
 if(require.main===module)main(process.argv.slice(2)).catch(err=>{console.error(err.message);process.exitCode=1;});
-module.exports={collect,publicClient,argumentsOf};
+module.exports={collect,publicClient,argumentsOf,requestWeight};
