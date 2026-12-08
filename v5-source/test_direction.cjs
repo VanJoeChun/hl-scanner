@@ -1,0 +1,11 @@
+const test=require('node:test'),assert=require('node:assert');const D=require('./direction.js');
+const mk=(n,ms,step,start=Date.UTC(2026,0,1))=>Array.from({length:n},(_,i)=>{const c=100*(1+step*i);return {t:start+i*ms,T:start+(i+1)*ms-1,o:c,h:c*1.01,l:c*0.99,c,v:1}});
+const D1=864e5,H4=144e5;
+test('세 방향 일치 → 판단, 근거 3개',()=>{const r=D.judge({coin:'X',d1:mk(120,D1,0.01),h4:mk(200,H4,0.002),btcD1:mk(120,D1,0.005),breadth:{up:30,total:50},v4Side:'L'});
+  assert.equal(r.verdict,1);assert.equal(r.label,'상승 우세');assert.equal(r.agreeWithPick,true);assert.ok(r.pros.length>=3)});
+test('불일치 → 유보와 사유·반대 근거',()=>{const r=D.judge({coin:'X',d1:mk(120,D1,0.01),h4:mk(200,H4,-0.002),btcD1:mk(120,D1,0.005),v4Side:'S'});
+  assert.equal(r.verdict,0);assert.ok(r.abstain[0].includes('일치하지'));assert.ok(r.cons.length>=1);assert.equal(r.agreeWithPick,null)});
+test('미완성 봉이 들어오면 판단하지 않음',()=>{const d1=mk(120,D1,0.01);const r=D.judge({coin:'X',d1,h4:mk(200,H4,0.002),btcD1:mk(120,D1,0.005),asOf:d1.at(-1).T-1000});
+  assert.equal(r.verdict,0);assert.ok(r.error.includes('미완성'))});
+test('자료 부족 → 유보',()=>{const r=D.judge({coin:'X',d1:mk(10,D1,0.01),h4:mk(200,H4,0.002),btcD1:mk(120,D1,0.005)});assert.equal(r.verdict,0);assert.ok(r.error)});
+test('모델 ID·근거 문구 고정',()=>{assert.equal(D.MODEL.id,'hl-v5-direction-C1-obs-001');assert.ok(D.MODEL.evidence.includes('개선 확인 안 됨'))});
