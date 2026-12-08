@@ -49,3 +49,13 @@ node codex_scratch/select_collector/runner.cjs \
 작업 완료 시 로컬 `codex_scratch/selection_research/WORKLOG.md`에 검사 수, 원격 최초 실행, 체크포인트 복원 결과를 기록합니다. 이 README를 만든 것만으로 배포나 원격 실행 성공을 주장하지 않습니다. 실제 실행 증거가 기록된 뒤 T1을 완료로 바꿉니다. T1은 자료 수집이며 가설 채택·수익성 판정을 하지 않습니다.
 
 공식 운영 제한: [GitHub schedule](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule), [artifact 보관](https://docs.github.com/en/actions/tutorials/store-and-share-data), [Hyperliquid Info API](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint).
+
+## 2026-12-08 실제 완료 확인
+
+코드 배포 커밋 `f158b35`, 새 워크플로는 활성 상태입니다. [첫 실행](https://github.com/VanJoeChun/hl-scanner/actions/runs/48097459614)과 [복원 실행](https://github.com/VanJoeChun/hl-scanner/actions/runs/48097794568)이 성공했습니다. 체크포인트 revision 1→2, OI 실행 기록 1→2, 기존 판정 해시 유지와 중복 없는 복원을 고정 데이터 커밋으로 검증했습니다. [새 데이터 브랜치](https://github.com/VanJoeChun/hl-scanner/tree/hl-select-data-001)에서 확인할 수 있습니다.
+
+검사 33개가 로컬·배포 구조에서 통과했고, 보호 대상 로컬 파일40개와 배포 저장소 기존 파일121개가 변경되지 않았습니다. 기존 v4 데이터 브랜치도 확인 중 동일 커밋을 유지했습니다. 사전등록001은 수정하지 않았습니다.
+
+확인 시점 평가 대상 신규 추천은0건이고, 기존 추천2건은 사전등록 이전 참고 자료로만 연결됐습니다. 따라서 실제 신규 추천에 대한 H1/H2 판정이나 선별 성과가 검증됐다는 뜻은 아닙니다. H3도24시간 이력이 쌓일 때까지 판단불가입니다. v4의 최근 원본 갱신이30분 이상 지연됐다는 경고를 그대로 보존했습니다. 원본이 갱신되면 이후 실행에서 새 추천과 결과를 이어 읽습니다. 두 원격 확인은 수동dispatch였으며 GitHub 예약의 정시 실행을 보장하지 않습니다.
+
+재현 증거: `REMOTE_FIRST.json`, `REMOTE_RESTORE.json`, `COMPLETION_001.json`. T1이 수집·연결을 완료한 것이며 T2예비 검증이나 T3가설 채택은 수행하지 않았습니다.

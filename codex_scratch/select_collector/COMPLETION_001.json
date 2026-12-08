@@ -1,0 +1,84 @@
+{
+  "completedUTC": "2026-12-08T15:49:41+00:00",
+  "codeCommit": "f158b35",
+  "protocolId": "hl-v4-selection-forward-001",
+  "dataBranch": "hl-select-data-001",
+  "workflow": ".github/workflows/hl-select-observe.yml",
+  "scheduleUTC": "3,18,33,48 * * * *",
+  "testsPassed": 33,
+  "localProtectedFileCount": 40,
+  "deploymentExistingFileCount": 121,
+  "allProtectedFilesUnchanged": true,
+  "preregSha256": "4e4f53c14f38ba24ef1ccb9ede8402661f970473c2eebfb482647b57725c5480",
+  "firstRun": {
+    "verifiedUTC": "2026-12-08T15:48:41.241Z",
+    "tag": "first",
+    "dataRef": "5574c7677c6dba2574f964e66f4830b1840425c1",
+    "runId": "48097459614-1",
+    "revision": 1,
+    "sourceHashesMatch": true,
+    "checksumValid": true,
+    "primaryRecommendations": 0,
+    "referenceRecommendations": 2,
+    "oiRuns": 1,
+    "processedArchives": 3,
+    "backlog": 0,
+    "errors": [],
+    "warnings": [
+      "v4_source_stale_no_recommendations_invented"
+    ],
+    "oldDataHead": "4739be4193e02791a0b5adbb805dfacb0a62489b",
+    "newDataHead": "5574c7677c6dba2574f964e66f4830b1840425c1",
+    "decisionHashes": {
+      "UNI|S|1796700599999": "158b32c51324eae799172ba9521918ecb5d7257153ebd975d92a979b02e0b1dd",
+      "ENA|S|1796700599999": "7647543a504f3d2f17409092dc3055def05277abdaea547ea4a9334d4ff1a2ee"
+    },
+    "source": {
+      "branch": "hl-v4-candle-data-001",
+      "commit": "4739be4193e02791a0b5adbb805dfacb0a62489b",
+      "stateSha256": "39590ebf2d752d48aae7dbae35d2dfaf110a5430e6635c3ff8be9ce3893bc1f9",
+      "revision": 3,
+      "lastRunAt": 1796741840245,
+      "ageMs": 2897353
+    }
+  },
+  "restoreRun": {
+    "verifiedUTC": "2026-12-08T15:48:43.809Z",
+    "tag": "restore",
+    "dataRef": "a5534cb473745af692760c312cc47bcc90aa7395",
+    "runId": "48097794568-1",
+    "revision": 2,
+    "sourceHashesMatch": true,
+    "checksumValid": true,
+    "primaryRecommendations": 0,
+    "referenceRecommendations": 2,
+    "oiRuns": 2,
+    "processedArchives": 3,
+    "backlog": 0,
+    "errors": [],
+    "warnings": [
+      "v4_source_stale_no_recommendations_invented"
+    ],
+    "oldDataHead": "4739be4193e02791a0b5adbb805dfacb0a62489b",
+    "newDataHead": "a5534cb473745af692760c312cc47bcc90aa7395",
+    "decisionHashes": {
+      "UNI|S|1796700599999": "158b32c51324eae799172ba9521918ecb5d7257153ebd975d92a979b02e0b1dd",
+      "ENA|S|1796700599999": "7647543a504f3d2f17409092dc3055def05277abdaea547ea4a9334d4ff1a2ee"
+    },
+    "source": {
+      "branch": "hl-v4-candle-data-001",
+      "commit": "4739be4193e02791a0b5adbb805dfacb0a62489b",
+      "stateSha256": "39590ebf2d752d48aae7dbae35d2dfaf110a5430e6635c3ff8be9ce3893bc1f9",
+      "revision": 3,
+      "lastRunAt": 1796741840245,
+      "ageMs": 2993124
+    },
+    "preservedFirstDecisions": true
+  },
+  "limitations": [
+    "Primary post-activation recommendations are0 at verification;2pre-activation recommendations remain reference-only",
+    "H3 requires24hours of prior-run observations without gaps;startup isunknown",
+    "Historical funding is timestamp-filtered and retrievaltime labelled, not a point-in-time revision archive",
+    "Scheduled workflow active; end-to-end executions were manual dispatches"
+  ]
+}

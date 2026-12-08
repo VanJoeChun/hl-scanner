@@ -1,0 +1,32 @@
+{
+  "verifiedUTC": "2026-12-08T15:48:41.241Z",
+  "tag": "first",
+  "dataRef": "5574c7677c6dba2574f964e66f4830b1840425c1",
+  "runId": "48097459614-1",
+  "revision": 1,
+  "sourceHashesMatch": true,
+  "checksumValid": true,
+  "primaryRecommendations": 0,
+  "referenceRecommendations": 2,
+  "oiRuns": 1,
+  "processedArchives": 3,
+  "backlog": 0,
+  "errors": [],
+  "warnings": [
+    "v4_source_stale_no_recommendations_invented"
+  ],
+  "oldDataHead": "4739be4193e02791a0b5adbb805dfacb0a62489b",
+  "newDataHead": "5574c7677c6dba2574f964e66f4830b1840425c1",
+  "decisionHashes": {
+    "UNI|S|1796700599999": "158b32c51324eae799172ba9521918ecb5d7257153ebd975d92a979b02e0b1dd",
+    "ENA|S|1796700599999": "7647543a504f3d2f17409092dc3055def05277abdaea547ea4a9334d4ff1a2ee"
+  },
+  "source": {
+    "branch": "hl-v4-candle-data-001",
+    "commit": "4739be4193e02791a0b5adbb805dfacb0a62489b",
+    "stateSha256": "39590ebf2d752d48aae7dbae35d2dfaf110a5430e6635c3ff8be9ce3893bc1f9",
+    "revision": 3,
+    "lastRunAt": 1796741840245,
+    "ageMs": 2897353
+  }
+}
