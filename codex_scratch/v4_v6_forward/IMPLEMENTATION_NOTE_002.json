@@ -1,0 +1,11 @@
+{
+  "id": "hl-v4-v6-forward-implementation-note-002",
+  "scope": "Pre-production implementation correction; market rules and frozen PREREG_COMPARE_001 are unchanged",
+  "firstSmoke": "48348233121, code 0ba5fda, branch hl-v4-v6-forward-smoke-001; retained unchanged and excluded from validation",
+  "correction": "Fetch funding only for boundaries with real observed oracle evidence, one narrow +/-5s history request per coin/hour, deduplicated and newest-first with 12 groups per cycle. Old missing-oracle dues remain unknown and cannot monopolize a 500-row history page or starve new settlements.",
+  "newSmokeBranch": "hl-v4-v6-forward-smoke-002",
+  "productionBranch": "hl-v4-v6-forward-data-001",
+  "productionStartedBeforeCorrection": false,
+  "noRuleRetuning": true,
+  "ordersEnabled": false
+}

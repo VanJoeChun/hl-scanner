@@ -18,3 +18,7 @@ test('actual bounded daemon loop records an opportunity, closes evidence and res
 test('raw sink errors are reported and close does not wait forever for an already failed file',async t=>{
  const dir=temp(t),one=D.rawWriter(dir,'same');one.sink({public:true});await one.close();const failed=D.rawWriter(dir,'same');await new Promise(resolve=>setTimeout(resolve,20));assert.throws(()=>failed.sink({public:true}),/raw_file_failed/);await assert.rejects(Promise.race([failed.close(),new Promise((_,reject)=>setTimeout(()=>reject(Error('hung')),500))]),/raw_file_failed/);
 });
+test('old unresolved funding without oracle evidence cannot starve fresh boundary settlements or hit a long history page limit',()=>{
+ const at=Date.UTC(2026,11,9,16),old=at-30*86400000,needs=[{coin:'OLD',time:old},...Array.from({length:16},(_,i)=>({coin:'C'+i,time:at-i*3600000})),{coin:'C0',time:at}],samples=Object.fromEntries(needs.filter(n=>n.coin!=='OLD').map(n=>[n.coin+'|'+n.time,{coin:n.coin,hour:n.time,price:100,time:n.time}])),groups=D.fundingGroups(needs,samples,at);
+ assert.equal(groups.length,12);assert.equal(groups[0].coin,'C0');assert.equal(groups.filter(n=>n.coin==='C0').length,1);assert.ok(groups.every(n=>n.coin!=='OLD'&&n.oracle));assert.deepEqual(D.fundingGroups([{coin:'OLD',time:old}],{},at),[]);
+});

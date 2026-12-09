@@ -23,6 +23,7 @@ on:
         options:
           - hl-v4-v6-forward-smoke-001
           - hl-v4-v6-forward-data-001
+          - hl-v4-v6-forward-smoke-002
         default: hl-v4-v6-forward-data-001
         required: true
 permissions:
@@ -63,7 +64,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          case "$DATA_BRANCH" in hl-v4-v6-forward-smoke-001|hl-v4-v6-forward-data-001) ;; *) exit 1 ;; esac
+          case "$DATA_BRANCH" in hl-v4-v6-forward-smoke-001|hl-v4-v6-forward-data-001|hl-v4-v6-forward-smoke-002) ;; *) exit 1 ;; esac
           git -C source ls-remote --heads origin "refs/heads/$DATA_BRANCH" > "$RUNNER_TEMP/hl-forward-head"
           if [ -s "$RUNNER_TEMP/hl-forward-head" ]; then
             git -C source fetch --depth=1 origin "$DATA_BRANCH"
@@ -88,7 +89,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          case "$DATA_BRANCH" in hl-v4-v6-forward-smoke-001|hl-v4-v6-forward-data-001) ;; *) exit 1 ;; esac
+          case "$DATA_BRANCH" in hl-v4-v6-forward-smoke-001|hl-v4-v6-forward-data-001|hl-v4-v6-forward-smoke-002) ;; *) exit 1 ;; esac
           if [ ! -d data ]; then exit 0; fi
           if [ ! -f data/state.json ]; then exit 0; fi
           node source/codex_scratch/v4_v6_forward/daemon.cjs --scanner-dir source/v6-source --data-dir data --validate-only true

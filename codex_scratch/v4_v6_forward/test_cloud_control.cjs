@@ -31,8 +31,10 @@ test('only fixed repository actions and the two data branches are readable or di
 test('input bounds keep smoke/prod isolated and errors never disclose a token or response body',async()=>{
  assert.deepEqual(C.inputs(),{duration_minutes:'315',continue_chain:'true',data_branch:'hl-v4-v6-forward-data-001'});
  assert.deepEqual(C.inputs({minutes:2,continueChain:false,dataBranch:C.DATA_BRANCHES[0]}),{duration_minutes:'2',continue_chain:'false',data_branch:C.DATA_BRANCHES[0]});
+ assert.equal(C.DATA_BRANCHES[1],'hl-v4-v6-forward-data-001','production default index must remain stable');
+ assert.equal(C.inputs({dataBranch:'hl-v4-v6-forward-smoke-002'}).data_branch,'hl-v4-v6-forward-smoke-002');
  for(const value of [0,1,331,2.5,NaN])assert.throws(()=>C.inputs({minutes:value}),/duration_minutes/);
- assert.throws(()=>C.inputs({continueChain:'true'}),/continue_chain/);assert.throws(()=>C.inputs({dataBranch:'hl-v4-candle-data-001'}),/data_branch/);
+ assert.throws(()=>C.inputs({continueChain:'true'}),/continue_chain/);for(const dataBranch of ['hl-v4-candle-data-001','hl-select-data-001','main'])assert.throws(()=>C.inputs({dataBranch}),/data_branch/);
  assert.throws(()=>C.createClient({token:''}),/ephemeral_github_token_missing/);
  for(const fetchFn of [async()=>{throw Error('TEST_SECRET network');},async()=>({ok:false,status:403,text:async()=>'TEST_SECRET response'}),async()=>({ok:true,status:200,text:async()=>'TEST_SECRET invalid json'})]){
   const c=C.createClient({token:'TEST_SECRET',fetchFn});await assert.rejects(c.listRuns(C.SELF),e=>e.safeForLog===true&&!e.message.includes('TEST_SECRET'));
@@ -118,4 +120,5 @@ test('workflow only writes its new data branches, includes every referenced chec
  assert.doesNotMatch(y,/push origin.*hl-v4-candle-data|push origin.*hl-select-data|telegram\.json|\.venv|\bPAT\b|\bKEYCHAIN\b/i);
  assert.ok(y.indexOf('--validate-only true')<y.indexOf('for f in state.json'),'final checkpoint is validated before staging');
  assert.match(y,/hl-v4-v6-forward-smoke-001\|hl-v4-v6-forward-data-001/);
+ assert.equal((y.match(/case "\$DATA_BRANCH" in hl-v4-v6-forward-smoke-001\|hl-v4-v6-forward-data-001\|hl-v4-v6-forward-smoke-002/g)||[]).length,2);
 });
