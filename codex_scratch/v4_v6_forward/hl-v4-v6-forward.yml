@@ -1,0 +1,123 @@
+# New cloud observer only. Existing v4/T1 files and data branches remain unchanged.
+# Hosted jobs are limited to 6h. A 315min session hands off before that limit.
+# GITHUB_TOKEN may trigger workflow_dispatch (GitHub's documented exception).
+name: v4 v6 forward cloud observation
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+    inputs:
+      duration_minutes:
+        description: Observation minutes (2..330; production315)
+        type: number
+        default: 315
+        required: true
+      continue_chain:
+        description: Request a successor after this job (false for smoke checks)
+        type: boolean
+        default: true
+        required: true
+      data_branch:
+        description: Isolated checkpoint branch
+        type: choice
+        options:
+          - hl-v4-v6-forward-smoke-001
+          - hl-v4-v6-forward-data-001
+        default: hl-v4-v6-forward-data-001
+        required: true
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: hl-v4-v6-forward-001
+  cancel-in-progress: false
+jobs:
+  observe:
+    # Keep scheduled production dormant until smoke/restore checks have passed.
+    if: vars.HL_FORWARD_PAUSED != 'true' && (github.event_name != 'schedule' || vars.HL_FORWARD_AUTOSTART == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      HL_FORWARD_PAUSED: ${{ vars.HL_FORWARD_PAUSED }}
+      DATA_BRANCH: ${{ inputs.data_branch || 'hl-v4-v6-forward-data-001' }}
+      DURATION_MINUTES: ${{ inputs.duration_minutes }}
+      CONTINUE_CHAIN: ${{ github.event_name == 'schedule' || inputs.continue_chain }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: source
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate repository and isolated observation inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = 'VanJoeChun/hl-scanner'
+          if [ -z "$DURATION_MINUTES" ]; then echo 'DURATION_MINUTES=315' >> "$GITHUB_ENV"; DURATION_MINUTES=315; fi
+          node source/codex_scratch/v4_v6_forward/cloud_control.cjs validate --minutes "$DURATION_MINUTES" --continue "$CONTINUE_CHAIN" --data-branch "$DATA_BRANCH"
+          date -u +'%Y-%m-%dT%H:%M:%SZ' | sed 's/^/FORWARD_STARTED_AT=/' >> "$GITHUB_ENV"
+      - name: Restore only the selected new checkpoint branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$DATA_BRANCH" in hl-v4-v6-forward-smoke-001|hl-v4-v6-forward-data-001) ;; *) exit 1 ;; esac
+          git -C source ls-remote --heads origin "refs/heads/$DATA_BRANCH" > "$RUNNER_TEMP/hl-forward-head"
+          if [ -s "$RUNNER_TEMP/hl-forward-head" ]; then
+            git -C source fetch --depth=1 origin "$DATA_BRANCH"
+            git -C source worktree add --detach "$GITHUB_WORKSPACE/data" FETCH_HEAD
+          else
+            git -C source worktree add --detach "$GITHUB_WORKSPACE/data" HEAD
+            git -C data checkout --orphan "$DATA_BRANCH"
+            git -C data rm -r --cached .
+          fi
+      - name: Run new observer checks
+        env:
+          HL_COMPARE_SCANNER_DIR: ${{ github.workspace }}/source/v6-source
+        run: node --test source/codex_scratch/v4_v6_forward/test_*.cjs
+      - name: Observe public v4/v6 selections and quotes
+        id: observe
+        shell: bash
+        run: |
+          set -euo pipefail
+          node source/codex_scratch/v4_v6_forward/daemon.cjs --scanner-dir source/v6-source --data-dir data --data-branch "$DATA_BRANCH" --run-id "${{ github.run_id }}-${{ github.run_attempt }}" --minutes "$DURATION_MINUTES" --cloud true
+      - name: Preserve final available checkpoint
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$DATA_BRANCH" in hl-v4-v6-forward-smoke-001|hl-v4-v6-forward-data-001) ;; *) exit 1 ;; esac
+          if [ ! -d data ]; then exit 0; fi
+          if [ ! -f data/state.json ]; then exit 0; fi
+          node source/codex_scratch/v4_v6_forward/daemon.cjs --scanner-dir source/v6-source --data-dir data --validate-only true
+          git -C data config user.name 'hl-v4-v6-forward'
+          git -C data config user.email 'hl-v4-v6-forward@users.noreply.github.com'
+          for f in state.json latest.json control.json runs ledgers observations opportunities archives candles; do
+            if [ -e "data/$f" ]; then git -C data add -- "$f"; fi
+          done
+          if ! git -C data diff --cached --quiet; then
+            git -C data commit -m "forward checkpoint ${{ github.run_id }}-${{ github.run_attempt }}"
+            git -C data push origin "HEAD:refs/heads/$DATA_BRANCH"
+          fi
+      - name: Archive only the small operational health summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hl-v4-v6-forward-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            data/latest.json
+            data/control.json
+            data/run-manifest.json
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Request successor without a long-lived credential
+        if: always() && !cancelled() && (github.event_name == 'schedule' || inputs.continue_chain) && vars.HL_FORWARD_PAUSED != 'true'
+        env:
+          FORWARD_JOB_STATUS: ${{ job.status }}
+        run: node source/codex_scratch/v4_v6_forward/cloud_control.cjs handoff --minutes "$DURATION_MINUTES" --continue "$CONTINUE_CHAIN" --data-branch "$DATA_BRANCH"
+# HL_FORWARD_PAUSED is sampled at job start. To stop a running chain immediately,
+# disable this workflow AND cancel its active/queued runs; then set the variable.
+# HL_FORWARD_AUTOSTART=true enables the hourly fallback after smoke validation.
+# Handoffs/cron may be delayed or fail. Continuity is measured, never guaranteed.

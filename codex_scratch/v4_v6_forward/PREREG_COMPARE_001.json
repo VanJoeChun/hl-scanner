@@ -1,0 +1,60 @@
+{
+  "id": "hl-v4-v6-forward-001",
+  "writtenAt": "2026-12-09T06:24:00Z",
+  "status": "frozen_before_first_production_observation",
+  "scope": "Prospective common-opportunity comparison of preserved v4 ranking and v6 market timing selection. Does not change PREREG_SELECT_001/002 or its analyzer.",
+  "researchHistory": "v6 was designed after observing SOL/DOGE stop losses on 2026-12-08. These past incidents and smoke observations are not validation data. No claim that this policy is independently discovered or profitable.",
+  "candidateCount": 1,
+  "parameterRetuning": "None during collection. Changes require a new protocol and production data branch.",
+  "opportunities": {
+    "cadenceMinutes": 15,
+    "scope": "All currently listed default Hyperliquid perpetual markets with observed 24h notional volume >= 1000000 USD; no HIP-3 or credentials",
+    "baseGates": "Preserved v4 six gates, minimum sizes, quote depth, spread and proximity rules",
+    "baseline": "Original entry proximity -> spread -> volume -> coin ordering, one winner or explicit wait",
+    "candidate": "Exact v6 HLTiming market gates and ready-first ranking, one winner or explicit wait",
+    "selectionInputs": "Shared candidate basket and fresh decision snapshots, completed base 1d/4h/1h/15m candles plus final common completed 1m cutoff",
+    "deduplication": "At most one common opportunity per completed 15m decision slot. Preserve 1m cutoff, recommendation keys and source hashes. Repeated scans/restores are not new independent trades.",
+    "unknown": "Missing, stale or incomplete evidence is unavailable, not a profitable zero-return wait. Retain reasons and coverage. Never manufacture past opportunities."
+  },
+  "serverManualRisk": {
+    "mode": "market_timing_only_without_browser_manual_stop_guard",
+    "reason": "The server cannot know device-local user stop records. A fixed clear server risk snapshot isolates market selection. Results do not validate the full browser manual-stop policy."
+  },
+  "execution": {
+    "mode": "observed_public_mark_and_L2_shadow",
+    "accountPerRecommendationPerModel": 200,
+    "riskPct": 0.5,
+    "maxLeverage": 1,
+    "entry": "Both models use a shared short entry protocol: at most 30 seconds after fresh source quote and before next completed 1m boundary. This is a controlled v4 ranking baseline, not an exact reproduction of old browser entry timing.",
+    "latencyMs": 1500,
+    "pollTargetMs": 10000,
+    "maxObservationGapMs": 20000,
+    "primaryStopAtr": 0.75,
+    "primaryHoldHours": 8,
+    "secondaryStopAtr": 1.5,
+    "secondaryHoldHours": 24,
+    "stopFormula": "Existing EMA20 anchor, 0.1% buffer and rounding retained; ATR multiplier is a minimum distance",
+    "feeRateEachFill": 0.00045,
+    "additionalAdverseImpactBpsEachFill": 2,
+    "funding": "Actual public historical funding rate with near-boundary observed oracle amount estimate. Preserve estimated or unresolved status; never substitute zero for missing evidence.",
+    "gaps": "On restart, handoff, API timeout or missing observation, cancel still-pending entries and mark open paths incomplete. No historical candle or stale-book fills. Existing 15m candle engine is not used.",
+    "capital": "Independent shadow accounts per recommendation, not an aggregate funded portfolio. Do not sum into an account return."
+  },
+  "evaluation": {
+    "firstLook": "No adoption judgment before at least 60 distinct opportunity UTC days and 100 usable common opportunities; a direction-specific claim additionally requires at least 30 completed entries per model in that direction. These floors do not guarantee statistical power.",
+    "primary": "Per-common-opportunity difference in cost-inclusive primary-arm net R, with genuine waits and known no-fills at 0R; unavailable outcomes excluded symmetrically and reported",
+    "required": [
+      "Day-cluster bootstrap 95% interval for candidate-minus-baseline net R entirely above zero",
+      "Day-cluster bootstrap 95% interval for candidate mean net R entirely above zero, with model funding-estimation limitations explicit",
+      "Same-trade-count baseline random selection control across the whole period within direction and separately within date x direction; both empirical percentiles >= 0.975"
+    ],
+    "bootstrapResamples": 10000,
+    "randomControls": 10000,
+    "directionAccuracy": "Report long and short separately using fixed 8h and 24h completed-minute endpoint returns; preserve cost-neutral/zero-return cases and coverage. Do not equate TP success, positive net R and endpoint direction accuracy.",
+    "secondary": "1.5 ATR/24h results, selected/withheld baseline outcomes, missed winners, gaps, no-fills, coverage and direction accuracy are descriptive and cannot rescue a failed primary test",
+    "noOptionalStopping": "Intermediate health and descriptive counts permitted; no repeated adoption tests or threshold search. Freeze an evaluation cutoff before inferential analysis."
+  },
+  "productionBranch": "hl-v4-v6-forward-data-001",
+  "smokeBranch": "hl-v4-v6-forward-smoke-001",
+  "ordersEnabled": false
+}
