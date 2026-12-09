@@ -41,3 +41,5 @@
 {"type":"watchdog_observation","at":1796842569412,"available":true,"source":{"dataAt":1796841678896,"valid":true,"ageMs":890516,"startAt":1796841664000,"dataRunId":"48376795238","sourceDataAt":0,"busyRunIds":[]},"selection":{"dataAt":1796842465083,"valid":true,"ageMs":104329,"startAt":1796842454000,"dataRunId":"48379438059","sourceDataAt":1796841678896,"busyRunIds":[]},"sourceFresh":true,"selectionFresh":true}
 {"type":"watchdog_dispatch_intent","at":1796842570339,"phase":"source","workflow":"hl-v4-observe.yml","attempt":1}
 {"type":"watchdog_dispatch_accepted","at":1796842570339,"phase":"source","workflow":"hl-v4-observe.yml","runId":null}
+{"type":"watchdog_observation","at":1796842630109,"available":true,"source":{"dataAt":1796841678896,"valid":true,"ageMs":951213,"startAt":1796841664000,"dataRunId":"48376795238","sourceDataAt":0,"busyRunIds":["48379835096"]},"selection":{"dataAt":1796842465083,"valid":true,"ageMs":165026,"startAt":1796842454000,"dataRunId":"48379438059","sourceDataAt":1796841678896,"busyRunIds":[]},"sourceFresh":true,"selectionFresh":true}
+{"type":"watchdog_dispatch_observed","at":1796842630109,"phase":"source","runIds":["48379835096"]}
