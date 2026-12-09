@@ -17,7 +17,8 @@
     "url": "https://github.com/VanJoeChun/hl-scanner/actions/runs/48409941744",
     "requestedMinutes": 2,
     "continueChain": true,
-    "nextMinutes": 315
+    "nextMinutes": 315,
+    "conclusion": "failure_before_observation_or_data_branch_creation"
   },
   "preregistration": {
     "path": "codex_scratch/selection_research/PREREG_SELECT_003.md",
@@ -80,5 +81,13 @@
   ],
   "profitabilityVerified": false,
   "ordersEnabled": false,
-  "exchangeCredentialsUsed": false
+  "exchangeCredentialsUsed": false,
+  "operationalCorrections": [
+    {
+      "reason": "Empty orphan branch has source files staged as additions; cleanup must explicitly allow removing that staged copy.",
+      "change": "Force removal limited to the brand-new isolated runner data worktree; original source main preserved.",
+      "regression": "Execute actual workflow initialization script against a local bare repository; data tree contains marker only and source main unchanged.",
+      "evaluationStartUnchanged": true
+    }
+  ]
 }

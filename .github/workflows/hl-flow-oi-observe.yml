@@ -59,7 +59,7 @@ jobs:
           else
             git -C source worktree add --detach "$GITHUB_WORKSPACE/data" HEAD
             git -C data checkout --orphan "$DATA_BRANCH"
-            git -C data rm -r --ignore-unmatch .
+            git -C data rm -r -f --ignore-unmatch .
             node -e "require('node:fs').writeFileSync('data/.h4-data-branch.json',JSON.stringify({repository:'VanJoeChun/hl-scanner',branch:'hl-flow-oi-data-001'}),{flag:'wx'})"
             git -C data config user.name 'hl-flow-oi-observer'
             git -C data config user.email 'hl-flow-oi-observer@users.noreply.github.com'
