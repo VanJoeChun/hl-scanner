@@ -103,7 +103,6 @@
   },
   "sourceCommitTimeUTC": "2026-12-09T14:35:10-07:00",
   "sourceFileSha256": {
-    "codex_scratch/flow_oi_research/README_KO.md": "0d4c5bde2aa6f26832674f6e0bd22509306d97e3213275b72083e2b3258d174a",
     "codex_scratch/flow_oi_research/deployment_control.cjs": "0d3db79e582804e3e5dc52d618b5d3878f3bc5040eeafb8f1fe6a1de20c94bad",
     "codex_scratch/flow_oi_research/evaluate_h4.cjs": "460655f0ab0cc6dfad4a39f8ac722f23e60e90756986f21beff2a99dea9277f0",
     "codex_scratch/flow_oi_research/flow_core.cjs": "8307c3cd7286985135ccd3242e1c113ca3a51ffa9d731871eb9b22391f357192",
@@ -168,5 +167,6 @@
     "codex_scratch/flow_oi_release/HANDOFF_001.json",
     "codex_scratch/flow_oi_release/RESTORE_PROOF_001.json",
     "codex_scratch/flow_oi_release/test-final-001.txt"
-  ]
+  ],
+  "sourceFileSha256Scope": "Executable source, tests, workflow and immutable preregistration at sourceCommit; operational README and deployment metadata excluded."
 }
