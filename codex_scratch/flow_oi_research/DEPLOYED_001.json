@@ -1,0 +1,84 @@
+{
+  "schema": "hl-flow-oi-deployment-001",
+  "status": "deployed_remote_validation_in_progress",
+  "repository": "VanJoeChun/hl-scanner",
+  "workflow": ".github/workflows/hl-flow-oi-observe.yml",
+  "dataBranch": "hl-flow-oi-data-001",
+  "protocol": "hl-flow-oi-h4-observe-001",
+  "evidenceSchema": "h4-minute-evidence-002",
+  "deployedAtUTC": "2026-12-09T21:30:40Z",
+  "evaluationStartUTC": "2026-12-09T21:30:40Z",
+  "deploymentTimeDefinition": "First production workflow_dispatch event created_at on GitHub; fixed before reading any H4 evaluation result",
+  "sourceCommit": "0603e8e596556e06e74e85267bd4768aaf1996ba",
+  "sourceCommitTimeUTC": "2026-12-09T21:30:36Z",
+  "publicationVerifiedAtUTC": "2026-12-09T21:30:49Z",
+  "firstRun": {
+    "id": 48409941744,
+    "url": "https://github.com/VanJoeChun/hl-scanner/actions/runs/48409941744",
+    "requestedMinutes": 2,
+    "continueChain": true,
+    "nextMinutes": 315
+  },
+  "preregistration": {
+    "path": "codex_scratch/selection_research/PREREG_SELECT_003.md",
+    "sha256": "feab7ce38a8136b3de68627b1a96dc8432ed122bfbb1da0cb6235009a5ebcb2c",
+    "modified": false
+  },
+  "sourceFileSha256": {
+    "codex_scratch/flow_oi_research/README_KO.md": "132c47e9267b84b7063b420a05b03970c3c7f706717ae96d821efc62b5242e83",
+    "codex_scratch/flow_oi_research/deployment_control.cjs": "0d3db79e582804e3e5dc52d618b5d3878f3bc5040eeafb8f1fe6a1de20c94bad",
+    "codex_scratch/flow_oi_research/evaluate_h4.cjs": "460655f0ab0cc6dfad4a39f8ac722f23e60e90756986f21beff2a99dea9277f0",
+    "codex_scratch/flow_oi_research/flow_core.cjs": "8307c3cd7286985135ccd3242e1c113ca3a51ffa9d731871eb9b22391f357192",
+    "codex_scratch/flow_oi_research/hl-flow-oi-observe.yml": "81af9e728360b841215295a8c33101bedffd2ccd0b3a12fb54a36336e5d93da1",
+    "codex_scratch/flow_oi_research/hl-flow-oi-observe.yml.draft": "cdf6cf6856e8ffdecaf55dca713e59a7e766096fb2118644ece79967b0413408",
+    "codex_scratch/flow_oi_research/observer.cjs": "5331c5d174c10d3683552969913b58510623337b3ecc7a071abf446757239f11",
+    "codex_scratch/flow_oi_research/publication.cjs": "adaa68990ce5c49625e4aa5561a16207596c307bf67685ce8e4f0b59cba62120",
+    "codex_scratch/flow_oi_research/test_deployment_control.cjs": "dfb6f9c061a7a2a0a2af13fccac14ccd9f163725449d14b9f39cbc9cc9ee69ba",
+    "codex_scratch/flow_oi_research/test_evaluate_h4.cjs": "9003a201f7b2fa23734203b84066880b708536271c06be18fdd819b3a13e0b7a",
+    "codex_scratch/flow_oi_research/test_flow_core.cjs": "1387fd0d624474176f27be3d3366b3fa33211a599f1ba7caeba946efaf3a4dce",
+    "codex_scratch/flow_oi_research/test_observer.cjs": "442c5a4878cc715202bb493ec277ffd11afb80aa3aef293735bc79841838630c",
+    "codex_scratch/flow_oi_research/test_publication.cjs": "65dcfe7a1c5b15009f52d6b0c13a5577fe8af918e817df653ec22a98aabf1659",
+    ".github/workflows/hl-flow-oi-observe.yml": "81af9e728360b841215295a8c33101bedffd2ccd0b3a12fb54a36336e5d93da1",
+    "codex_scratch/selection_research/PREREG_SELECT_003.md": "feab7ce38a8136b3de68627b1a96dc8432ed122bfbb1da0cb6235009a5ebcb2c",
+    "codex_scratch/selection_research/PREREG_SELECT_003.sha256": "56433cbbdc6b643540f508cf53489038a2cb8aeb95f5b11bf9649e9da9990b99",
+    "codex_scratch/selection_research/t3/analyze_select.cjs": "304393d5bdd84757fa549df37dafe050883020a1da1516dd59f5cf119824ea54"
+  },
+  "tests": {
+    "localPassed": 35,
+    "publicLayoutPassed": 35,
+    "failed": 0
+  },
+  "preservation": {
+    "protectedLocalFiles": 170,
+    "protectedPublicFiles": 204,
+    "changedProtectedFiles": [],
+    "oldWorkflowsModified": false,
+    "oldDataBranchesWritten": false
+  },
+  "runtime": {
+    "standardPublicRunner": "ubuntu-latest",
+    "paidSettingsEnabled": false,
+    "artifactUploads": false,
+    "checkpointEveryMinutes": 5,
+    "chainUsesEphemeralGitHubToken": true,
+    "macRequired": false
+  },
+  "preDeploymentCorrections": [
+    "Isolated orphan data worktree and fixed stage/push paths; cancellation/fast-failure/duplicate handoff guards.",
+    "Exact event and receipt timestamps grouped without user addresses; arbitrary decision-time 60-minute windows and received-before-decision filtering.",
+    "Late minute corrections and restart merge; terminal silence; graceful stop."
+  ],
+  "excludedFromEvaluation": [
+    "codex_scratch/flow_oi_research/smoke_h4_20261209/",
+    "Any recommendation preceding evaluationStartUTC",
+    "Unknown or incomplete pre-decision observation windows"
+  ],
+  "pending": [
+    "First execution success and committed minute data",
+    "Automatic315-minute successor and restored hour evidence",
+    "Actual60-minute coverage and later90-day evaluation"
+  ],
+  "profitabilityVerified": false,
+  "ordersEnabled": false,
+  "exchangeCredentialsUsed": false
+}
