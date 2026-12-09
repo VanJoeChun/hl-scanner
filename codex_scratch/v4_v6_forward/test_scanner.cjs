@@ -100,3 +100,27 @@ test('a short delta response cannot be mistaken for full-lookback indicator warm
   const h=harness((b,n)=>b.type==='candleSnapshot'&&b.req.coin==='ALT'&&b.req.interval==='1d'?fixture(b,n).slice(-2):fixture(b,n),{initial:at,state}),r=await h.run();
   assert.equal(r.warmupExclusions.length,0);assert.equal(r.primaryEligible,false);assert.ok(r.errors.some(x=>x.coin==='ALT'));const req=h.requests.find(x=>x.body.type==='candleSnapshot'&&x.body.req.coin==='ALT'&&x.body.req.interval==='1d').body.req;assert.ok(req.startTime>Math.floor(r.asOf/ms)*ms-150*ms);
 });
+test('successful but stale, future-clock or wrong-coin book responses are unavailable, never a profitable wait',async()=>{
+  for(const mutate of [book=>book.time-=5000,book=>book.time+=5000,book=>book.coin='OTHER',book=>book.time+=.5]){
+    const h=harness((body,at)=>{const raw=fixture(body,at);if(body.type==='l2Book')mutate(raw);return raw;}),r=await h.run();
+    assert.equal(r.baselineStatus,'unavailable');assert.equal(r.candidateStatus,'unavailable');assert.equal(r.baselineSelected,null);assert.equal(r.candidateSelected,null);assert.equal(r.primaryEligible,false);assert.ok(r.errors.some(x=>x.stage==='quote'&&/final_quote_/.test(x.error)));
+  }
+});
+test('a one-off final ranking delay refreshes all final sources before a valid decision',async()=>{
+  const original=S.rankCandidates;let calls=0,h;
+  S.rankCandidates=(...args)=>{const out=original(...args);if(++calls===1)h.advance(5000);return out;};
+  try{
+    h=harness();const r=await h.run();assert.equal(r.baselineStatus,'selected');assert.equal(r.candidateStatus,'selected');assert.equal(r.primaryEligible,true);assert.ok(r.screeningPasses[0].sourceRefreshes.some(x=>x.stage==='after_ranking'));assert.equal(r.errors.length,0);assert.ok(r.decisionAt-r.baselineSelected.plan.book.receivedAt<=2500);assert.ok(r.decisionAt-r.candidateSelected.plan.book.receivedAt<=2500);
+  }finally{S.rankCandidates=original;}
+});
+test('persistent final ranking delays cannot turn stale source exclusions into clean WAIT or a replacement comparison',async()=>{
+  const original=S.rankCandidates;let h;
+  S.rankCandidates=(...args)=>{const out=original(...args);h.advance(5000);return out;};
+  try{
+    h=harness();const r=await h.run();assert.equal(r.status,'refresh_required');assert.equal(r.baselineStatus,'unavailable');assert.equal(r.candidateStatus,'unavailable');assert.equal(r.primaryEligible,false);assert.equal(r.baselineSelected,null);assert.equal(r.candidateSelected,null);assert.ok(r.errors.some(x=>x.stage==='final_source'&&x.error==='final_quote_stale_or_clock_mismatch'));
+  }finally{S.rankCandidates=original;}
+});
+test('funding that ages out during quote retrieval remains unavailable rather than an ordinary no-entry decision',async()=>{
+  let advanced=false,h;h=harness((body,at,env)=>{if(body.type==='l2Book'&&!advanced){advanced=true;env.advance(20000);}return fixture(body,h.now());});const r=await h.run();
+  assert.equal(r.baselineStatus,'unavailable');assert.equal(r.candidateStatus,'unavailable');assert.equal(r.primaryEligible,false);assert.ok(r.errors.some(x=>x.error.includes('final_funding_stale_or_clock_mismatch')));
+});

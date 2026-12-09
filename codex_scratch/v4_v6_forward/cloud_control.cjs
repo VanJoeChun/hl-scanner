@@ -2,7 +2,7 @@
 // Repository-scoped GitHub control only. Never contacts an exchange or a wallet.
 // A hosted job supplies its ephemeral GITHUB_TOKEN in memory; no PAT/Keychain.
 const REPO='VanJoeChun/hl-scanner',BASE='/repos/'+REPO,SELF='hl-v4-v6-forward.yml',MINUTE=60000;
-const DATA_BRANCHES=Object.freeze(['hl-v4-v6-forward-smoke-001','hl-v4-v6-forward-data-001','hl-v4-v6-forward-smoke-002','hl-v4-v6-forward-smoke-003']);
+const DATA_BRANCHES=Object.freeze(['hl-v4-v6-forward-smoke-001','hl-v4-v6-forward-data-001','hl-v4-v6-forward-smoke-002','hl-v4-v6-forward-smoke-003','hl-v4-v6-forward-smoke-004']);
 const PHASES=Object.freeze({source:{workflow:'hl-v4-observe.yml',branch:'hl-v4-candle-data-001',cadenceMs:15*MINUTE,maxAgeMs:20*MINUTE},selection:{workflow:'hl-select-observe.yml',branch:'hl-select-data-001',cadenceMs:5*MINUTE,maxAgeMs:10*MINUTE}});
 const POLICY=Object.freeze({id:'hl-v4-v6-cloud-control-001',repo:REPO,maxAttemptsPerSlot:2,attemptWindows:'per_phase_cadence: source15m_selection5m',visibilityGraceMs:3*MINUTE,retryBaseMs:MINUTE,minimumDispatchSeparationMs:MINUTE});
 const clone=x=>JSON.parse(JSON.stringify(x)),stamp=x=>Number.isSafeInteger(x)&&x>=0;

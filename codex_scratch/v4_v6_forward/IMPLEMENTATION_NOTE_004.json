@@ -1,0 +1,12 @@
+{
+  "id": "hl-v4-v6-forward-implementation-note-004",
+  "scope": "Pre-production missing-evidence classification correction; no indicator or parameter tuning",
+  "observation": "Independent review reproduced a successful but five-second stale L2 response being treated as a known no-trade WAIT with 0R. Stale evidence cannot justify a strategy decision under the frozen preregistration.",
+  "correction": "Validate quote timestamps, receipt provenance, freshness and decision expiry before treating exclusions as known WAIT. Refresh or retain unavailable for missing, stale or expired source evidence. Keep genuine known strategy/feasibility exclusions distinct.",
+  "earlierSmokeBranchesPreserved": ["hl-v4-v6-forward-smoke-001", "hl-v4-v6-forward-smoke-003"],
+  "newSmokeBranch": "hl-v4-v6-forward-smoke-004",
+  "productionBranch": "hl-v4-v6-forward-data-001",
+  "productionStartedBeforeCorrection": false,
+  "preregistrationUnchanged": true,
+  "ordersEnabled": false
+}

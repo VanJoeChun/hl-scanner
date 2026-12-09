@@ -15,6 +15,16 @@ function knownVeto(c){
     e?.coin?.status==='known'&&!(d*e.coin.r5>0&&d*e.coin.r30>0)||
     e?.risk?.status==='known'&&e.risk.blocked===true;
 }
+function sourceProblems(candidate,at,C,S){
+  const p=candidate?.plan,s=p?.signal;if(!p||!s)return [];
+  const reasons=[],book=p.book;
+  if(!book||book.coin!==p.coin||s.coin!==p.coin)reasons.push('final_quote_identity_mismatch');
+  if(!stamp(book?.time)||!stamp(book?.receivedAt)||!C.freshBook(book,at,S.POLICY.maxBookAgeMs))reasons.push('final_quote_stale_or_clock_mismatch');
+  if(!stamp(s.fundingObservedAt)||s.fundingObservedAt>at+1000||at-s.fundingObservedAt>S.POLICY.maxFundingAgeMs)reasons.push('final_funding_stale_or_clock_mismatch');
+  if(!s.closedTimes||!C.signalIsCurrent(s,at))reasons.push('final_base_window_stale');
+  if(!stamp(p.expiresAt)||at>=p.expiresAt)reasons.push('final_shared_entry_expired');
+  return reasons;
+}
 function marketScope(raw,universeLimit){
   if(!Array.isArray(raw)||!Array.isArray(raw[0]?.universe)||!Array.isArray(raw[1]))throw Error('invalid_public_market_metadata');
   if(raw[1].length!==raw[0].universe.length)throw Error('market_context_length_mismatch');
@@ -117,16 +127,28 @@ async function collect({C,S,T,Cache,state,request,now=Date.now,universeLimit=0,s
           const precision=numeric(asset.szDecimals),maxLeverage=numeric(asset.maxLeverage);if(!Number.isInteger(precision)||precision<0||precision>6||maxLeverage===null||maxLeverage<=0)throw Error('final_market_spec_unavailable');
           const signal=clone(c.signal);signal.baseAsOf=signal.asOf;signal.asOf=timingAt;signal.timingExpiresAt=(Math.floor(timingAt/MINUTE)+1)*MINUTE;signal.funding=funding;signal.fundingObservedAt=fundingAt;signal.szDecimals=precision;signal.maxLeverage=maxLeverage;
           const gate=signal.criteria.find(x=>x.name==='현재 펀딩');gate.value=signal.funding;gate.pass=signal.side==='L'?signal.funding<1e-4:signal.funding>-2e-5;signal.score=signal.criteria.filter(x=>x.pass).length;
-          const quote=await req({type:'l2Book',coin:signal.coin},{reserved:true,attempts:1,timeoutMs:1800}),at=clock(),book=C.normalizeBook(quote.data,quote.receivedAt),plan=C.buildPlan(signal,book,config,at);
+          const quote=await req({type:'l2Book',coin:signal.coin},{reserved:true,attempts:1,timeoutMs:1800}),at=clock(),book=C.normalizeBook(quote.data,quote.receivedAt);
+          if(book.coin!==signal.coin)throw Error('final_quote_identity_mismatch');
+          if(!stamp(book.time)||!stamp(book.receivedAt)||!C.freshBook(book,at,S.POLICY.maxBookAgeMs))throw Error('final_quote_stale_or_clock_mismatch');
+          const plan=C.buildPlan(signal,book,config,at),sourceIssues=sourceProblems({plan},clock(),C,S);if(sourceIssues.length)throw Error(sourceIssues.join('; '));
           const timing=T.assess({coin:signal.coin,side:signal.side,coinRows:minuteRows.get(signal.coin)||[],btcRows:minuteRows.get('BTC')||[],quarterRows:frameMap.get(signal.coin)['15m'],asOf:timingAt,now:at,risk:CLEAR_SERVER_RISK});
           const candidate={signal,plan,volume24h,timing};if(plan.valid&&[book.bids,book.asks].some(levels=>levels.reduce((sum,x)=>sum+x.sz,0)<plan.qty)){candidate.error='Insufficient observed L2 depth';candidate.knownRejection=true;}return candidate;
         }catch(e){check();pass.errors.push({coin:c.signal.coin,stage:'quote',error:e.message});return {...c,error:e.message};}}));
         pass.candidates=candidates;bindPass(pass);const decisionAt=clock();
         if(!C.sameCompletedWindow(asOf,decisionAt)){pass.status='rescreen_after_quotes';snapshot=(await req({type:'metaAndAssetCtxs'})).data;continue passes;}
         if(Math.floor(timingAt/MINUTE)!==Math.floor(decisionAt/MINUTE)){pass.minuteRefreshes=(pass.minuteRefreshes||0)+1;continue;}
+        const verifyFinalSources=(at,stage)=>{
+          const issues=candidates.flatMap(c=>sourceProblems(c,at,C,S).map(error=>({coin:c.plan.coin,error})));
+          if(!issues.length)return true;
+          (pass.sourceRefreshes||=[]).push({at,round,stage,issues});
+          if(round===3)for(const x of issues)pass.errors.push({...x,stage:'final_source'});
+          return false;
+        };
+        if(!verifyFinalSources(decisionAt,'before_ranking'))continue;
         const baseline=S.rankCandidates(candidates,decisionAt),candidate=T.rank(candidates,decisionAt,{risk:CLEAR_SERVER_RISK}),finalAt=clock();
         if(!C.sameCompletedWindow(asOf,finalAt)){pass.status='rescreen_before_decision';snapshot=(await req({type:'metaAndAssetCtxs'})).data;continue passes;}
         if(Math.floor(timingAt/MINUTE)!==Math.floor(finalAt/MINUTE))continue;
+        if(!verifyFinalSources(finalAt,'after_ranking'))continue;
         if([baseline.selected,candidate.selected].filter(Boolean).some(c=>S.inspect(c,finalAt).reasons.length)){pass.quoteRefreshes=(pass.quoteRefreshes||0)+1;continue;}
         record.baselineSelected=baseline.selected;record.candidateSelected=candidate.selected;record.selected=candidate.selected;record.timingAsOf=timingAt;record.decisionAt=finalAt;record.decisionFrozen=true;record.timingPolicy=T.POLICY;record.baselinePolicy=S.POLICY;record.baselineRankedCount=baseline.ranked.length;record.candidateRankedCount=candidate.ranked.length;
         pass.excluded=candidate.excluded.map(x=>({coin:x.candidate?.plan?.coin??x.candidate?.signal?.coin??null,reasons:x.reasons}));record.excluded=pass.excluded;
