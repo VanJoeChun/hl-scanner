@@ -1,0 +1,13 @@
+{
+  "id": "hl-v4-v6-forward-implementation-note-003",
+  "scope": "Pre-production compatibility correction for the existing 150-completed-bar preparation requirement; no market-rule or parameter tuning",
+  "observation": "First smoke received fresh contiguous full-window histories of 100, 43 and 92 daily bars for three markets. The unchanged core cannot produce a signal with fewer than 150 bars. Treating those known preparation failures as missing possible winners made every otherwise complete opportunity unavailable.",
+  "correction": "Only a new successful full-lookback response with 1..149 valid contiguous latest complete base-interval bars is a known indicator_warmup exclusion. Preserve the request, receipt and complete response as evidence. Do not infer a listing date. Empty, malformed, stale, gapped, short-delta or failed responses remain unavailable.",
+  "firstSmokePreserved": "hl-v4-v6-forward-smoke-001",
+  "unusedSecondSmoke": "Queued run 48349210806 canceled before start; no production data discarded",
+  "newSmokeBranch": "hl-v4-v6-forward-smoke-003",
+  "productionBranch": "hl-v4-v6-forward-data-001",
+  "productionStartedBeforeCorrection": false,
+  "preregistrationUnchanged": true,
+  "ordersEnabled": false
+}

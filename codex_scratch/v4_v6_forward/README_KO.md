@@ -26,7 +26,7 @@
 
 같은 작업의 watchdog이 기존 v4 수집과 T1 선별 수집을 점검해 정상 `workflow_dispatch`만 호출합니다. v4가 수집 중이어도 T1의 OI 관측이 오래 기다리지 않도록 별도로 점검합니다. 원래 워크플로·공식·데이터 브랜치는 수정하지 않습니다.
 
-첫 시험은 `hl-v4-v6-forward-smoke-001`, 운영은 `hl-v4-v6-forward-data-001`입니다. 시험 결과는 검증 표본에서 제외합니다. 예약 운영은 저장소 변수 `HL_FORWARD_AUTOSTART=true`일 때만 시작합니다. `HL_FORWARD_PAUSED=true`는 새 작업을 보류합니다. 실행 중인 작업까지 즉시 중지하려면 **이 새 워크플로를 비활성화하고 그 실행·대기 작업을 취소**합니다. 기존 v4/T1 워크플로는 중지하지 않습니다.
+첫 시험은 `hl-v4-v6-forward-smoke-001`에 보존하고, 운영 전 구현 보강은 별도 `hl-v4-v6-forward-smoke-003`에서 다시 검사합니다. 대기 중 취소한 002는 운영 표본이 아닙니다. 운영은 `hl-v4-v6-forward-data-001`입니다. 시험 결과는 검증 표본에서 제외합니다. 예약 운영은 저장소 변수 `HL_FORWARD_AUTOSTART=true`일 때만 시작합니다. `HL_FORWARD_PAUSED=true`는 새 작업을 보류합니다. 실행 중인 작업까지 즉시 중지하려면 **이 새 워크플로를 비활성화하고 그 실행·대기 작업을 취소**합니다. 기존 v4/T1 워크플로는 중지하지 않습니다.
 
 ```bash
 gh workflow disable hl-v4-v6-forward.yml --repo VanJoeChun/hl-scanner

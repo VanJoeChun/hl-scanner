@@ -6,6 +6,7 @@ const MINUTE=60000,clone=x=>JSON.parse(JSON.stringify(x)),stamp=x=>Number.isSafe
 const numeric=x=>(typeof x==='number'||typeof x==='string'&&x.trim()!=='')&&Number.isFinite(Number(x))?Number(x):null;
 const CLEAR_SERVER_RISK=Object.freeze({available:true,blockedSides:[],until:{L:null,S:null},events:[],reasons:[]});
 const SERVER_RISK_MODE='market_timing_only_without_browser_manual_stop_guard';
+const BASE_INTERVALS=new Set(['1d','4h','1h','15m']),REQUIRED_INDICATOR_BARS=150;
 const digest=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 function knownVeto(c){
   const t=c?.timing,e=t?.evidence,d=c?.plan?.side==='L'?1:-1;
@@ -39,22 +40,40 @@ async function collect({C,S,T,Cache,state,request,now=Date.now,universeLimit=0,s
     if(!x||!Object.hasOwn(x,'data')||!stamp(x.receivedAt)||x.receivedAt>clock()+1000)throw Error('missing_public_receipt_provenance');
     record.evidenceRequests.push({sequence:x.sequence??null,type:body.type,coin:body.coin??body.req?.coin??null,interval:body.req?.interval??null,sentAt:x.sentAt??null,receivedAt:x.receivedAt});return x;
   }
+  const candleReceipts=new Map();
   const cache=Cache.create({now:clock,store:{get:async key=>state.cache[key],set:async(key,value)=>{state.cache[key]=value;}},fetchRows:async(coin,interval,startTime,endTime,context)=>{
-    const x=await req({type:'candleSnapshot',req:{coin,interval,startTime,endTime}},{reserved:context?.reserved===true});return x.data;
+    const body={type:'candleSnapshot',req:{coin,interval,startTime,endTime}},x=await req(body,{reserved:context?.reserved===true});
+    candleReceipts.set(coin+'|'+interval,{request:clone(body),rawResponse:clone(x.data),sentAt:x.sentAt??null,receivedAt:x.receivedAt,sequence:x.sequence??null});return x.data;
   }});
-  const candles=async(coin,iv,asOf,context)=>{check();const rows=await cache.get(coin,iv,asOf,context);check();return rows;};
+  const candles=async(coin,iv,asOf,context)=>{
+    check();const key=coin+'|'+iv,before=candleReceipts.get(key);
+    try{const rows=await cache.get(coin,iv,asOf,context);check();return rows;}
+    catch(e){
+      check();const receipt=candleReceipts.get(key),ms=C.intervals[iv],expectedEnd=Math.floor(asOf/ms)*ms;
+      // Only a NEW successful full-lookback response can establish known
+      // indicator warmup. A delta, stale receipt, gap, HTTP failure or malformed
+      // candle remains an unknown data error. This never infers a listing date.
+      if(BASE_INTERVALS.has(iv)&&/완료봉 부족.*\/150\)/.test(e.message||'')&&receipt&&receipt!==before&&receipt.request.req.endTime===asOf&&receipt.request.req.startTime<=expectedEnd-REQUIRED_INDICATOR_BARS*ms){
+        let rows;try{rows=C.closedCandles(receipt.rawResponse,iv,asOf,1);}catch(_){}
+        if(rows&&rows.length>=1&&rows.length<REQUIRED_INDICATOR_BARS){
+          const warming=Error('indicator_warmup');warming.warmupEvidence={kind:'indicator_warmup',basis:'fresh_contiguous_completed_history_from_full_lookback_response_no_listing_date_inference',coin,interval:iv,asOf,availableBars:rows.length,requiredBars:REQUIRED_INDICATOR_BARS,rows:clone(rows),...clone(receipt)};throw warming;
+        }
+      }
+      throw e;
+    }
+  };
   function finish(status,baselineStatus='unavailable',candidateStatus='unavailable'){
     const at=clock();record.status=status;record.baselineStatus=baselineStatus;record.candidateStatus=candidateStatus;record.decisionAt=record.decisionFrozen?record.decisionAt:Math.max(record.asOf,at);record.finishedAt=at;
     record.primaryEligible=record.errors.length===0&&baselineStatus!=='unavailable'&&candidateStatus!=='unavailable';record.cache={...cache.stats};return record;
   }
   function bindPass(pass){
-    record.asOf=pass.asOf;record.rows=pass.rows;record.errors=pass.errors;record.candidates=pass.candidates;record.excluded=pass.excluded;record.marketContext=pass.marketContext;
+    record.asOf=pass.asOf;record.rows=pass.rows;record.errors=pass.errors;record.candidates=pass.candidates;record.excluded=pass.excluded;record.marketContext=pass.marketContext;record.warmupExclusions=pass.warmupExclusions;
     for(const k of ['listedCount','eligibleCount','scopeCount','volumeExcludedCount','limitedCount'])record[k]=pass[k];
   }
   try{
     let snapshot=(await req({type:'metaAndAssetCtxs'})).data;
     passes: for(let passNumber=1;passNumber<=3;passNumber++){
-      check();const asOf=clock(),scope=marketScope(snapshot,universeLimit),pass={number:passNumber,asOf,...scope,universe:undefined,rows:[],errors:[],candidates:[],excluded:[],sourceFrames:{},status:'screening'};
+      check();const asOf=clock(),scope=marketScope(snapshot,universeLimit),pass={number:passNumber,asOf,...scope,universe:undefined,rows:[],errors:[],candidates:[],excluded:[],warmupExclusions:[],sourceFrames:{},status:'screening'};
       record.screeningPasses.push(pass);bindPass(pass);
       if(!scope.universe.length){pass.status='no_eligible';return finish('no_eligible','wait','wait');}
       const btc=await candles('BTC','1d',asOf),bc=btc.map(x=>x.c),btc14=bc.at(-1)/bc.at(-15)-1,ema20=C.emaLast(bc,20),ema50=C.emaLast(bc,50),close=bc.at(-1);
@@ -72,7 +91,7 @@ async function collect({C,S,T,Cache,state,request,now=Date.now,universeLimit=0,s
             pass.sourceFrames[u.name]=Object.fromEntries(Object.entries(frames).map(([iv,rows])=>[iv,{count:rows.length,closedAt:rows.at(-1).T,sha256:digest(rows)}]));
             if(signal&&signal.criteria.filter(x=>x.name!=='현재 펀딩').every(x=>x.pass)){screened.push({signal,volume24h:u.volume24h});frameMap.set(u.name,frames);}
           }else pass.rows.push({coin:u.name,stage,side});
-        }catch(e){check();pass.errors.push({coin:u.name,stage:'base',error:e.message});pass.rows.push({coin:u.name,stage:'data_error'});}
+        }catch(e){check();if(e.warmupEvidence){const evidence=clone(e.warmupEvidence);pass.warmupExclusions.push(evidence);pass.rows.push({coin:u.name,stage:'indicator_warmup',interval:evidence.interval,availableBars:evidence.availableBars,requiredBars:evidence.requiredBars,evidenceSha256:digest(evidence)});}else{pass.errors.push({coin:u.name,stage:'base',error:e.message});pass.rows.push({coin:u.name,stage:'data_error'});}}
       }}
       await Promise.all([worker(),worker()]);check();
       for(let round=1;round<=3;round++){

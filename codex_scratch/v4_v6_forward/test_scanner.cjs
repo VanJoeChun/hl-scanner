@@ -80,3 +80,23 @@ test('null or blank funding and missing precision are unavailable, while an obse
   const badPrecision=harness((b,n)=>{const raw=fixture(b,n);if(b.type==='metaAndAssetCtxs')for(const c of raw[0].universe)c.szDecimals=null;return raw;}),bad=await badPrecision.run();assert.equal(bad.baselineStatus,'unavailable');assert.equal(bad.candidateStatus,'unavailable');assert.ok(bad.errors.some(x=>x.error==='final_market_spec_unavailable'));
   const zero=harness((b,n)=>{const raw=fixture(b,n);if(b.type==='metaAndAssetCtxs')for(const c of raw[1])c.funding='0';return raw;}),r=await zero.run();assert.equal(r.baselineStatus,'selected');assert.equal(r.candidateStatus,'selected');assert.equal(r.baselineSelected.plan.signal.funding,0);assert.equal(r.primaryEligible,true);
 });
+test('fresh contiguous short full-lookback base history is a known indicator warmup and does not poison valid markets',async()=>{
+  for(const [interval,count] of [['1d',100],['1h',43],['15m',92],['4h',149],['1d',1]]){
+    const h=harness((b,n)=>b.type==='candleSnapshot'&&b.req.coin==='ALT'&&b.req.interval===interval?fixture(b,n).slice(-count):fixture(b,n)),r=await h.run();
+    assert.equal(r.baselineStatus,'selected');assert.equal(r.candidateStatus,'selected');assert.equal(r.baselineSelected.plan.coin,'BETA');assert.equal(r.candidateSelected.plan.coin,'BETA');assert.equal(r.primaryEligible,true);assert.equal(r.errors.length,0);
+    const evidence=r.warmupExclusions[0];assert.equal(r.warmupExclusions.length,1);assert.equal(evidence.kind,'indicator_warmup');assert.equal(evidence.coin,'ALT');assert.equal(evidence.interval,interval);assert.equal(evidence.availableBars,count);assert.equal(evidence.requiredBars,150);assert.equal(evidence.rows.length,count);assert.equal(evidence.rawResponse.length,count);assert.equal(evidence.request.type,'candleSnapshot');assert.equal(evidence.request.req.endTime,r.asOf);assert.ok(evidence.request.req.startTime<=Math.floor(r.asOf/C.intervals[interval])*C.intervals[interval]-150*C.intervals[interval]);assert.ok(Number.isSafeInteger(evidence.receivedAt));assert.ok(Number.isSafeInteger(evidence.sequence));assert.equal(evidence.rows.at(-1).T,Math.floor(r.asOf/C.intervals[interval])*C.intervals[interval]-1);assert.ok(r.rows.some(x=>x.coin==='ALT'&&x.stage==='indicator_warmup'));
+    assert.equal(h.requests.some(x=>x.body.type==='l2Book'&&x.body.coin==='ALT'),false);
+  }
+});
+test('empty, gapped, stale, malformed and failed short responses remain unknown data errors rather than warmup',async()=>{
+  const changes=[rows=>[],rows=>rows.slice(-100).filter((_,i)=>i!==25),rows=>rows.slice(-100,-1),rows=>{const out=rows.slice(-100);out[25]={...out[25],h:'not-a-price'};return out;},()=>{throw Error('public_http_503');}];
+  for(const change of changes){
+    const h=harness((b,n)=>b.type==='candleSnapshot'&&b.req.coin==='ALT'&&b.req.interval==='1d'?change(fixture(b,n)):fixture(b,n)),r=await h.run();
+    assert.equal(r.warmupExclusions.length,0);assert.equal(r.primaryEligible,false);assert.ok(r.errors.some(x=>x.coin==='ALT'&&x.stage==='base'));assert.ok(r.rows.some(x=>x.coin==='ALT'&&x.stage==='data_error'));assert.equal(r.baselineSelected.plan.coin,'BETA');
+  }
+});
+test('a short delta response cannot be mistaken for full-lookback indicator warmup',async()=>{
+  const at=Date.UTC(2026,11,9,6,10),ms=C.intervals['1d'],oldEnd=at-48*ms,oldRows=bars({type:'candleSnapshot',req:{coin:'ALT',interval:'1d',endTime:oldEnd}}),state={cache:{'ALT|1d':{schema:1,coin:'ALT',interval:'1d',rows:oldRows,savedAt:at,fullFetchedAt:at}}};
+  const h=harness((b,n)=>b.type==='candleSnapshot'&&b.req.coin==='ALT'&&b.req.interval==='1d'?fixture(b,n).slice(-2):fixture(b,n),{initial:at,state}),r=await h.run();
+  assert.equal(r.warmupExclusions.length,0);assert.equal(r.primaryEligible,false);assert.ok(r.errors.some(x=>x.coin==='ALT'));const req=h.requests.find(x=>x.body.type==='candleSnapshot'&&x.body.req.coin==='ALT'&&x.body.req.interval==='1d').body.req;assert.ok(req.startTime>Math.floor(r.asOf/ms)*ms-150*ms);
+});

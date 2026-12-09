@@ -32,7 +32,7 @@ test('input bounds keep smoke/prod isolated and errors never disclose a token or
  assert.deepEqual(C.inputs(),{duration_minutes:'315',continue_chain:'true',data_branch:'hl-v4-v6-forward-data-001'});
  assert.deepEqual(C.inputs({minutes:2,continueChain:false,dataBranch:C.DATA_BRANCHES[0]}),{duration_minutes:'2',continue_chain:'false',data_branch:C.DATA_BRANCHES[0]});
  assert.equal(C.DATA_BRANCHES[1],'hl-v4-v6-forward-data-001','production default index must remain stable');
- assert.equal(C.inputs({dataBranch:'hl-v4-v6-forward-smoke-002'}).data_branch,'hl-v4-v6-forward-smoke-002');
+ for(const dataBranch of ['hl-v4-v6-forward-smoke-002','hl-v4-v6-forward-smoke-003'])assert.equal(C.inputs({dataBranch}).data_branch,dataBranch);
  for(const value of [0,1,331,2.5,NaN])assert.throws(()=>C.inputs({minutes:value}),/duration_minutes/);
  assert.throws(()=>C.inputs({continueChain:'true'}),/continue_chain/);for(const dataBranch of ['hl-v4-candle-data-001','hl-select-data-001','main'])assert.throws(()=>C.inputs({dataBranch}),/data_branch/);
  assert.throws(()=>C.createClient({token:''}),/ephemeral_github_token_missing/);
@@ -120,5 +120,5 @@ test('workflow only writes its new data branches, includes every referenced chec
  assert.doesNotMatch(y,/push origin.*hl-v4-candle-data|push origin.*hl-select-data|telegram\.json|\.venv|\bPAT\b|\bKEYCHAIN\b/i);
  assert.ok(y.indexOf('--validate-only true')<y.indexOf('for f in state.json'),'final checkpoint is validated before staging');
  assert.match(y,/hl-v4-v6-forward-smoke-001\|hl-v4-v6-forward-data-001/);
- assert.equal((y.match(/case "\$DATA_BRANCH" in hl-v4-v6-forward-smoke-001\|hl-v4-v6-forward-data-001\|hl-v4-v6-forward-smoke-002/g)||[]).length,2);
+ assert.equal((y.match(/case "\$DATA_BRANCH" in hl-v4-v6-forward-smoke-001\|hl-v4-v6-forward-data-001\|hl-v4-v6-forward-smoke-002\|hl-v4-v6-forward-smoke-003/g)||[]).length,2);
 });
