@@ -88,6 +88,16 @@
       "change": "Force removal limited to the brand-new isolated runner data worktree; original source main preserved.",
       "regression": "Execute actual workflow initialization script against a local bare repository; data tree contains marker only and source main unchanged.",
       "evaluationStartUnchanged": true
+    },
+    {
+      "reason": "actions/checkout uses the canonical HTTPS remote without a .git suffix.",
+      "change": "Accept exactly the two canonical URLs for VanJoeChun/hl-scanner, with or without .git; reject every other repository.",
+      "regression": "Canonical URL variants accepted; near-match and wrong-owner URLs rejected.",
+      "evaluationStartUnchanged": true
     }
+  ],
+  "failedBeforeObservationRuns": [
+    48409941744,
+    48410441464
   ]
 }

@@ -14,7 +14,7 @@ function locations(dataDir,runtimeDir){const data=path.resolve(dataDir),runtime=
 function allowed(rel){return rel===MARKER||rel==='latest.json'||/^runs\/[A-Za-z0-9._-]{1,120}\.json$/.test(rel)||/^minutes\/\d{4}-\d{2}-\d{2}\/\d{2}\.jsonl\.gz$/.test(rel);}
 function checkData(data,gitFn=git){
   assert(physical(gitFn(data,['rev-parse','--show-toplevel']))===physical(data),'h4_data_is_not_a_git_worktree_root');
-  assert(gitFn(data,['remote','get-url','origin'])===REMOTE,'h4_wrong_remote');
+  assert([REMOTE,REMOTE.slice(0,-4)].includes(gitFn(data,['remote','get-url','origin'])),'h4_wrong_remote');
   const marker=path.join(data,MARKER);noLinks(marker,data);assert(fs.existsSync(marker),'h4_data_branch_marker_missing');
   const m=JSON.parse(fs.readFileSync(marker,'utf8'));assert(m.repository===REPOSITORY&&m.branch===BRANCH,'h4_wrong_data_branch_marker');
   const tracked=gitFn(data,['ls-files']).split('\n').filter(Boolean);assert(tracked.every(allowed),'h4_data_contains_non_observation_tracked_files');
