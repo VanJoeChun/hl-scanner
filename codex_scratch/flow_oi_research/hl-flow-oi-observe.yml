@@ -1,0 +1,114 @@
+# Deployment of the preserved draft with isolated data and cancellation guards.
+name: flow oi h4 observation
+on:
+  workflow_dispatch:
+    inputs:
+      duration_minutes:
+        description: Observation minutes (2..315; chained sessions315)
+        type: number
+        default: 315
+        required: true
+      continue_chain:
+        description: Continue on this observer after completion
+        type: boolean
+        default: true
+        required: true
+  schedule:
+    - cron: '41 * * * *'
+concurrency:
+  group: hl-flow-oi-observe-001
+  cancel-in-progress: false
+permissions:
+  contents: write
+  actions: write
+jobs:
+  observe:
+    if: vars.HL_FLOW_OI_ENABLED == 'true' && vars.HL_FLOW_OI_PAUSED != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      DATA_BRANCH: hl-flow-oi-data-001
+      DURATION_MINUTES: ${{ inputs.duration_minutes }}
+      CONTINUE_CHAIN: ${{ github.event_name == 'schedule' || inputs.continue_chain }}
+      HL_FLOW_OI_PAUSED: ${{ vars.HL_FLOW_OI_PAUSED }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: source
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate exact repository and session
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = 'VanJoeChun/hl-scanner'
+          if [ -z "$DURATION_MINUTES" ]; then DURATION_MINUTES=315; echo 'DURATION_MINUTES=315' >> "$GITHUB_ENV"; fi
+          node source/codex_scratch/flow_oi_research/deployment_control.cjs validate "$DURATION_MINUTES"
+          date -u +'%Y-%m-%dT%H:%M:%SZ' | sed 's/^/FLOW_STARTED_AT=/' >> "$GITHUB_ENV"
+      - name: Restore only the isolated H4 data branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$DATA_BRANCH" = 'hl-flow-oi-data-001'
+          git -C source ls-remote --heads origin "refs/heads/$DATA_BRANCH" > "$RUNNER_TEMP/flow-head"
+          if [ -s "$RUNNER_TEMP/flow-head" ]; then
+            git -C source fetch --depth=1 origin "$DATA_BRANCH"
+            git -C source worktree add --detach "$GITHUB_WORKSPACE/data" FETCH_HEAD
+          else
+            git -C source worktree add --detach "$GITHUB_WORKSPACE/data" HEAD
+            git -C data checkout --orphan "$DATA_BRANCH"
+            git -C data rm -r --ignore-unmatch .
+            node -e "require('node:fs').writeFileSync('data/.h4-data-branch.json',JSON.stringify({repository:'VanJoeChun/hl-scanner',branch:'hl-flow-oi-data-001'}),{flag:'wx'})"
+            git -C data config user.name 'hl-flow-oi-observer'
+            git -C data config user.email 'hl-flow-oi-observer@users.noreply.github.com'
+            git -C data add -- .h4-data-branch.json
+            git -C data commit -m 'Initialize isolated H4 observation data'
+            git -C data push origin "HEAD:refs/heads/$DATA_BRANCH"
+          fi
+      - name: Run observer and deployment regression checks
+        run: node --test source/codex_scratch/flow_oi_research/test_*.cjs
+      - name: Prepare bounded append workspace
+        run: node source/codex_scratch/flow_oi_research/publication.cjs prepare --data-dir data --runtime-dir runtime
+      - name: Observe public H4 streams and publish checkpoints
+        shell: bash
+        run: |
+          set -euo pipefail
+          flow_pid=''
+          stop_flow() {
+            if [ -n "$flow_pid" ] && kill -0 "$flow_pid" 2>/dev/null; then
+              kill -TERM "$flow_pid" 2>/dev/null || true
+              wait "$flow_pid" || true
+            fi
+          }
+          trap stop_flow TERM INT EXIT
+          node source/codex_scratch/flow_oi_research/observer.cjs --data-dir runtime --minutes "$DURATION_MINUTES" &
+          flow_pid=$!
+          flow_ticks=0
+          while kill -0 "$flow_pid" 2>/dev/null; do
+            sleep 15
+            flow_ticks=$((flow_ticks+1))
+            if [ $((flow_ticks%20)) -eq 0 ]; then
+              node source/codex_scratch/flow_oi_research/publication.cjs publish --data-dir data --runtime-dir runtime --run-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --source-commit "$GITHUB_SHA" || echo 'Checkpoint failed; retained runtime data for the final retry'
+            fi
+          done
+          if wait "$flow_pid"; then flow_status=0; else flow_status=$?; fi
+          flow_pid=''
+          exit "$flow_status"
+      - name: Preserve final validated minute data
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -f runtime/latest.json ]; then exit 0; fi
+          node source/codex_scratch/flow_oi_research/publication.cjs publish --data-dir data --runtime-dir runtime --run-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --source-commit "$GITHUB_SHA"
+      - name: Request successor with the ephemeral GitHub token
+        if: always() && !cancelled() && (github.event_name == 'schedule' || inputs.continue_chain) && vars.HL_FLOW_OI_PAUSED != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FLOW_JOB_STATUS: ${{ job.status }}
+        run: node source/codex_scratch/flow_oi_research/deployment_control.cjs handoff
+# Public standard runner; no artifact uploads, paid runner or cache expansion.
+# To stop immediately: disable ONLY this workflow and cancel its active/queued
+# runs. PAUSED blocks new work but is sampled when the job starts.

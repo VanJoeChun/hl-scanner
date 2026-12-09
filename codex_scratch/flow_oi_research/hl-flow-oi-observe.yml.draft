@@ -1,0 +1,27 @@
+# 초안 — 배포하지 않음(사용자 결정 대기). VanJoeChun/hl-scanner 에 올릴 때만 .github/workflows/hl-flow-oi-observe.yml 로.
+name: flow oi h4 observation (draft)
+on:
+  workflow_dispatch: {}
+  schedule: [{cron: '41 * * * *'}]   # 보조 복구. 주 연속성은 실행 끝에서 다음 실행 dispatch
+concurrency: {group: hl-flow-oi-observe, cancel-in-progress: false}
+permissions: {contents: write, actions: write}
+jobs:
+  observe:
+    runs-on: ubuntu-latest           # 공개 저장소 표준 runner (유료 대형 runner 사용 안 함)
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: restore data branch
+        run: git fetch origin hl-flow-oi-data-001 && git worktree add data origin/hl-flow-oi-data-001 || (mkdir -p data)
+      - name: observe 315 min
+        run: node codex_scratch/flow_oi_research/observer.cjs --data-dir data --minutes 315
+      - name: commit minutes (gz, ~1-2MB/day)
+        run: |
+          cd data && git add -A && git -c user.name=hl-bot -c user.email=bot@users.noreply.github.com commit -qm "flow-oi minutes $GITHUB_RUN_ID" || true
+          git push origin HEAD:hl-flow-oi-data-001
+      - name: chain next run
+        if: always()
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: gh workflow run hl-flow-oi-observe.yml --ref main
