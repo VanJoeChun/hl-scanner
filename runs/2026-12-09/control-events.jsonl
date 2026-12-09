@@ -92,3 +92,5 @@
 {"type":"watchdog_dispatch_intent","at":1796844439434,"phase":"source","workflow":"hl-v4-observe.yml","attempt":1}
 {"type":"watchdog_dispatch_accepted","at":1796844439434,"phase":"source","workflow":"hl-v4-observe.yml","runId":null}
 {"type":"watchdog_dispatch_finished","at":1796844439434,"phase":"selection","runId":"48385895177","conclusion":"success"}
+{"type":"watchdog_observation","at":1796844498830,"available":true,"source":{"dataAt":1796844456270,"valid":true,"ageMs":42560,"startAt":1796844442000,"dataRunId":"48386088560","sourceDataAt":0,"busyRunIds":[]},"selection":{"dataAt":1796844395673,"valid":true,"ageMs":103157,"startAt":1796844383000,"dataRunId":"48385895177","sourceDataAt":1796843638298,"busyRunIds":[]},"sourceFresh":true,"selectionFresh":true}
+{"type":"watchdog_dispatch_finished","at":1796844498830,"phase":"source","runId":"48386088560","conclusion":"success"}
