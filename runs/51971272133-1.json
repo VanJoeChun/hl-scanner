@@ -1,0 +1,24 @@
+{
+  "schema": "hl-flow-oi-publication-001",
+  "repository": "VanJoeChun/hl-scanner",
+  "branch": "hl-flow-oi-data-001",
+  "runId": "51971272133-1",
+  "sourceCommit": "fa12719af94acfae302afd0ea7f13518ac2b30a7",
+  "checkpointAtUTC": "2026-12-26T19:57:28.592Z",
+  "latestUpdatedAt": 1798315043852,
+  "minuteFiles": [
+    {
+      "path": "minutes/2026-12-26/18.jsonl.gz",
+      "bytes": 1462833,
+      "rows": 2820,
+      "sha256": "81ffbc93a42304bda33e45eb6c57c5ef24656245e21dc89c8481a525f2629e18"
+    },
+    {
+      "path": "minutes/2026-12-26/19.jsonl.gz",
+      "bytes": 1302766,
+      "rows": 2614,
+      "sha256": "813c6ef91b3fa5d3cab7d25d4e6d173dd86f3fd45f80a6d08dd0e9d127aef81f"
+    }
+  ],
+  "ordersEnabled": false
+}
