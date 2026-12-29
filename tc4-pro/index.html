@@ -1,0 +1,28 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TC4 Pro · 추천과 성과</title><meta name="theme-color" content="#0c131b"><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head>
+<body><main><nav><a href="../">← 스캐너</a><a href="../tc4/#now">기존 TC4 실시간 ↗</a></nav>
+<header><div><small>HYPERLIQUID　 /　모의 관찰</small><h1>TC4 <em>Pro</em></h1></div><button id="refresh">↻ 기록 갱신</button></header>
+<div id="status" role="status">공개 관찰 기록 불러오는 중…</div>
+<div id="view" hidden>
+<section id="current"></section>
+<details><summary>어떻게 1순위를 고르나요?</summary>
+<p>두 방식 모두 기본 무기한 시장에서 24시간 거래대금 100만 달러 이상 상위 60개 중 연속 일봉 200개 이상인 종목을 봅니다. 현재 중간가(없으면 표시가격)를 오늘 종가로 가정한 잠정 투표입니다. 기존 TC4는 4표 롱·0표 숏 중 거래대금 1위입니다. 원본 화면을 누르는 순간의 결과는 매시간 기록과 다를 수 있습니다.</p>
+<p>Pro는 롱 3표 이상, 숏 1표 이하 중 BTC 대비 4·24시간 상대강도와 최근 매수·매도 체결 차이가 방향에 맞고 70점 이상인 최고점을 고릅니다. 동점이면 거래대금 순입니다. 점수는 승률이 아닙니다.</p>
+<p>확정 1시간봉의 LSMA 14·35, ATR과 밴드 폭, 96시간 종가별 거래대금으로 추정한 매물대, 30~90분 전 대비 OI 증가, 최근 5분 내 공개 체결 표본의 순매수 비율을 사용합니다. 매물대는 실제 가격별 체결 원장이 아니며 체결 차이도 전체 CVD가 아닙니다. OI 기준이 없으면 0점 처리합니다.</p>
+<p>스프레드 10bp 초과, 펀딩 절댓값 0.05% 초과, 양쪽 상위 5호가 중 한쪽이라도 5천 달러 미만, 최근 체결 10개 미만, LSMA 이격 3 ATR 초과 등은 제외합니다. 조회 누락 시 순위 확정을 보류합니다.</p></details>
+<h2>추천 성과 비교</h2>
+<div class="tools"><select id="side" aria-label="방향"><option value="0">롱 + 숏</option><option value="1">롱만</option><option value="-1">숏만</option></select>
+<select id="days" aria-label="기간"><option value="0">전체 기간</option><option value="7">최근 7일</option><option value="30">최근 30일</option><option value="90">최근 90일</option></select>
+<label><input type="checkbox" id="paired"> 동시 추천만</label></div>
+<div id="compare"></div>
+<details><summary id="costlabel">비용과 계산 기준</summary>
+<div class="tools"><label>편도 수수료 % <input type="number" min="0" max="5" step=".001" value=".045" id="fee"></label>
+<label>편도 체결비용 % <input type="number" min="0" max="5" step=".001" value=".03" id="slip"></label></div>
+<p>추천 직후 첫 분을 건너뛴 다음 1분봉 시가부터 각 시간의 마지막 분봉 종가까지 1배를 가정합니다. 순수익률 = 방향별 가격 수익률 − (수수료 + 스프레드·슬리피지 가정) × (1 + 종료가 / 진입가). 실제 체결·펀딩·청산은 반영하지 않습니다. 최대 유리·불리 변동은 비용 전 분봉 고저가 기준입니다.</p>
+<p>같은 종목도 매시간 별도 표본입니다. 겹치는 관측의 산술평균이며 계좌 누적 수익이 아닙니다. 순수익률이 0보다 큰 경우만 승리입니다. 동시 추천은 같은 회차·같은 방향 양쪽 결과가 모두 있는 건으로 비교합니다. 관망·대기·결측은 승률에서 제외합니다.</p></details>
+<h2>구간별 분석</h2><div class="tools" id="horizon"></div><div id="bands"></div>
+<details><summary>회차별 추천 · 관망 · 누락</summary><div id="cycles"></div><button id="older">이전 회차</button></details>
+<h2>추천 기록</h2><div class="tools"><select id="model" aria-label="방식"><option value="">두 방식</option><option>TC4</option><option>Pro</option></select><input type="search" placeholder="종목 검색" id="search" aria-label="종목 검색"><button id="csv">CSV 저장</button></div>
+<div id="history"></div><button id="more">더 보기</button>
+<footer>모의 연구 전용 · 매시간 예약 실행 · 시간은 기기 기준<br>데이터 지연·누락 가능 · 주문 및 지갑 연결 없음</footer>
+</div></main><script src="metrics.js"></script><script src="view.js"></script></body></html>

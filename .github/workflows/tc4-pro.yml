@@ -1,0 +1,40 @@
+name: TC4 Pro hourly observation
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: tc4-pro-hourly-v1
+  cancel-in-progress: false
+jobs:
+  observe:
+    if: github.repository == 'VanJoeChun/hl-scanner' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: app
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          ref: tc4-pro-data-v1
+          path: data
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node app/tc4-pro/test.cjs
+      - name: Sample public market data and resolve matured observations
+        env:
+          TC4_DATA: ${{ github.workspace }}/data
+        run: node app/tc4-pro/collect.cjs
+      - name: Publish observation ledger
+        working-directory: data
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add report.json cache.json prior.json
+          git diff --cached --quiet || git commit -m "Record TC4 comparison"
+          git push origin HEAD:tc4-pro-data-v1
