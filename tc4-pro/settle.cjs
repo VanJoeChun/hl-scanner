@@ -31,7 +31,7 @@ function bridge(rows,base,h,now){
  return add.length
 }
 function holes(rows,base,h){let n=0;for(let t=base;t<base+h*H;t+=M)if(rows.get(t)?.filled)n++;return n}
-async function update(rounds,api,now){
+async function update(rounds,api,now,trackPath=false){
  const need=new Map()
  for(const r of rounds)for(const p of r.picks){
   const due=periods.filter(h=>!p.returns[h]&&now>=r.entry+h*H+5000)
@@ -50,6 +50,9 @@ async function update(rounds,api,now){
   for(const [r,p,hs] of tasks)for(const h of hs){
    bridge(rows,r.entry,h,now)
    const result=settle(rows,r.entry,h,p.sign),n=result?holes(rows,r.entry,h):0
+   if(result&&trackPath&&r.rs&&p.model==='Pro+'&&h===24){
+    result.hourly=Array.from({length:24},(_,i)=>+rows.get(r.entry+(i+1)*H-M).c)
+   }
    if(result&&n<=Math.ceil(h*.6))p.returns[h]=n?{...result,filled:n}:result
   }
  })

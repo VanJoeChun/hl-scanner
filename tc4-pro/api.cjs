@@ -16,6 +16,8 @@ async function reserve(weight){
  }
 }
 async function info(body,weight=20){
+ if(body.type==='l2Book')weight=2
+ if(body.type==='recentTrades')weight=21
  if(!['candleSnapshot','metaAndAssetCtxs','recentTrades','l2Book','fundingHistory'].includes(body.type))throw Error('public data only')
  for(let i=0;;i++){
   while(true){
@@ -23,11 +25,13 @@ async function info(body,weight=20){
    if(used.reduce((a,u)=>a+u[1],0)+weight<=1030)break
    await sleep(600)
   }
-  used.push([Date.now(),weight])
+  const bill=[Date.now(),weight];used.push(bill)
   try{
    const r=await fetch('https://api.hyperliquid.xyz/info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)})
    if(!r.ok)throw Error('HTTP '+r.status)
-   return await r.json()
+   const result=await r.json()
+   if(body.type==='recentTrades'&&Array.isArray(result))bill[1]=20+Math.ceil(result.length/20)
+   return result
   }catch(e){if(i>=2)throw e;await sleep(3500*(i+1))}
  }
 }

@@ -80,7 +80,12 @@ async function past(){
 // 확인된 롱의 자동 기록과, 조건 없이 고른 대형 롱 1순위(비교용)의 24시간 평균
 async function pastPlus(){
  try{
-  const all=(await json('plus')).rounds.flatMap(r=>r.picks.map(p=>({...p,at:r.at,entry:r.entry}))),net=p=>p.returns[24]?p.returns[24].gross-.075*(1+p.returns[24].close/p.returns[24].entry):null
+  const ledger=await json('plus'),latest=ledger.rounds[0]
+  if(latest?.rs&&$('rs-home')){
+   const status={wait:'관망',reject:'순위 조건 미충족',incomplete:'자료 누락',pass:'롱 · '+latest.rs.coin}
+   $('rs-home').textContent='정기 관찰 '+clock(latest.at)+' · '+(status[latest.rs.status]||'집계 중')
+  }
+  const all=ledger.rounds.flatMap(r=>r.picks.map(p=>({...p,at:r.at,entry:r.entry}))),net=p=>p.returns[24]?p.returns[24].gross-.075*(1+p.returns[24].close/p.returns[24].entry):null
   const stat=m=>{const v=all.filter(p=>p.model===m).map(net).filter(x=>x!==null);return v.length?v.length+'건 평균 '+pct(v.reduce((a,b)=>a+b,0)/v.length)+' · 승률 '+Math.round(100*v.filter(x=>x>0).length/v.length)+'%':'아직 24시간이 지난 기록 없음'}
   const mine=all.filter(p=>p.model==='Pro+').slice(0,5)
   $('past2').innerHTML='확인된 롱: '+stat('Pro+')+'<br>비교용(조건 없는 대형 롱 1순위): '+stat('Big')+(mine.length?'<br>최근: '+mine.map(p=>esc(p.coin)+' '+clock(p.at)+(net(p)===null?'':' '+pct(net(p)))).join(' · '):'')+'<br>매시간 기록이라 서로 겹치는 기간이 많습니다. 100건도 실제로는 며칠치일 수 있습니다.'

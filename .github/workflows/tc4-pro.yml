@@ -29,6 +29,8 @@ jobs:
       - run: node app/tc4-liquidity/test.cjs
       - run: node app/tc4-liquidity/test-fix.cjs
       - run: node app/tc4-live/test-plus.cjs
+      - run: node app/tc4-liquidity/test-quotes.cjs
+      - run: node app/tc4-r/test.cjs
       - name: Sample public market data and resolve matured observations
         env:
           TC4_DATA: ${{ github.workspace }}/data
