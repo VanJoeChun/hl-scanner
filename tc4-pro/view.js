@@ -42,7 +42,7 @@ function render(){
  $('bands').innerHTML=tbl(['방식·점수','승/전체','승률','순익','유리','불리'],[stats('TC4',p=>p.model==='TC4'),stats('Pro 전체',p=>p.model==='Pro'),...[70,80,90].map(a=>stats(a===90?'90~100':a+'점대',p=>p.score>=a&&(a===90||p.score<a+10)))])+'<div class="note">유리·불리 = 보유 중 최대 유리·불리 변동률의 평균</div>'
  const cycles=rounds.filter(r=>!+$('days').value||r.at>=Date.now()-$('days').value*24*H)
  $('cycles').innerHTML=tbl(['최근 시점','TC4 롱','숏','Pro 롱','숏'],cycles.slice(0,cycleLimit).map(r=>[date(r.at),...models.flatMap(m=>[1,-1].map(s=>{
-  const p=r.picks.find(x=>x.model===m&&x.sign===s)
+  const p=r.picks.find(x=>(x.model===m||x.model===m+'(이전)')&&x.sign===s)
   return p?esc(p.coin):(m==='TC4'?r.lost:r.missing).length?'누락':'관망'
  }))]))+'<div class="note">기간에 포함된 전체 회차 · 예약이 지연되거나 건너뛰면 기록 시각이 달라집니다.</div>'
  $('older').hidden=cycles.length<=cycleLimit
@@ -71,7 +71,8 @@ async function refresh(){
   if(!r.ok)throw Error()
   const data=await r.json(),latest=data.rounds[0]
   if(!latest||data.version!==1)throw Error()
-  rounds=data.rounds;reportAt=data.updated
+  // Pro picks made before rule v3 (order book depth) stay visible but never mix into the statistics.
+  rounds=data.rounds.map(r=>r.v>=3?r:{...r,picks:r.picks.map(p=>p.model==='Pro'?{...p,model:'Pro(이전)'}:p)});reportAt=data.updated
   const stale=Date.now()-latest.at>2*H
   $('status').innerHTML=(stale?'<b class="warn">지연된 기록 · </b>':'')+date(latest.at)+' 관찰 · '+latest.eligible+'/'+latest.total+'종목 · '+rounds.length+'회 누적'
   $('current').innerHTML='<div class="grid">'+[1,-1].map(s=>card(latest,s)).join('')+'</div><div class="note">장중 잠정 투표 · 가상 진입 '+date(latest.entry)+' · 매시간 기록 갱신</div>'

@@ -13,6 +13,24 @@ function settle(rows,base,h,sign){
  const a=100*(high/entry-1),b=100*(low/entry-1)
  return {entry,close,gross:sign*100*(close/entry-1),mfe:sign===1?a:-b,mae:sign===1?b:-a}
 }
+// A few absent minutes (exchange history holes) are held flat at the previous close and counted.
+// Limits: 5 in a row, 1% of the horizon rounded up (1, 3, 8, 15), never the entry minute, only 10 minutes after the window closed.
+function bridge(rows,base,h,now){
+ const end=base+h*H
+ if(!rows.has(base)||now<end+10*M)return 0
+ const add=[]
+ let run=0,last=rows.get(base)
+ for(let t=base+M;t<end;t+=M){
+  const r=rows.get(t)
+  if(r){if(!r.filled)last=r;run=r.filled?run+1:0;continue}
+  if(++run>5)return 0
+  add.push({t,s:last.s,o:last.c,h:last.c,l:last.c,c:last.c,filled:true})
+ }
+ if(add.length>Math.ceil(h*.6))return 0
+ for(const r of add)rows.set(r.t,r)
+ return add.length
+}
+function holes(rows,base,h){let n=0;for(let t=base;t<base+h*H;t+=M)if(rows.get(t)?.filled)n++;return n}
 async function update(rounds,api,now){
  const need=new Map()
  for(const r of rounds)for(const p of r.picks){
@@ -30,9 +48,10 @@ async function update(rounds,api,now){
    for(const b of candles)if(b.s===c&&b.t>=start&&b.t<end&&b.t+M<=now)rows.set(b.t,b)
   }
   for(const [r,p,hs] of tasks)for(const h of hs){
-   const result=settle(rows,r.entry,h,p.sign)
-   if(result)p.returns[h]=result
+   bridge(rows,r.entry,h,now)
+   const result=settle(rows,r.entry,h,p.sign),n=result?holes(rows,r.entry,h):0
+   if(result&&n<=Math.ceil(h*.6))p.returns[h]=n?{...result,filled:n}:result
   }
  })
 }
-module.exports={periods,settle,update}
+module.exports={periods,settle,update,bridge,holes}

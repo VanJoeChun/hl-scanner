@@ -46,8 +46,11 @@ async function warm(){
  await pool(names,async c=>{
   let a=cache[c]??={}
   if(a.day!==day||!a.daily?.length){
-   const rows=await bars(c,'1d',day-500*D,day-1)
-   if(!rows.length)throw Error('daily')
+   const got=await bars(c,'1d',day-500*D,now)
+   if(!got.length)throw Error('daily')
+   // Only today's unfinished candle means a listing without history, not a failed request.
+   const rows=got.filter(x=>x.t<day)
+   a.fresh=!rows.length
    a.daily=T.closes(rows,day-D);a.day=day
    a.gap=a.daily.length<200 && rows.some(x=>x.t<=day-200*D)
   }

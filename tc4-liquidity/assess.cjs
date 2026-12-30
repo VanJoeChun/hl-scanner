@@ -1,5 +1,5 @@
 'use strict'
-const {settle,periods}=require('../tc4-pro/settle.cjs')
+const {settle,periods,bridge,holes}=require('../tc4-pro/settle.cjs')
 const H=3600000,M=60000
 function paths(map,start,h,p){
  const r=settle(map,start,h,p.sign)
@@ -45,13 +45,15 @@ async function updateExtra(rounds,api,now){
     const rows=await api.bars(coin,'1m',r.entry,limit-1)
     for(const x of rows)if(x.s===coin&&x.t+M<=limit)map.set(x.t,x)
    }
+   bridge(map,r.entry,1,now)
    const start=bos(map,r,p)
    if(start&&start<=end)p.after??={entry:start,returns:{}}
    for(const h of periods){
     for(const [t,obj] of [[r.entry,p],[p.after?.entry,p.after]]){
      if(!obj||obj.returns[h]||t+h*H>end)continue
-     const result=paths(map,t,h,p)
-     if(result)obj.returns[h]=result
+     bridge(map,t,h,now)
+     const result=paths(map,t,h,p),n=result?holes(map,t,h):0
+     if(result&&n<=Math.ceil(h*.6))obj.returns[h]=n?{...result,filled:n}:result
     }
    }
   }

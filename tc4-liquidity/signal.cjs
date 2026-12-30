@@ -72,7 +72,8 @@ function select(ranked,cache,five,now,pro,unavailable){
  const day=Math.floor(now/86400000)*86400000
  for(const r of ranked){
   const a=cache[r.coin]
-  if(a?.day!==day||a.gap||!a.daily?.length){gaps.push(r.coin);continue}
+  if(a?.day===day&&(a.fresh||a.gap))continue
+  if(a?.day!==day||!a.daily?.length){gaps.push(r.coin);continue}
   if(a.daily.length<200)continue
   const list=inspect(five.get(r.coin)||[],now,r.px)
   if(!list){gaps.push(r.coin);continue}
