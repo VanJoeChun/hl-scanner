@@ -2,9 +2,11 @@
 const api=require('../tc4-pro/api.cjs'),T=require('../tc4-pro/core.js'),{prepare,finish,sum}=require('../tc4-pro/rules.cjs'),{update}=require('../tc4-pro/settle.cjs')
 const {info,read,save,H,M,D,pool}=api
 const getFive=require('./candles.cjs'),{select}=require('./signal.cjs'),{updateExtra}=require('./assess.cjs'),{step}=require('./market.cjs')
+const P=require('../tc4-live/plus.js'),plus=read('plus.json',{version:1,rounds:[]})
 const extra=read('liquidity.json',{version:1,rounds:[]})
 const state=read('report.json',{version:1,rounds:[]})
 const log=()=>{state.updated=Date.now();save('report.json',state)}
+const lostAny=(missing,big)=>missing.some(c=>big.includes(c))
 async function collect(){
  const key=Math.floor(Date.now()/H)
  if(!state.rounds.some(r=>r.key===key)){
@@ -31,6 +33,7 @@ async function collect(){
   const ctx=new Map(raw[0].universe.map((r,i)=>[r.name,raw[1][i]]))
   const prior=Object.fromEntries(ranked.map(r=>[r.coin,[{oi:+ctx.get(r.coin).openInterest,at:now},...[prev[r.coin]??[]].flat().filter(x=>now-x.at<2*H)].slice(0,6)]))
   const {baseline,setups,lost,missing,excluded,eligible}=prepare(ranked,cache,now)
+  const bigs=P.candidates(setups).map(s=>({...s,px:ranked.find(r=>r.coin===s.coin).px}))
   const choices=[],why={}
   for(const s of setups){
    const l=live[s.coin]
@@ -57,9 +60,28 @@ async function collect(){
   const market=step(read('market.json',{version:1,rounds:[]}),r.key,now,ranked)
   save('market.json',market)
   state.rounds.unshift(r);save('prior.json',prior);log()
+  // Pro+: the best large-coin long that passes all three checks, next to the best one without them as a control.
+  // Uses closed 4h bars and the prices of this snapshot, so the extra requests cannot change what was knowable at entry.
+  try{
+   const checked=[],lost=[]
+   for(const s of bigs){
+    const x=await info(P.request(s.coin,now),27).then(raw=>P.levels(P.rows(raw),now)).catch(()=>null)
+    if(!x){lost.push(s.coin);continue}
+    const marks=P.marks(x,s.px);checked.push({...s,marks,n:marks.filter(Boolean).length,r4:x.r4,vah:x.vah,adx:x.adx,plus:x.plus,minus:x.minus})
+   }
+   const best=checked.find(s=>s.n===3),picks=[]
+   if(!lost.length&&!lostAny(missing,P.BIG)){
+    if(best)picks.push({model:'Pro+',sign:1,coin:best.coin,score:best.base,returns:{}})
+    if(checked[0])picks.push({model:'Big',sign:1,coin:checked[0].coin,score:checked[0].base,n:checked[0].n,returns:{}})
+   }
+   plus.rounds.unshift({key:r.key,at:now,entry:r.entry,v:1,checked,lost,picks})
+   console.log('plus',checked.map(s=>[s.coin,s.base,s.n]),lost)
+  }catch(e){console.error('Plus unavailable',e.message)}
  }
  await update(state.rounds.filter(r=>Date.now()-r.entry<72*H),api,Date.now())
  await updateExtra(extra.rounds,api,Date.now())
+ await update(plus.rounds.filter(r=>Date.now()-r.entry<72*H),api,Date.now()).catch(e=>console.error('Plus settle',e.message))
+ plus.updated=state.updated;save('plus.json',plus)
  log()
  extra.updated=state.updated
  save('liquidity.json',extra)

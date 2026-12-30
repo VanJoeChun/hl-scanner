@@ -18,7 +18,20 @@ function card(side,sign,pending){
 <div class="coin">${p?'':'<span class="px">가장 가까운 후보 </span>'}${esc(s.coin)}</div><div class="row"><span class="px">$${TC4.price(s.px)}</span><span class="px">${s.score} / 100 (통과 70)</span></div>
 <div class="bar"><i style="width:${Math.max(0,Math.min(100,s.score))}%"></i></div><dl>${rows.map(r=>`<div><dt>${r[0]}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl></article>`
 }
+// 과거 시험에서 근거가 가장 뚜렷했던 신호: 대형 10종 롱 + 확인 조건 3개
+function plusCard(r){
+ const q=r.plus,head=t=>`<div class="row"><span class="side">확인된 롱 ${t}</span><span class="tag">대형 10종 전용</span></div>`
+ if(!q)return `<article class="off wide">${head('· 확인 중')}</article>`
+ const s=q.pick||q.near,bad=q.lost.length?`<p class="note warn">확인하지 못한 코인: ${esc(q.lost.join(', '))}</p>`:''
+ if(!s)return `<article class="off wide">${head('· 관망')}<p class="note">${q.lost.length?'':'대형 10종 가운데 롱 1차 점수를 통과한 코인이 없습니다.'}</p>${bad}</article>`
+ const m=[['가격이 지난주 R4 위',s.marks[0],'$'+TC4.price(s.r4)],['4시간 종가가 VAH 위',s.marks[1],'$'+TC4.price(s.vah)],['상승 추세가 강함 (ADX 20 초과)',s.marks[2],s.plus>s.minus?'ADX '+s.adx.toFixed(0):'하락 방향']]
+ return `<article class="${q.pick?'':'off '}wide">${head(q.pick?'1순위':'· 관망')}
+<div class="coin">${q.pick?'':'<span class="px">가장 가까운 후보 </span>'}${esc(s.coin)}</div><div class="row"><span class="px">$${TC4.price(s.px)}</span><span class="px">조건 ${s.n}/3 충족</span></div>
+<dl class="chk">${m.map(x=>`<div><dt>${x[0]} <span class="px">${esc(x[2])}</span></dt><dd class="${x[1]?'up':'dim'}">${x[1]?'✓ 충족':'미충족'}</dd></div>`).join('')}</dl>${bad}
+<p class="note">24시간 보유 기준. 과거(2023~26) 평균 +1.1%, 승률 52%, 나쁜 5%는 하루 -7% 안팎. 앞으로도 맞는지는 기록 중입니다.</p></article>`
+}
 function show(r,old){
+ $('plus').className=old?'old':'';$('plus').innerHTML=plusCard(r)
  $('cards').className='grid'+(old?' old':'')
  $('cards').innerHTML=card(r.long,1,r.pending)+card(r.short,-1,r.pending)
  const n=[]
@@ -43,7 +56,9 @@ async function run(){
   let step=''
   const io={now:Date.now,partial:r=>{if(!last)show(r,true)},progress:(i,n)=>{step=i+'/'+n+'개 확인';say(step);$('bar').style.width=Math.max(3,95*i/n)+'%'},
    info:L.client({fetcher:(u,o)=>fetch(u,{...o,signal:AbortSignal.timeout(15000)}),now:Date.now,sleep:n=>new Promise(r=>setTimeout(r,n)),used:box.get('used',[]),save:v=>box.set('used',v),wait:s=>say('조회 한도 때문에 잠시 대기 '+s+'초'+(step?' · '+step:''))})}
-  const r=await L.scan({io,T:TC4,R:TC4Rules,cache,prior})
+  const r=await L.scan({io,T:TC4,R:TC4Rules,P:TC4Plus,cache,prior})
+  show(r,false)
+  const store=box.get('levels',{});r.plus=await L.confirm({io,P:TC4Plus,bigs:r.bigs,store});box.set('levels',store)
   box.set('cache',cache);box.set('prior',prior);box.set('last',r)
   last=r;$('bar').style.width='100%';show(r,false);busy=false;label()
  }catch(e){
@@ -62,10 +77,19 @@ async function past(){
   $('past').insertAdjacentHTML('afterend','<p class="note">자동 수집 기록 '+list.length+'건 · 왕복 비용 0.15% 차감 · 이 화면에서 계산한 결과는 기록에 넣지 않습니다.</p>')
  }catch{$('past').textContent='기록을 불러오지 못했습니다.'}
 }
+// 확인된 롱의 자동 기록과, 조건 없이 고른 대형 롱 1순위(비교용)의 24시간 평균
+async function pastPlus(){
+ try{
+  const all=(await json('plus')).rounds.flatMap(r=>r.picks.map(p=>({...p,at:r.at,entry:r.entry}))),net=p=>p.returns[24]?p.returns[24].gross-.075*(1+p.returns[24].close/p.returns[24].entry):null
+  const stat=m=>{const v=all.filter(p=>p.model===m).map(net).filter(x=>x!==null);return v.length?v.length+'건 평균 '+pct(v.reduce((a,b)=>a+b,0)/v.length)+' · 승률 '+Math.round(100*v.filter(x=>x>0).length/v.length)+'%':'아직 24시간이 지난 기록 없음'}
+  const mine=all.filter(p=>p.model==='Pro+').slice(0,5)
+  $('past2').innerHTML='확인된 롱: '+stat('Pro+')+'<br>비교용(조건 없는 대형 롱 1순위): '+stat('Big')+(mine.length?'<br>최근: '+mine.map(p=>esc(p.coin)+' '+clock(p.at)+(net(p)===null?'':' '+pct(net(p)))).join(' · '):'')+'<br>매시간 기록이라 서로 겹치는 기간이 많습니다. 100건도 실제로는 며칠치일 수 있습니다.'
+ }catch{$('past2').textContent='확인된 롱 기록은 다음 자동 수집부터 쌓입니다.'}
+}
 last=box.get('last',null);if(last?.v!==1)last=null
 if(last)show(last,true);else $('cards').innerHTML=''
 $('go').onclick=run
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!busy&&(!last||Date.now()-last.at>5*M))run()})
 setInterval(label,30000)
-run();past()
+run();past();pastPlus()
 })()

@@ -21,15 +21,19 @@ dl{margin:0}dl div{display:flex;justify-content:space-between;gap:10px;border-to
 .note{font-size:13px;color:var(--dim);margin:10px 0 0}.warn{color:var(--warn)}h2{font-size:17px;margin:28px 0 10px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 12px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 2px;text-align:right}th{font-weight:500;color:var(--dim);font-size:12px}td{border-top:1px solid var(--line)}th:first-child,td:first-child{text-align:left}.up{color:var(--good)}.dn{color:var(--bad)}
 footer{margin-top:28px;font-size:12px;color:var(--dim);text-align:center}a{color:var(--blue)}.old{opacity:.55}
+.wide{background:#13262c}.wide.off{background:var(--card);border-top-color:#6b8095}.chk{margin-top:10px}.dim{color:var(--dim)}h2.sub{margin:22px 0 10px}
 @media(max-width:560px){.grid{grid-template-columns:1fr}}
 </style></head>
 <body><main>
 <header><h1>지금 롱·숏 1순위</h1><button id="go" type="button">다시 계산</button></header>
 <p id="status" role="status" aria-live="polite">준비 중…</p><div class="track" aria-hidden="true"><i id="bar"></i></div>
+<div id="plus"></div>
+<h2 class="sub">전체 코인 TC4 Pro 1순위</h2>
 <div id="cards" class="grid"></div>
 <p class="note" id="foot"></p>
+<h2>확인된 롱 기록</h2><p id="past2" class="note">불러오는 중…</p>
 <h2>지난 추천 성과</h2><div id="past" class="note">불러오는 중…</div>
 <footer>TC4 Pro 점수순 · 공개 시세만 읽음 · 주문 기능 없음<br><a href="tc4-pro/">연구 기록</a> · <a href="v6/">이전 스캐너</a></footer>
 </main>
-<script src="tc4-pro/core.js"></script><script src="tc4-live/rules.js"></script><script src="tc4-live/engine.js"></script><script src="tc4-live/app.js"></script>
+<script src="tc4-pro/core.js"></script><script src="tc4-live/rules.js"></script><script src="tc4-live/plus.js"></script><script src="tc4-live/engine.js"></script><script src="tc4-live/app.js"></script>
 </body></html>

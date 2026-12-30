@@ -3,7 +3,7 @@
 'use strict'
 const M=60000,H=60*M,D=24*H,LIMIT=1180
 const BIG=new Set(['BTC','ETH','SOL','XRP','DOGE','BNB','ADA','LINK','AVAX','LTC'])
-const cost=b=>b.type==='candleSnapshot'?20+Math.floor((b.req.endTime-b.req.startTime)/({'1h':H,'1d':D}[b.req.interval]*60)):b.type==='recentTrades'?21:b.type==='l2Book'?2:20
+const cost=b=>b.type==='candleSnapshot'?20+Math.floor((b.req.endTime-b.req.startTime)/({'1h':H,'4h':4*H,'1d':D}[b.req.interval]*60)):b.type==='recentTrades'?21:b.type==='l2Book'?2:20
 // 분당 한도(IP 기준 1,200) 안에서만 요청한다. 새로고침해도 쓴 양을 기억한다.
 function client({fetcher,now,sleep,used=[],save=()=>{},wait=()=>{}}){
  return async function info(body){
@@ -76,7 +76,7 @@ function why(R,s,ctx,trades,book,now){
  if(s.sign*sum(f.map(t=>t.px*t.sz*(t.side==='B'?1:-1)))<=0)return s.sign===1?'최근 체결이 매도 우위':'최근 체결이 매수 우위'
  return '점수가 70점에 못 미침'
 }
-async function scan({io,T,R,cache,prior}){
+async function scan({io,T,R,P,cache,prior}){
  for(let round=0;;round++){
   const hour=Math.floor(io.now()/H)
   let raw=await io.info({type:'metaAndAssetCtxs'}),at=io.now(),list=T.universe(raw).ranked
@@ -130,8 +130,21 @@ async function scan({io,T,R,cache,prior}){
    if(!v.length||now-v[0].at>=10*M)v.unshift({oi:+ctx.get(r.coin).openInterest,at:now})
    prior[r.coin]=v.slice(0,12)
   }
-  return {v:1,at:now,long:side[1],short:side[-1],eligible:p.eligible,total:list.length,lost:[...lost],excluded:p.excluded}
+  return {v:1,at:now,long:side[1],short:side[-1],eligible:p.eligible,total:list.length,lost:[...lost],excluded:p.excluded,bigs:P?P.candidates(p.setups).map(s=>({...s,px:px.get(s.coin).px})):[]}
  }
 }
-return {client,scan,load,merge,cost,BIG,M,H,D,LIMIT}
+// Pro+ : 대형 10종 롱 후보를 점수순으로 보며 세 조건을 모두 채운 첫 코인을 찾는다. 4시간봉이 바뀌기 전에는 다시 받지 않는다.
+async function confirm({io,P,bigs,store}){
+ const list=[],lost=[];let pick=null
+ for(const s of bigs){
+  const slot=Math.floor(io.now()/P.F)*P.F
+  let x=store[s.coin]
+  try{if(x?.slot!==slot){x=P.levels(P.rows(await io.info(P.request(s.coin,io.now()))),io.now());if(!x)throw Error('4시간봉 부족');store[s.coin]=x}}catch{lost.push(s.coin);continue}
+  const marks=P.marks(x,s.px),r={...s,marks,n:marks.filter(Boolean).length,r4:x.r4,vah:x.vah,close:x.close,adx:x.adx,plus:x.plus,minus:x.minus}
+  list.push(r)
+  if(r.n===3){pick=r;break}
+ }
+ return {pick,near:pick?null:list.slice().sort((a,b)=>b.n-a.n||b.base-a.base)[0]??null,checked:list.length,lost}
+}
+return {client,scan,confirm,load,merge,cost,BIG,M,H,D,LIMIT}
 })
