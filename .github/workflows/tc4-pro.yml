@@ -26,15 +26,16 @@ jobs:
         with:
           node-version: '22'
       - run: node app/tc4-pro/test.cjs
+      - run: node app/tc4-liquidity/test.cjs
       - name: Sample public market data and resolve matured observations
         env:
           TC4_DATA: ${{ github.workspace }}/data
-        run: node app/tc4-pro/collect.cjs
+        run: node app/tc4-liquidity/collect.cjs
       - name: Publish observation ledger
         working-directory: data
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add report.json cache.json prior.json
+          git add liquidity.json report.json cache.json prior.json
           git diff --cached --quiet || git commit -m "Record TC4 comparison"
           git push origin HEAD:tc4-pro-data-v1

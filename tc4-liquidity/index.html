@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c131b"><link rel="icon" href="data:,">
+<title>TC4 Liquidity · 네 전략 비교</title>
+<link rel="stylesheet" href="../tc4-pro/style.css">
+<style>
+h1{font-size:clamp(28px,6vw,38px)}h2{margin:24px 0 12px}.grid{gap:10px}.method{background:#141f2b;border:1px solid var(--line);border-radius:16px;overflow:hidden;padding:14px}.method.saved{border-color:var(--good)}.method h3{font-size:17px;margin:0}.method button{font-size:12px;padding:4px 8px}.legs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:14px}.leg{padding:10px;background:var(--bg);border-radius:10px;min-width:0}.leg strong{display:block;font-size:21px;overflow-wrap:anywhere}.leg .sub{margin-top:3px}.muted{color:var(--dim)}#tabs{margin-top:12px}.tools select{flex:1;max-width:190px}.panel td:first-child{white-space:normal;min-width:48px}.panel{margin-bottom:6px}.method details{padding:8px 2px 0;border:0}.method summary{font-size:13px}.section-note{font-size:13px;color:var(--dim);margin:4px 0 12px}.help p{margin:8px 0}h3{font-size:16px;margin:16px 0 8px}.subline{font-size:13px;color:var(--dim)}.pair{padding-top:10px;margin-top:10px;border-top:1px solid var(--line)}.accent{color:#f6cb7e}#recent details{padding:12px}#recent summary{font-size:13px}.tools button{font-size:13px}.metric{font-weight:700;color:var(--blue)}.notice{padding:10px 12px;background:#182739;border-radius:8px;margin:8px 0;font-size:13px}.panel table{font-size:13px}#state{min-height:22px}small{letter-spacing:1px}
+@media(max-width:600px){.panel table{font-size:12px}.panel td:first-child{font-size:11px;max-width:76px}nav{font-size:13px}.method{padding:12px}.leg{padding:9px 11px}.grid{gap:10px}.tools select{padding:8px 4px}td,th{padding:9px 2px}}
+</style></head>
+<body><main>
+<nav><a href="../">← 스캐너</a><a href="../tc4/#now">TC4 실시간</a><a href="../tc4-pro/">기존 Pro 기록 ↗</a></nav>
+<header><div><small>HYPERLIQUID　/　모의 관찰</small><h1>TC4 <em>Liquidity</em></h1></div><button id="refresh">↻ 갱신</button></header>
+<div id="state" class="note" role="status">공개 기록을 불러오는 중…</div>
+<div id="main" hidden>
+<div id="cards" class="grid"></div>
+<div class="section-note">☆ 킵은 이 브라우저에만 저장됩니다. 보관 여부와 관계없이 네 방식 모두 추적합니다.</div>
+<details class="help"><summary>스윕 · BOS · 1순위 선정 기준</summary>
+<p>기본 무기한 시장 중 24시간 거래대금 100만 달러 이상 상위 60개, 연속 일봉 200개 이상이 대상입니다. 주문 없이 시간별로 첫 후보를 새로 기록합니다.</p>
+<p>TC4는 현재가를 오늘 종가로 간주한 4표 롱·0표 숏 중 거래대금 1위입니다. Pro는 3표 이상 롱·1표 이하 숏 중 상대강도, LSMA, 매물대 추정, OI, 체결 불균형, 변동성 등을 합산해 70점 이상만 선정합니다.</p>
+<p>Liquidity는 최근 60분 내 확정 15분봉이 직전 스윙 저점을 이탈한 뒤 양봉으로 복귀하면 롱, 고점을 넘었다 음봉으로 복귀하면 숏 후보입니다. 좌우 5봉이 필요하며 확정 이전에는 사용하지 않습니다. 긴 꼬리·복귀 폭·손익비·신선도를 평가합니다. 복귀가 깨졌거나 손절·목표에 이미 도달한 후보는 제외합니다.</p>
+<p>Pro + Liquidity는 같은 종목·방향에서 두 조건을 모두 충족해야 합니다. Pro 점수 60%와 스윕 점수 40%로 정렬합니다. 네 방식 모두 동점은 거래대금순입니다. 점수는 승률이 아닙니다.</p>
+<p>BOS는 스윕 시점까지 확정된 최근 5분 스윙 고점·저점을 이후 5분봉 종가가 돌파한 경우입니다. 손절선은 스윕 봉 극값, 반대편 목표는 스윕 당시 확정된 반대 스윙입니다. 실제 주문 위치를 알 수 없는 가격 기반 추정입니다.</p></details>
+<h2>네 방식의 성과</h2>
+<div class="tools"><select id="side" aria-label="방향"><option value="0">롱 + 숏</option><option value="1">롱만</option><option value="-1">숏만</option></select>
+<select id="days" aria-label="기간"><option value="0">공통 시작 이후</option><option value="7">7일</option><option value="30">30일</option><option value="90">90일</option></select></div>
+<div class="tools"><label><input type="checkbox" id="matched"> 네 방식 모두 같은 방향을 추천한 회차만</label></div>
+<div class="tools" id="tabs"></div>
+<div id="stats"></div>
+<details class="help"><summary id="cost"></summary>
+<div class="tools"><label>편도 수수료 % <input id="fee" type="number" min="0" max="5" step=".001" value=".045"></label><label>편도 체결비용 % <input id="slip" type="number" min="0" max="5" step=".001" value=".03"></label></div>
+<p>기존 Pro와 동일하게 추천 시각에서 60~120초 뒤 1분봉 시가 진입, 기간 마지막 1분봉 종가 종료로 계산합니다. 1배 단순 수익률에서 진입·종료 명목에 각각 비용을 적용합니다. 펀딩과 실제 체결·청산은 제외합니다.</p>
+<p>순익은 건당 평균이고 양수만 승리입니다. 반복 추천과 구간 중복이 있어 계좌 누적수익으로 볼 수 없습니다. 네 방식의 동일 회차 중 조회 누락이 없는 회차만 비교합니다. 관망·미성숙·결측은 승률에서 뺍니다. 유리·불리는 각 구간 중 고저가 기준 비용 전 평균 최대 변동입니다.</p></details>
+<h2>스윕 이후의 경로</h2>
+<div id="diagnosis"></div>
+<details class="help"><summary>반전·손절·목표·손익비 해석</summary>
+<p>진입가가 손절선과 목표 사이인 사례에서만 경로를 집계합니다. 반전 성공은 기간 중 손절선을 건드리지 않고 종료 순익이 양수인 비율입니다. 손절 유효는 손절한 거래 중 만기 보유 대비 순익이 개선된 비율입니다.</p>
+<p>반대편 도달은 손절 이후를 포함한 전체 접촉률입니다. 목표 우선은 손절 전에 목표에 닿은 비율입니다. 같은 1분봉에 둘 다 닿으면 손절 우선이며 손절선을 건너뛴 경우 더 불리한 시가를 씁니다. 손절 적용은 목표가에서 자동 익절하지 않습니다.</p>
+<p>계획 R은 비용 후 목표 수익을 최초 손절 예상 손실로 나눈 값, 실현 R은 손절 적용 또는 만기 종료 순익을 같은 위험으로 나눈 값의 평균입니다. 슬리피지와 가격 공백으로 −1R보다 나쁠 수 있습니다.</p></details>
+<h2>BOS 확인 전후</h2><div id="bos"></div>
+<p>같은 추천에서 즉시 진입과 구조 돌파를 기다린 진입을 비교합니다. 최초 진입 이후 1시간 내, 손절·목표 접촉 전에 완결된 5분봉으로 확인하고 1분 뒤 진입합니다. 이미 돌파했거나 비교 가격이 없거나 양쪽 평가가 끝나지 않은 사례는 제외합니다. 확인된 사례만 비교하므로 기다리다 놓친 기회는 포함되지 않습니다.</p>
+<h2>추천별 기록</h2>
+<div class="tools"><select id="model" aria-label="전략"><option value="">전체 방식</option><option>TC4</option><option>Pro</option><option>Liquidity</option><option value="Pro+Liquidity">Pro + Liquidity</option></select><input id="query" type="search" aria-label="종목" placeholder="종목 검색" style="width:96px"><button id="export">CSV</button></div>
+<div id="recent"></div><button id="next">더 보기</button>
+<footer>기기 현지 시각 · 공개 시세 · 시간별 예약은 지연될 수 있음<br>독립 검증 전 · 실주문 및 지갑 연결 없음</footer></div></main>
+<script src="metrics.js"></script><script src="view.js"></script></body></html>

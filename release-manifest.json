@@ -50,7 +50,7 @@
     "codex_scratch/v5_research/REPORT_001.md": "3ca77cf20540c9e37b92233a9475e4dc1d78c1ab11051b9bcb1a601d20f928ce",
     "codex_scratch/v5_research/research.cjs": "4da8f4a63d91652ffca43642adae86922e39cc5a200740ac7395e81ed924d4b0",
     "codex_scratch/v5_research/test_research.cjs": "4d608d2e9c857abea0c5ef788708eb4131bc49fde955294ddf5be235f0b1b23e",
-    "index.html": "845901a6f629e6f2c8a0655ffaf1c7802f6d6c898bdc1cdaa24f3ca63ced8335",
+    "index.html": "300872e59bde950c3d0bfb26d683677afba0cadee8564345947be5efb413fb57",
     "original/.gitkeep": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
     "original/index.html": "31764809319e1b37a750c7000e4070784966288a566e7136d469716ef8412fb9",
     "review/v4-update-20261207.md": "84c8eb79514b241ff64ca2dd04a44b0308c25ac49f0a5a25b8c65377c5c58e92",
@@ -232,6 +232,22 @@
       "tc4-pro/style.css": "177d025abc4014f3982b14a3a17e414d9869e834110836b4415f7993d50e6236",
       "tc4-pro/test.cjs": "afa6c7a9383d8c3a170b93c0d7dac84eb1b3f2f97fdb4002237f8630c90dd890",
       "tc4-pro/view.js": "d1d516828cdaf0c28557d414ca0a50fe790b0bf84fb88650306556461169611c"
+    }
+  },
+  "tc4-liquidity": {
+    "path": "/tc4-liquidity/",
+    "validated": false,
+    "orders": false,
+    "files": {
+      "tc4-liquidity/README.md": "4a10be5ad36f1a4d2b4e5d86d60c4c15b437a49ad614da2d37034ea682d6ff8a",
+      "tc4-liquidity/assess.cjs": "65cb1d9f602783c8e353bad8905346b20226115ec12df5dbb31c3f2dba9ea79f",
+      "tc4-liquidity/candles.cjs": "7acbbf697687aa74fec3704bf1a35e4e782634310ab16b61d6cccbb93fc767e5",
+      "tc4-liquidity/collect.cjs": "d14ef108c06715c1cac29cec7c88f3988b3201f9c77d25f135f0e67777d27dda",
+      "tc4-liquidity/index.html": "00365a2d8ad333f5986c538117c91e2e05aeb46e3e9d7c8d48b44c6983232a37",
+      "tc4-liquidity/metrics.js": "beaf03f81f2a28e181cd076986f0f05e614d580ecb9a22c5704f2de9f2d222c1",
+      "tc4-liquidity/signal.cjs": "edd378db7cc4ba47cc0ee08f18cd0e4d28a9f83535f0bd79581e7dc318037acb",
+      "tc4-liquidity/test.cjs": "1856058bfc6836a8b5eeea6c3f6678d10021d1a1181864b4b808b8984c23224c",
+      "tc4-liquidity/view.js": "350139e0b5a37e4efc5588833f385c47fef6881022ca3021dd0fbf30e8f8450a"
     }
   }
 }
