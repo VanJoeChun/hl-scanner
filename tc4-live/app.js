@@ -7,23 +7,25 @@ const clock=t=>new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric'
 const ago=t=>{const m=Math.floor((Date.now()-t)/M);return m<1?'방금':m<60?m+'분 전':m<1440?Math.floor(m/60)+'시간 전':Math.floor(m/1440)+'일 전'}
 const pct=(x,n=2)=>(x>0?'+':'')+x.toFixed(n)+'%'
 let last=null,busy=false,rounds=[]
-function card(side,sign){
+function card(side,sign,pending){
  const p=side.pick,s=p||side.near,name=sign===1?'롱':'숏',cls=sign===1?'':'s '
  if(!s)return `<article class="${cls}off"><div class="row"><span class="side">${name}</span><span class="tag">관망</span></div><div class="coin">후보 없음</div></article>`
  const size=s.big?'<span class="tag">대형 코인</span>':'<span class="tag w">대형 외 · 참고만</span>'
  const rows=[['일봉 추세',sign===1?'상승 '+s.vote+'/4':'하락 '+(4-s.vote)+'/4'],['비트코인 대비',pct(s.rs*100)]]
- if(s.imbalance!=null)rows.push(['최근 5분 체결',(s.imbalance>0?'매수':'매도')+' 우위 '+Math.round(Math.abs(s.imbalance)*100)+'%'])
+ if(s.imbalance!=null)rows.push(['방금 체결 10건',(s.imbalance>0?'매수':'매도')+' 우위 '+Math.round(Math.abs(s.imbalance)*100)+'%'])
  if(!p)rows.push(['부족한 점',s.why])
- return `<article class="${cls}${p?'':'off'}"><div class="row"><span class="side">${name} ${p?'1순위':'· 관망'}</span>${size}</div>
+ return `<article class="${cls}${p?'':'off'}"><div class="row"><span class="side">${name} ${p?'1순위':pending?'· 확인 중':'· 관망'}</span>${size}</div>
 <div class="coin">${p?'':'<span class="px">가장 가까운 후보 </span>'}${esc(s.coin)}</div><div class="row"><span class="px">$${TC4.price(s.px)}</span><span class="px">${s.score} / 100 (통과 70)</span></div>
 <div class="bar"><i style="width:${Math.max(0,Math.min(100,s.score))}%"></i></div><dl>${rows.map(r=>`<div><dt>${r[0]}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl></article>`
 }
 function show(r,old){
  $('cards').className='grid'+(old?' old':'')
- $('cards').innerHTML=card(r.long,1)+card(r.short,-1)
+ $('cards').innerHTML=card(r.long,1,r.pending)+card(r.short,-1,r.pending)
  const n=[]
- if(!r.long.pick&&!r.short.pick)n.push('지금은 통과한 코인이 없습니다. 회색 카드는 추천이 아니라 가장 가까운 후보입니다.')
+ if(r.pending)n.push('순위를 확정하는 중입니다. 아직 추천이 아닙니다.')
+ else if(!r.long.pick&&!r.short.pick)n.push('지금은 통과한 코인이 없습니다. 회색 카드는 추천이 아니라 가장 가까운 후보입니다.')
  if(r.lost?.length)n.push('<span class="warn">시세를 받지 못한 종목이 있어 순위가 달라질 수 있습니다: '+esc(r.lost.slice(0,6).join(', '))+'</span>')
+ if(!r.pending)n.push('체결·호가 조건은 몇 초 만에도 바뀝니다. 한 번 더 계산해도 같은 코인이 나오는지 확인하세요.')
  n.push('과거 시험에서 근거가 있던 것은 대형 코인 롱뿐이고, 숏은 비용을 빼면 손실이었습니다.')
  $('foot').innerHTML=n.join('<br>')
 }
@@ -39,7 +41,7 @@ async function run(){
   const cache=L.merge(box.get('cache',{}),c),mine=box.get('prior',{}),prior={...mine}
   for(const k in q)prior[k]=[...[q[k]].flat(),...[mine[k]??[]].flat()]
   let step=''
-  const io={now:Date.now,progress:(i,n)=>{step=i+'/'+n+'개 확인';say(step);$('bar').style.width=Math.max(3,95*i/n)+'%'},
+  const io={now:Date.now,partial:r=>{if(!last)show(r,true)},progress:(i,n)=>{step=i+'/'+n+'개 확인';say(step);$('bar').style.width=Math.max(3,95*i/n)+'%'},
    info:L.client({fetcher:(u,o)=>fetch(u,{...o,signal:AbortSignal.timeout(15000)}),now:Date.now,sleep:n=>new Promise(r=>setTimeout(r,n)),used:box.get('used',[]),save:v=>box.set('used',v),wait:s=>say('조회 한도 때문에 잠시 대기 '+s+'초'+(step?' · '+step:''))})}
   const r=await L.scan({io,T:TC4,R:TC4Rules,cache,prior})
   box.set('cache',cache);box.set('prior',prior);box.set('last',r)

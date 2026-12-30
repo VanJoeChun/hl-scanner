@@ -1,9 +1,9 @@
 // 접속한 순간의 TC4 Pro 롱·숏 1순위. 공개 시세 읽기만 한다. 채점은 rules.js(수집기와 같은 규칙)가 한다.
 (function(root,f){const a=f();if(typeof module==='object'&&module.exports)module.exports=a;else root.TC4Live=a})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict'
-const M=60000,H=60*M,D=24*H,LIMIT=1150
+const M=60000,H=60*M,D=24*H,LIMIT=1180
 const BIG=new Set(['BTC','ETH','SOL','XRP','DOGE','BNB','ADA','LINK','AVAX','LTC'])
-const cost=b=>b.type==='candleSnapshot'?20+Math.ceil((b.req.endTime-b.req.startTime)/({'1h':H,'1d':D}[b.req.interval]*60)):b.type==='recentTrades'?24:b.type==='l2Book'?4:20
+const cost=b=>b.type==='candleSnapshot'?20+Math.floor((b.req.endTime-b.req.startTime)/({'1h':H,'1d':D}[b.req.interval]*60)):b.type==='recentTrades'?21:b.type==='l2Book'?2:20
 // 분당 한도(IP 기준 1,200) 안에서만 요청한다. 새로고침해도 쓴 양을 기억한다.
 function client({fetcher,now,sleep,used=[],save=()=>{},wait=()=>{}}){
  return async function info(body){
@@ -19,7 +19,7 @@ function client({fetcher,now,sleep,used=[],save=()=>{},wait=()=>{}}){
     const r=await fetcher('https://api.hyperliquid.xyz/info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',credentials:'omit'})
     if(!r.ok)throw Error('HTTP '+r.status)
     return await r.json()
-   }catch(e){if(k>=2)throw e;await sleep(2000*(k+1)**2)}
+   }catch(e){const busy=/429/.test(e.message);if(k>=(busy?4:2))throw e;await sleep(busy?15000:1500*(k+1))}
   }
  }
 }
@@ -68,7 +68,7 @@ function why(s,ctx,trades,book,now){
  if(!(Math.abs(Number(ctx.funding))<=.0005))return '펀딩비가 과도함'
  if(book.levels.some(x=>!(sum(x.slice(0,5).map(l=>l.px*l.sz))>=5000)))return '호가 물량이 적음'
  const f=trades.filter(t=>t.time>=now-300000&&t.time<=now)
- if(f.length<10)return '최근 5분 체결이 적음'
+ if(f.length<10)return '최근 체결이 적음'
  if(s.sign*sum(f.map(t=>t.px*t.sz*(t.side==='B'?1:-1)))<=0)return s.sign===1?'최근 체결이 매도 우위':'최근 체결이 매수 우위'
  return '점수가 70점에 못 미침'
 }
@@ -90,12 +90,17 @@ async function scan({io,T,R,cache,prior}){
   const p=R.prepare(list,cache,now),lost=new Set([...p.missing,...failed].filter(c=>c==='BTC'||list.some(r=>r.coin===c)))
   if(!p.eligible)throw Error('시세를 받지 못했습니다')
   const px=new Map(list.map(r=>[r.coin,r])),side={}
+  const dress=(s,extra)=>s&&{coin:s.coin,sign:s.sign,score:s.score,parts:s.parts,rs:s.rs*s.sign,vote:s.vote,imbalance:s.imbalance,oi:s.oi??null,why:s.why,px:px.get(s.coin).px,usd:px.get(s.coin).usd,big:BIG.has(s.coin),...extra}
+  // 미결제약정 점수는 이미 알 수 있으므로, 남은 불확실성은 체결 흐름 10점뿐이다.
+  const oiPart=c=>Math.max(...[0,30000,60000].map(d=>{const x=R.pastOi(prior[c],now+d),o=+ctx.get(c).openInterest;return x&&o>0?10*Math.max(0,Math.min(1,(o/x.oi-1)/.01)):0}))
+  const queue=sign=>p.setups.filter(s=>s.sign===sign).map(s=>({...s,parts:s.parts.slice(),base:sum(s.parts),top:sum(s.parts)+oiPart(s.coin)+10})).sort((a,b)=>b.top-a.top)
+  io.partial?.({v:1,pending:true,at:now,eligible:p.eligible,lost:[],...Object.fromEntries([[1,'long'],[-1,'short']].map(([g,k])=>{const s=queue(g)[0];return [k,{pick:null,near:dress(s&&{...s,score:Math.round((s.top-10)*10)/10,why:'최근 체결 확인 중'})??null}]}))})
   for(const sign of [1,-1]){
-   const cand=p.setups.filter(s=>s.sign===sign).map(s=>({...s,parts:s.parts.slice(),base:sum(s.parts)})).sort((a,b)=>b.base-a.base)
+   const cand=queue(sign)
    let best=null,near=null
    for(const s of cand){
-    // 남은 두 항목은 합쳐 최대 20점이다. 더 높아질 수 없는 종목은 조회하지 않아도 결과가 같다.
-    if(s.base+20<70||best&&s.base+20+.3<best.score)break
+    // 최고로 잘 나와도 통과하거나 앞설 수 없는 종목은 조회하지 않아도 결과가 같다(.4는 반올림 여유).
+    if(s.top+.4<70||best&&s.top+.4<best.score)break
     try{
      const book=await io.info({type:'l2Book',coin:s.coin}),trades=await io.info({type:'recentTrades',coin:s.coin}),t=Math.max(io.now(),book.time)
      const v=R.finish(s,ctx.get(s.coin),prior[s.coin],trades,book,t)
@@ -110,7 +115,6 @@ async function scan({io,T,R,cache,prior}){
     const w=R.prepare(list,cache,now,0,-1).setups.filter(s=>s.sign===sign).sort((a,b)=>sum(b.parts)-sum(a.parts))[0]
     if(w)near={...w,score:Math.round(sum(w.parts)*10)/10,why:w.rs<=0?(sign===1?'비트코인보다 약함':'비트코인보다 강함'):'점수가 낮음'}
    }
-   const dress=s=>s&&{coin:s.coin,sign,score:s.score,parts:s.parts,rs:s.rs*sign,vote:s.vote,imbalance:s.imbalance,oi:s.oi??null,why:s.why,px:px.get(s.coin).px,usd:px.get(s.coin).usd,big:BIG.has(s.coin)}
    side[sign]={pick:dress(best),near:best?null:dress(near)}
   }
   for(const r of list){
