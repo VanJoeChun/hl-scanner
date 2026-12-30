@@ -54,11 +54,11 @@ async function run(){
 async function past(){
  try{
   rounds=(await json('report')).rounds
-  const list=rounds.flatMap(r=>r.picks.filter(p=>p.model==='Pro').map(p=>({...p,at:r.at,entry:r.entry})))
+  const list=rounds.flatMap(r=>r.picks.filter(p=>p.model==='Pro').map(p=>({...p,at:r.at,entry:r.entry,old:!(r.v>=3)})))
   if(!list.length){$('past').textContent='아직 기록된 Pro 추천이 없습니다.';return}
   const net=x=>x.gross-.075*(1+x.close/x.entry),cell=(p,h)=>{const x=p.returns[h];return x?`<span class="${net(x)>0?'up':'dn'}">${pct(net(x))}</span>`:Date.now()<p.entry+h*H?'대기':'—'}
   $('past').className='panel'
-  $('past').innerHTML='<table><thead><tr><th>추천</th><th>1시간</th><th>4시간</th><th>12시간</th><th>24시간</th></tr></thead><tbody>'+list.slice(0,10).map(p=>`<tr><td><b class="${p.sign===1?'up':'dn'}">${p.sign===1?'롱':'숏'}</b> ${esc(p.coin)}<br><span class="px" style="font-size:12px">${clock(p.at)}</span></td>${[1,4,12,24].map(h=>'<td>'+cell(p,h)+'</td>').join('')}</tr>`).join('')+'</tbody></table>'
+  $('past').innerHTML='<table><thead><tr><th>추천</th><th>1시간</th><th>4시간</th><th>12시간</th><th>24시간</th></tr></thead><tbody>'+list.slice(0,10).map(p=>`<tr><td><b class="${p.sign===1?'up':'dn'}">${p.sign===1?'롱':'숏'}</b> ${esc(p.coin)}<br><span class="px" style="font-size:12px">${clock(p.at)}${p.old?' · 이전 기준':''}</span></td>${[1,4,12,24].map(h=>'<td>'+cell(p,h)+'</td>').join('')}</tr>`).join('')+'</tbody></table>'
   $('past').insertAdjacentHTML('afterend','<p class="note">자동 수집 기록 '+list.length+'건 · 왕복 비용 0.15% 차감 · 이 화면에서 계산한 결과는 기록에 넣지 않습니다.</p>')
  }catch{$('past').textContent='기록을 불러오지 못했습니다.'}
 }

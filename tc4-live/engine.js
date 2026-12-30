@@ -62,11 +62,15 @@ async function load(coin,c,io,T,row){
 }
 const sum=a=>a.reduce((x,y)=>x+y,0)
 // 통과하지 못한 까닭 하나 (규칙과 같은 순서)
-function why(s,ctx,trades,book,now){
+function thin(R,ctx,book){
  const [bid,ask]=book.levels.map(x=>+x[0]?.px)
  if(!(bid>0&&ask>=bid&&(ask-bid)/bid*1e4<=10))return '매수·매도 호가 차이가 큼'
  if(!(Math.abs(Number(ctx.funding))<=.0005))return '펀딩비가 과도함'
- if(book.levels.some(x=>!(sum(x.slice(0,5).map(l=>l.px*l.sz))>=5000)))return '호가 물량이 적음'
+ if(!R.deep(book))return '호가 물량이 적음'
+ return ''
+}
+function why(R,s,ctx,trades,book,now){
+ const t=thin(R,ctx,book);if(t)return t
  const f=trades.filter(t=>t.time>=now-300000&&t.time<=now)
  if(f.length<10)return '최근 체결이 적음'
  if(s.sign*sum(f.map(t=>t.px*t.sz*(t.side==='B'?1:-1)))<=0)return s.sign===1?'최근 체결이 매도 우위':'최근 체결이 매수 우위'
@@ -75,14 +79,15 @@ function why(s,ctx,trades,book,now){
 async function scan({io,T,R,cache,prior}){
  for(let round=0;;round++){
   const hour=Math.floor(io.now()/H)
-  let list=T.universe(await io.info({type:'metaAndAssetCtxs'})).ranked
+  let raw=await io.info({type:'metaAndAssetCtxs'}),at=io.now(),list=T.universe(raw).ranked
   if(!list.length)throw Error('거래대금 조건에 맞는 종목이 없습니다')
-  const failed=new Set();let raw
+  const failed=new Set()
   for(let k=0;k<3;k++){
    const names=k?[...new Set([...R.prepare(list,cache,io.now()).missing,...failed])].filter(n=>n==='BTC'||list.some(r=>r.coin===n)):[...new Set(['BTC',...list.map(r=>r.coin)])];let done=0
    if(k&&!names.length)break
    await pool(names,6,async n=>{try{await load(n,cache,io,T,list.find(r=>r.coin===n));failed.delete(n)}catch{failed.add(n)}io.progress(++done,names.length)})
-   raw=await io.info({type:'metaAndAssetCtxs'});list=T.universe(raw).ranked
+   // 자료를 받는 데 8초 넘게 걸렸을 때만 가격을 새로 받는다
+   if(io.now()-at>8000){raw=await io.info({type:'metaAndAssetCtxs'});at=io.now();list=T.universe(raw).ranked}
   }
   const now=io.now()
   if(Math.floor(now/H)!==hour&&round<2)continue
@@ -102,12 +107,15 @@ async function scan({io,T,R,cache,prior}){
     // 최고로 잘 나와도 통과하거나 앞설 수 없는 종목은 조회하지 않아도 결과가 같다(.4는 반올림 여유).
     if(s.top+.4<70||best&&s.top+.4<best.score)break
     try{
-     const book=await io.info({type:'l2Book',coin:s.coin}),trades=await io.info({type:'recentTrades',coin:s.coin}),t=Math.max(io.now(),book.time)
+     const book=await io.info({type:'l2Book',coin:s.coin}),bad=thin(R,ctx.get(s.coin),book)
+     // 호가에서 이미 탈락이면 체결은 조회하지 않아도 결과가 같다
+     if(bad){const x=Math.round((s.top-10)*10)/10;if(!near||x>near.score)near={...s,score:x,why:bad};continue}
+     const trades=await io.info({type:'recentTrades',coin:s.coin}),t=Math.max(io.now(),book.time)
      const v=R.finish(s,ctx.get(s.coin),prior[s.coin],trades,book,t)
      const total=Math.round(sum(s.parts)*10)/10
      // 동점이면 거래대금이 큰 쪽
      if(v){if(!best||v.score>best.score||v.score===best.score&&px.get(v.coin).usd>px.get(best.coin).usd)best=v}
-     else if(!near||total>near.score)near={...s,score:total,why:why(s,ctx.get(s.coin),trades,book,t)}
+     else if(!near||total>near.score)near={...s,score:total,why:why(R,s,ctx.get(s.coin),trades,book,t)}
     }catch{lost.add(s.coin)}
    }
    if(!best&&!near){

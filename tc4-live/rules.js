@@ -37,13 +37,19 @@ function setup(row,c,btc,sign){
 function pastOi(v,now){
  return (Array.isArray(v)?v:v?[v]:[]).filter(x=>x.oi>0&&now-x.at>=30*60000&&now-x.at<=90*60000).sort((a,b)=>Math.abs(now-a.at-H)-Math.abs(now-b.at-H))[0]??null
 }
+// Rule v3: at least $5,000 resting on both sides within 0.1% of the mid price.
+// The former first-five-levels test rejected liquid coins with fine ticks and passed thin coins with coarse ticks.
+function deep(book){
+ const mid=(+book.levels[0][0]?.px + +book.levels[1][0]?.px)/2
+ return book.levels.every(side=>sum(side.filter(l=>Math.abs(l.px/mid-1)<=.001).map(l=>+l.px*l.sz))>=5000)
+}
 function finish(s,ctx,prev,trades,book,now){
  if(!s||!Array.isArray(trades)||!book?.levels||!Number.isFinite(book.time)||Math.abs(now-book.time)>30000)return null
  const [bid,ask]=book.levels.map(side=>+side[0]?.px)
  const spread=(ask-bid)/bid*10000
  const funding=Number(ctx.funding)
  if(!(bid>0&&ask>=bid&&spread<=10)||ctx.funding==null||!Number.isFinite(funding)||Math.abs(funding)>.0005)return null
- if(book.levels.some(side=>!(sum(side.slice(0,5).map(l=>+l.px*l.sz))>=5000)))return null
+ if(!deep(book))return null
  const seen=new Set(),flow=[]
  for(const t of trades){
   if(t.coin!==s.coin||t.time<now-300000||t.time>now||!Number.isFinite(t.time)||!['A','B'].includes(t.side)||!(+t.px*t.sz>0))continue
@@ -83,6 +89,6 @@ function prepare(ranked,cache,now,floor=50,rsFloor=0){
  }
  return {baseline,setups,missing,lost,excluded,eligible:list.length}
 }
-module.exports={pastOi,sum,prepare,finish,ls,valid,setup}
+module.exports={deep,pastOi,sum,prepare,finish,ls,valid,setup}
 
 globalThis.TC4Rules=module.exports})()
