@@ -4,8 +4,8 @@
   "branch": "hl-flow-oi-data-001",
   "runId": "52618655800-1",
   "sourceCommit": "fa12719af94acfae302afd0ea7f13518ac2b30a7",
-  "checkpointAtUTC": "2026-12-30T03:07:21.943Z",
-  "latestUpdatedAt": 1798600038872,
+  "checkpointAtUTC": "2026-12-30T03:12:23.767Z",
+  "latestUpdatedAt": 1798600343897,
   "minuteFiles": [
     {
       "path": "minutes/2026-12-29/21.jsonl.gz",
@@ -45,9 +45,9 @@
     },
     {
       "path": "minutes/2026-12-30/03.jsonl.gz",
-      "bytes": 211758,
-      "rows": 392,
-      "sha256": "09a671377d9192c36f6f3b77cc98d6d066449c6742aa2967359b0d6627a59392"
+      "bytes": 357409,
+      "rows": 672,
+      "sha256": "c6c238ddd305334d5fe9ee1e58a99806ee9b06792696a39db26e0b65725a4dc2"
     }
   ],
   "ordersEnabled": false
